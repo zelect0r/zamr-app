@@ -78,7 +78,11 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 request: WebResourceRequest?,
                                 error: WebResourceError?,
                             ) {
-                                loadError = "Network error: ${error?.description ?: "unknown"}"
+                                // Ignore sub-resource errors (favicons, assets, …);
+                                // only fail the whole screen for main-frame failures.
+                                if (request?.isForMainFrame == true) {
+                                    loadError = "Network error: ${error?.description ?: "unknown"}"
+                                }
                             }
 
                             override fun onReceivedHttpError(
@@ -86,7 +90,9 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 request: WebResourceRequest?,
                                 errorResponse: WebResourceResponse?,
                             ) {
-                                loadError = "HTTP error: ${errorResponse?.statusCode ?: "?"}"
+                                if (request?.isForMainFrame == true) {
+                                    loadError = "HTTP error: ${errorResponse?.statusCode ?: "?"}"
+                                }
                             }
 
                             override fun onReceivedSslError(
