@@ -101,3 +101,5 @@ app/src/main/assets/webui/vector/   # Built-in WebUI for Vector / Zygisk Next
 ## License
 
 Apache-2.0.
+
+Copyright © 2026 zelect0r. All rights reserved.
