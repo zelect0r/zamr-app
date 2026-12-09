@@ -38,7 +38,9 @@ private const val BRIDGE_SHIM = """
       }
     };
     install("ksu"); install("kernelsu"); install("magisk"); install("apatch");
-    if (location.pathname.indexOf("/playintegrityfix/") === 0) {
+    var isIntegrity = false;
+    try { isIntegrity = location.pathname.indexOf("/playintegrityfix/") === 0; } catch (e) {}
+    if (isIntegrity) {
       try {
         var st = document.createElement("style");
         st.textContent = ".home-topbar{display:none !important}";
@@ -74,7 +76,7 @@ private const val BRIDGE_SHIM = """
             console.info("[ZAMR] forced .app visible");
           }
           var ih = window.innerHeight || 0;
-          if (ih > 0) {
+          if (isIntegrity && ih > 0) {
             app.style.setProperty("height", ih + "px", "important");
             app.style.setProperty("minHeight", ih + "px", "important");
             console.info("[ZAMR] forced .app height=" + ih + "px now=" + getComputedStyle(app).height);
