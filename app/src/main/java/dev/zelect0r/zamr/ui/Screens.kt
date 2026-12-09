@@ -1,0 +1,282 @@
+package dev.zelect0r.zamr.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PowerOff
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Update
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Web
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import dev.zelect0r.zamr.data.RootManager
+
+private enum class MainTab(val label: String) {
+    REPO("Repo"),
+    INSTALLED("Installiert"),
+    SETTINGS("Einstellungen"),
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (String) -> Unit, onOpenZipImport: () -> Unit) {
+    var tab by remember { mutableStateOf(MainTab.REPO) }
+    val state by vm.state.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("ZAMR · Modul-Manager") },
+                actions = {
+                    IconButton(onClick = { vm.refreshAll() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Aktualisieren")
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                MainTab.entries.forEach { t ->
+                    NavigationBarItem(
+                        selected = tab == t,
+                        onClick = { tab = t },
+                        icon = {
+                            Icon(
+                                imageVector = when (t) {
+                                    MainTab.REPO -> Icons.Default.Download
+                                    MainTab.INSTALLED -> Icons.Default.FolderOpen
+                                    MainTab.SETTINGS -> Icons.Default.Settings
+                                },
+                                contentDescription = t.label,
+                            )
+                        },
+                        label = { Text(t.label) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (state.busy != null) {
+                CircularProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().height(3.dp),
+                    strokeWidth = 3.dp,
+                )
+            }
+            when (tab) {
+                MainTab.REPO -> RepoList(
+                    vm = vm,
+                    rows = state.rows,
+                    onOpenDetail = onOpenDetail,
+                    onInstall = vm::installModule,
+                )
+                MainTab.INSTALLED -> InstalledList(
+                    vm = vm,
+                    rows = state.rows.filter { it.isInstalled },
+                    onOpenDetail = onOpenDetail,
+                    onOpenWebUi = onOpenWebUi,
+                    onInstallZip = onOpenZipImport,
+                )
+                MainTab.SETTINGS -> SettingsScreen(vm)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RepoList(
+    vm: MainViewModel,
+    rows: List<ModuleRow>,
+    onOpenDetail: (String) -> Unit,
+    onInstall: (String) -> Unit,
+) {
+    val state by vm.state.collectAsState()
+    if (state.loadingRepo && rows.isEmpty()) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+    if (rows.isEmpty() && !state.loadingRepo) {
+        EmptyState("Keine Module geladen.\nPrüfe Repo-URL in den Einstellungen.")
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${rows.size} Module im Repo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } }
+        items(rows, key = { it.id }) { row ->
+            ModuleCard(
+                row = row,
+                onClick = { onOpenDetail(row.id) },
+                primaryAction = {
+                    if (row.updateAvailable || row.isInstalled) {
+                        Button(onClick = { onInstall(row.id) }) { Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update") }
+                    } else {
+                        Button(onClick = { onInstall(row.id) }) { Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Installieren") }
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun InstalledList(
+    vm: MainViewModel,
+    rows: List<ModuleRow>,
+    onOpenDetail: (String) -> Unit,
+    onOpenWebUi: (String) -> Unit,
+    onInstallZip: () -> Unit,
+) {
+    if (rows.isEmpty()) {
+        EmptyState("Keine Module installiert.")
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(rows, key = { it.id }) { row ->
+            ModuleCard(
+                row = row,
+                onClick = { onOpenDetail(row.id) },
+                primaryAction = {
+                    if (row.hasWebUi) {
+                        OutlinedButton(onClick = { onOpenWebUi(row.id) }) {
+                            Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI")
+                        }
+                    }
+                    if (row.hasAction) {
+                        Spacer(Modifier.width(8.dp))
+                        OutlinedButton(onClick = { vm.runModuleAction(row.id) }) {
+                            Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Aktion")
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    if (row.isEnabled) {
+                        OutlinedButton(onClick = { vm.setModuleEnabled(row.id, false) }) {
+                            Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Deaktivieren")
+                        }
+                    } else {
+                        Button(onClick = { vm.setModuleEnabled(row.id, true) }) {
+                            Text("Aktivieren")
+                        }
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(row.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.width(8.dp))
+            if (row.isInstalled) {
+                StatusChip(if (row.isEnabled) "aktiv" else "deaktiviert", enabled = row.isEnabled)
+            }
+            if (row.updateAvailable) {
+                Spacer(Modifier.width(6.dp))
+                StatusChip("Update", enabled = true)
+            }
+        }
+        if (row.author.isNotBlank()) {
+            Text(row.author, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            row.description.ifEmpty { "Keine Beschreibung." },
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (row.isInstalled) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                buildString {
+                    append("Installiert: ").append(row.installedVersion)
+                    if (row.latestVersion.isNotBlank() && !row.updateAvailable) append(" · aktuell")
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            primaryAction()
+        }
+    }
+}
+
+@Composable
+fun StatusChip(text: String, enabled: Boolean) {
+    val color = if (enabled) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
+    Text(
+        text,
+        modifier = Modifier
+            .background(color.copy(alpha = 0.18f), RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+        style = MaterialTheme.typography.labelSmall,
+        color = color,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
+private fun EmptyState(message: String) {
+    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

@@ -1,0 +1,99 @@
+package dev.zelect0r.zamr
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.sp
+import dev.zelect0r.zamr.ui.MainTabs
+import dev.zelect0r.zamr.ui.MainViewModel
+import dev.zelect0r.zamr.ui.ModuleDetailScreen
+import dev.zelect0r.zamr.ui.InstallZipScreen
+import dev.zelect0r.zamr.ui.Route
+import dev.zelect0r.zamr.ui.WebUiScreen
+import dev.zelect0r.zamr.ui.ZamrTheme
+
+class MainActivity : ComponentActivity() {
+
+    private val vm: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        vm.attach(this)
+        setContent {
+            ZamrTheme {
+                AppRoot(vm)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppRoot(vm: MainViewModel) {
+    val state by vm.state.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.snackbar) {
+        state.snackbar?.let {
+            snackbarHostState.showSnackbar(it)
+            vm.consumeSnackbar()
+        }
+    }
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+        when (val route = state.route) {
+            is Route.Tabs -> MainTabs(
+                vm = vm,
+                onOpenDetail = { vm.navigate(Route.Detail(it)) },
+                onOpenWebUi = { vm.navigate(Route.WebUi(it)) },
+                onOpenZipImport = { vm.navigate(Route.ZipImport) },
+            )
+            is Route.Detail -> ModuleDetailScreen(
+                vm = vm,
+                moduleId = route.moduleId,
+                onBack = { vm.navigate(Route.Tabs) },
+                onOpenWebUi = { vm.navigate(Route.WebUi(it)) },
+            )
+            is Route.WebUi -> WebUiScreen(
+                vm = vm,
+                moduleId = route.moduleId,
+                onBack = { vm.navigate(Route.Tabs) },
+            )
+            is Route.ZipImport -> InstallZipScreen(
+                vm = vm,
+                onBack = { vm.navigate(Route.Tabs) },
+            )
+        }
+    }
+
+    // Ausgabe von Modul-Aktionen anzeigen
+    state.actionOutput?.let { output ->
+        AlertDialog(
+            onDismissRequest = { vm.clearActionOutput() },
+            title = { Text("Aktions-Ausgabe") },
+            text = {
+                Text(
+                    output,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.clearActionOutput() }) { Text("Schließen") }
+            },
+        )
+    }
+}
