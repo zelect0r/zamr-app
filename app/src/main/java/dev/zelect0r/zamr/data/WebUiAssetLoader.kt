@@ -283,7 +283,15 @@ object KsuWebUi {
         // MIME type (e.g. "text/html") and the encoding as separate arguments.
         val cleanMime = mime.substringBefore(';')
         val encoding = if (cleanMime.startsWith("text/") || cleanMime.contains("javascript")) "utf-8" else null
-        return WebResourceResponse(cleanMime, encoding, ByteArrayInputStream(bytes))
+        return WebResourceResponse(cleanMime, encoding, ByteArrayInputStream(bytes)).apply {
+            // Never let the WebView cache synthesized assets: a stale copy of
+            // an injected/shimmed page would survive app updates.
+            responseHeaders = mapOf(
+                "Cache-Control" to "no-store, no-cache, must-revalidate, max-age=0",
+                "Pragma" to "no-cache",
+                "Access-Control-Allow-Origin" to "*",
+            )
+        }
     }
 
     private fun patchHtml(html: String, cssLinks: String): ByteArray {

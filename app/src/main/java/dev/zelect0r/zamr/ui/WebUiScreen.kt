@@ -31,6 +31,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -49,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
@@ -113,6 +115,9 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
         )
     }
     var loadError by remember { mutableStateOf<String?>(null) }
+    // Live on-screen DOM diagnostics so the user can report what the page
+    // actually computed (text amount, backgrounds, bridge availability).
+    var diag by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {},
@@ -299,6 +304,20 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 view?.evaluateJavascript(
                                     "(function(){var app=document.getElementById('app');if(!app){console.log('[ZAMR] app-e: none');return;}var out=[];function walk(el,depth){if(depth>8)return;var st=getComputedStyle(el);out.push((new Array(depth+1).join('  '))+el.tagName.toLowerCase()+':'+el.children.length+' d='+st.display+' o='+st.opacity+' v='+st.visibility+' h='+el.clientHeight+'/'+el.scrollHeight+' bg='+st.backgroundColor);for(var i=0;i<Math.min(el.children.length,6);i++)walk(el.children[i],depth+1);}walk(app,0);console.log('[ZAMR] app-e '+out.join(' | '));})()",
                                 ) { }
+                                // Diagnostic: compact DOM facts surfacing on screen.
+                                view?.evaluateJavascript(
+                                    "(function(){var b=document.body;var h=document.documentElement;return JSON.stringify({t:b?b.innerText.length:-1,bg:b?getComputedStyle(b).backgroundColor:'-',hg:h?getComputedStyle(h).backgroundColor:'-',z:typeof window.__zamr,ke:typeof(window.ksu&&window.ksu.exec),ze:typeof window.__zrExec});})()",
+                                ) { value ->
+                                    val raw = value?.trim()
+                                    val cleaned = if (!raw.isNullOrEmpty() && raw.startsWith("\"")) {
+                                        raw.substring(1, raw.length - 1)
+                                            .replace("\\\"", "\"")
+                                            .replace("\\\\", "\\")
+                                    } else {
+                                        raw.orEmpty()
+                                    }
+                                    diag = cleaned
+                                }
                             }
                         }
                         loadUrl(KsuWebUi.START_URL)
@@ -306,6 +325,23 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                 },
                 modifier = Modifier.fillMaxSize(),
             )
+            diag?.let { text ->
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(8.dp)
+                        .background(MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.85f), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text,
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 6,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             loadError?.let { message ->
                 Box(
                     Modifier
