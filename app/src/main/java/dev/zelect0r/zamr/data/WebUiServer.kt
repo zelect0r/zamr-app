@@ -331,9 +331,12 @@ internal const val BRIDGE_SHIM = """
     // Hide small top navigation bars (back chevron etc.) in every WebUI.
     try {
       var st = document.createElement("style");
-      st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn,.top-bar,.header,.toolbar{display:none !important}";
+      // Only hide framing chrome (back chevrons / title strips injected by
+      // module templates). Do NOT hide generic .top-bar/.header/.toolbar:
+      // modules like Hybrid Mount use those classes for real page content.
+      st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn{display:none !important}";
       (document.head || document.documentElement).appendChild(st);
-      console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn/.top-bar/.header/.toolbar");
+      console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn");
     } catch (e) {
       console.warn("[ZAMR] hide-topbar error: " + e.message);
     }
@@ -343,7 +346,9 @@ internal const val BRIDGE_SHIM = """
         for (var i = 0; i < els.length; i++) {
           var el = els[i];
           var cs = getComputedStyle(el);
-          if ((cs.position === "fixed" || cs.position === "sticky") && parseFloat(cs.height) <= 120 && parseFloat(cs.top) < 100) {
+          // Only tiny floating chrome (e.g. back chevrons), never content
+          // sections: sticky headers/search bars belong to the module UI.
+          if (cs.position === "fixed" && parseFloat(cs.height) <= 56 && parseFloat(cs.top) < 80) {
             var label = el.tagName.toLowerCase() + "." + String(el.className || "").replace(/\s+/g, ".");
             console.info("[ZAMR] topfixed <" + label + "> h=" + cs.height + " t=" + cs.top + " z=" + cs.zIndex);
             el.style.display = "none";

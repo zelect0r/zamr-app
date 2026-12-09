@@ -110,6 +110,8 @@ object KsuWebUi {
                     "--md-sys-color-on-secondary-container:#04241A;" +
                     "--md-sys-color-tertiary:#7C8CE8;" +
                     "--md-sys-color-on-tertiary:#0B1020;" +
+                    "--md-sys-color-tertiary-container:#D9DDF8;" +
+                    "--md-sys-color-on-tertiary-container:#121A30;" +
                     "--md-sys-color-error:#B3261E;" +
                     "--md-sys-color-on-error:#FFFFFF;" +
                     "--md-sys-color-error-container:#F9DEDC;" +
@@ -117,6 +119,7 @@ object KsuWebUi {
                     "--md-sys-color-outline:#8A96AD;" +
                     "--md-sys-color-outline-variant:#C4CFE0;" +
                     "--md-sys-color-shadow:#000000;" +
+                    "--md-sys-color-scrim:#000000;" +
                     "--md-sys-color-inverse-surface:#0B1020;" +
                     "--md-sys-color-inverse-on-surface:#EDF3FF;" +
                     "--md-sys-color-inverse-primary:#B9D0FF;" +
@@ -190,6 +193,8 @@ object KsuWebUi {
                     "--md-sys-color-on-secondary-container:#B9E8D2;" +
                     "--md-sys-color-tertiary:#7C8CE8;" +
                     "--md-sys-color-on-tertiary:#0B1020;" +
+                    "--md-sys-color-tertiary-container:#34384F;" +
+                    "--md-sys-color-on-tertiary-container:#C8D0F8;" +
                     "--md-sys-color-error:#FF7180;" +
                     "--md-sys-color-on-error:#2F0B0B;" +
                     "--md-sys-color-error-container:#4A2025;" +
@@ -197,6 +202,7 @@ object KsuWebUi {
                     "--md-sys-color-outline:#8A96AD;" +
                     "--md-sys-color-outline-variant:#46536B;" +
                     "--md-sys-color-shadow:#000000;" +
+                    "--md-sys-color-scrim:#000000;" +
                     "--md-sys-color-inverse-surface:#E6E9F2;" +
                     "--md-sys-color-inverse-on-surface:#171A28;" +
                     "--md-sys-color-inverse-primary:#0B1020;" +
