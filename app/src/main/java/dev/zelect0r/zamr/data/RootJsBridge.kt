@@ -44,6 +44,7 @@ class RootJsBridge(private val webView: WebView) {
     @JavascriptInterface
     fun exec3(cmd: String, params: String, callback: String) {
         if (callback.isBlank()) return
+        Log.i(TAG, "exec3 cmd='${cmd.take(100)}' cb=$callback")
         Thread {
             val (code, out) = runBlocking {
                 val res = Su.exec(cmd, timeoutSeconds = 30)
@@ -53,6 +54,7 @@ class RootJsBridge(private val webView: WebView) {
                         1 to (res.output?.takeIf { it.isNotBlank() } ?: res.message)
                 }
             }
+            Log.i(TAG, "exec3 done code=$code out='${out.take(120)}'")
             val safeOut = JSONObject.quote(out)
             webView.post {
                 webView.evaluateJavascript(
