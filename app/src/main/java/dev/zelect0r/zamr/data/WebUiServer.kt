@@ -296,14 +296,21 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     /** Module ID → webroot directory. */
     private val roots = HashMap<String, File>()
 
+    /** Last module whose WebUI was opened; used as fallback root for pages
+     *  that request absolute paths like /assets/... (KernelSU convention). */
+    @Volatile
+    private var lastRegistered: String? = null
+
     val isRunning get() = wasStarted()
 
     fun register(moduleId: String, webroot: File) {
         roots[moduleId] = webroot
+        lastRegistered = moduleId
     }
 
     fun unregister(moduleId: String) {
         roots.remove(moduleId)
+        if (lastRegistered == moduleId) lastRegistered = null
     }
 
     /** Starts on a free port if not already started. Returns false on error. */
@@ -319,19 +326,42 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     override fun serve(session: IHTTPSession): Response {
         val uri = session.uri.trimStart('/')
         val slash = uri.indexOf('/')
-        if (slash <= 0) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "not found").noCache()
+        if (slash <= 0) {
+            return respond(session, uri, "not found",
+                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "not found").noCache())
+        }
         val moduleId = uri.substring(0, slash)
         val relPath = uri.substring(slash + 1).ifEmpty { "index.html" }
-        val root = roots[moduleId]
+        var root = roots[moduleId]
+        var file = root?.let { resolveSafely(it, relPath) }
+        if (root == null || file == null) {
+            // Fallback: some KernelSU WebUIs request absolute paths like
+            // /assets/... without the module id; resolve against the last
+            // opened module's webroot.
+            val fb = lastRegistered?.let { roots[it] }
+            if (fb != null) {
+                val f = resolveSafely(fb, uri)
+                if (f != null && f.isFile) {
+                    root = fb
+                    file = f
+                    Log.i(TAG, "fallback: '$uri' resolved under '${fb.path}'")
+                }
+            }
+        }
         if (root == null) {
             Log.w(TAG, "WebUI 404: unknown module '$uri' (registered keys: ${roots.keys})")
-            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown").noCache()
+            return respond(session, uri, "module unknown",
+                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown").noCache())
         }
-        val file = resolveSafely(root, relPath)
         if (file == null) {
             Log.w(TAG, "WebUI 404: '$relPath' not found under '${root.path}' (uri=$uri)")
-            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found").noCache()
+            return respond(session, uri, "file not found",
+                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found").noCache())
         }
+        return respond(session, uri, null, serveFile(file!!))
+    }
+
+    private fun serveFile(file: File): Response {
         val mime = mimeFor(file.name)
         return if (mime.startsWith("text/html")) {
             try {
@@ -360,6 +390,11 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
                 newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error").noCache()
             }
         }
+    }
+
+    private fun respond(session: IHTTPSession, uri: String, note: String?, response: Response): Response {
+        Log.i(TAG, "serve ${session.method} $uri -> ${response.status}${note?.let { " ($it)" } ?: ""}")
+        return response
     }
 
     /** Disable HTTP caching and allow CORS so the WebView never serves a stale
