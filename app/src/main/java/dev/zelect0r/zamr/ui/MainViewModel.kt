@@ -242,6 +242,12 @@ class MainViewModel : ViewModel() {
             val deviceId = installed?.id ?: route.moduleId
             val src = File("/data/adb/modules/$deviceId/webroot")
             val root = cacheWebrootFor(src, deviceId) ?: src
+            if (!root.isDirectory || !File(root, "index.html").exists()) {
+                _state.value = _state.value.copy(
+                    snackbar = "This module has no WebUI files installed.",
+                )
+                return
+            }
             // Register under both the device folder id and the repo id, so the
             // URL works regardless which id a screen passes in.
             webUiServer.register(deviceId, root)
@@ -415,9 +421,16 @@ class MainViewModel : ViewModel() {
             _state.value = _state.value.copy(busy = "Running action …")
             when (val r = ModuleService.runAction(moduleId)) {
                 is OpResult.Success -> {
+                    // Some modules (e.g. Vector) print an informational "starting:
+                    // intent ..." line before launching an external activity. That
+                    // is noise – filter it out so no useless dialog is shown.
+                    val filtered = r.value.lines()
+                        .filterNot { it.trim().startsWith("starting:", ignoreCase = true) }
+                        .joinToString("\n")
+                        .trim()
                     _state.value = _state.value.copy(
                         busy = null,
-                        actionOutput = r.value.ifEmpty { "(no output)" },
+                        actionOutput = filtered.ifEmpty { null },
                     )
                 }
                 is OpResult.Failure -> {

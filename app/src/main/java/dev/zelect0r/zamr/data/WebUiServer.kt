@@ -14,9 +14,11 @@ private const val TAG = "ZAMR-WebUI"
 
 /**
  * Bootstrap that exposes the native root-exec bridge to any WebUI page:
- * defines `window.ksu` / `window.kernelsu` / `window.magisk` / `window.apatch`
- * as facades dispatching to `window.__zamr.exec1` (sync) or `exec3` (async,
- * KernelSU style) depending on the argument count.
+ * defines `window.ksu` / `window.kernelsu` (full KernelSU WebUI facade incl.
+ * io/pm/moduleInfo/spawn/toast), `window.magisk` / `window.apatch` /
+ * `window.mmrl` (exec facade) dispatching to `window.__zamr.exec1` (sync) or
+ * `exec3` (async, KernelSU style) depending on the argument count (2-arg
+ * callback style is treated as `exec(cmd, callback)`).
  */
 private const val BRIDGE_SHIM = """
 <script>
@@ -29,15 +31,152 @@ private const val BRIDGE_SHIM = """
       if (a.length >= 3) {
         return window.__zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
       }
+      if (a.length === 2) {
+        return window.__zamr.exec3(String(a[0]), "{}", String(a[1]));
+      }
       return window.__zamr.exec1(String(a[0]));
     };
-    var install = function (name) {
+    var __zrShell = function (cmd) {
+      try { return window.__zamr.exec1(String(cmd)) || ""; } catch (e) { return ""; }
+    };
+    var __zrSh = function (cmd) { return __zrShell(cmd).trim(); };
+    var __zrQ = function (s) { return String(s).replace(/'/g, "'\\''"); };
+    var __zrTest = function (flag, p) {
+      return __zrSh("test " + flag + " '" + __zrQ(p) + "' && echo 1 || echo 0") === "1";
+    };
+    var __zrInstall = function (name, obj) {
       var cur = window[name];
       if (!cur || typeof cur.exec !== "function") {
-        window[name] = { exec: window.__zrExec };
+        window[name] = obj;
       }
     };
-    install("ksu"); install("kernelsu"); install("magisk"); install("apatch");
+    var __zrBaseFacade = { exec: window.__zrExec };
+    var __zrKsuFacade = (function () {
+      var fileStat = function (p, flag) {
+        return __zrSh("stat -c '" + flag + "' '" + __zrQ(p) + "' 2>/dev/null");
+      };
+      var fileObj = function (path) {
+        var p = String(path);
+        return {
+          exists: function () { return __zrTest("-e", p); },
+          isFile: function () { return __zrTest("-f", p); },
+          isDirectory: function () { return __zrTest("-d", p); },
+          canRead: function () { return __zrTest("-r", p); },
+          canWrite: function () { return __zrTest("-w", p); },
+          canExecute: function () { return __zrTest("-x", p); },
+          createNewFile: function () { __zrSh("touch '" + __zrQ(p) + "'"); return true; },
+          delete: function () { __zrSh("rm -f '" + __zrQ(p) + "'"); return true; },
+          deleteRecursive: function () { __zrSh("rm -rf '" + __zrQ(p) + "'"); return true; },
+          mkdir: function () { __zrSh("mkdir '" + __zrQ(p) + "'"); return true; },
+          mkdirs: function () { __zrSh("mkdir -p '" + __zrQ(p) + "'"); return true; },
+          renameTo: function (n) { __zrSh("mv '" + __zrQ(p) + "' '" + __zrQ(n) + "'"); return true; },
+          list: function () {
+            try {
+              return JSON.stringify(__zrSh("ls -A '" + __zrQ(p) + "'").split("\n").filter(function (s) { return s.length > 0; }));
+            } catch (e) { return "[]"; }
+          },
+          listFiles: function () { return this.list(); },
+          length: function () { return parseInt(fileStat(p, "%s"), 10) || 0; },
+          lastModified: function () { return parseInt(fileStat(p, "%Y"), 10) * 1000 || 0; },
+          setLastModified: function (t) { __zrSh("touch -d @" + Math.floor(t / 1000) + " '" + __zrQ(p) + "'"); return true; },
+          getAbsolutePath: function () { return fileStat(p, "%n") || p; },
+          getCanonicalPath: function () { var r = __zrSh("readlink -f '" + __zrQ(p) + "'"); return r || p; },
+          getParent: function () { return __zrSh("dirname '" + __zrQ(p) + "'"); },
+          getPath: function () { return p; },
+          getName: function () { return __zrSh("basename '" + __zrQ(p) + "'"); },
+          isHidden: function () { var n = this.getName(); return n.length > 0 && n.charAt(0) === "."; },
+          isBlock: function () { return __zrTest("-b", p); },
+          isCharacter: function () { return __zrTest("-c", p); },
+          isSymlink: function () { return __zrTest("-L", p); },
+          createNewSymlink: function (target) { __zrSh("ln -s '" + __zrQ(target) + "' '" + __zrQ(p) + "'"); return true; },
+          createNewLink: function (target) { __zrSh("ln '" + __zrQ(target) + "' '" + __zrQ(p) + "'"); return true; },
+          clear: function () { __zrSh(": > '" + __zrQ(p) + "'"); return true; },
+          setReadOnly: function () { __zrSh("chmod 444 '" + __zrQ(p) + "'"); return true; },
+          setReadable: function (flag) { __zrSh("chmod " + (flag ? "u+r" : "u-r") + " '" + __zrQ(p) + "'"); return true; },
+          setWritable: function (flag) { __zrSh("chmod " + (flag ? "u+w" : "u-w") + " '" + __zrQ(p) + "'"); return true; },
+          setExecutable: function (flag) { __zrSh("chmod " + (flag ? "u+x" : "u-x") + " '" + __zrQ(p) + "'"); return true; },
+          getFreeSpace: function () { return 0; },
+          getTotalSpace: function () { return 0; },
+          getUsableSpace: function () { return 0; },
+          newInputStream: function () { return null; },
+          newOutputStream: function () { return null; },
+          toString: function () { return p; }
+        };
+      };
+      var pmList = function (filter) {
+        var out = __zrSh("pm list packages 2>/dev/null");
+        var arr = out.split("\n").map(function (l) { return l.replace(/^package:/, "").trim(); }).filter(function (s) { return s.length > 0; });
+        if (filter) {
+          var f = String(filter).toLowerCase();
+          arr = arr.filter(function (s) { return s.toLowerCase().indexOf(f) !== -1; });
+        }
+        try { return JSON.stringify(arr); } catch (e) { return "[]"; }
+      };
+      return {
+        exec: window.__zrExec,
+        toast: function (m) { try { window.__zamr.toast(String(m)); } catch (e) {} },
+        fullScreen: function () { console.info("[ZAMR] fullScreen no-op"); },
+        enableEdgeToEdge: function () {},
+        exit: function () { console.info("[ZAMR] ksu.exit no-op"); },
+        moduleInfo: function (id) {
+          var p = id ? "/data/adb/modules/" + String(id) + "/module.prop" : "/data/adb/modules/*/module.prop";
+          var out = __zrSh("cat " + p + " 2>/dev/null");
+          var obj = {};
+          out.split("\n").forEach(function (l) {
+            var i = l.indexOf("=");
+            if (i > 0) obj[l.substring(0, i).trim()] = l.substring(i + 1).trim();
+          });
+          try { return JSON.stringify(obj); } catch (e) { return "{}"; }
+        },
+        listPackages: function (filter) { return pmList(filter); },
+        getPackagesInfo: function (list) {
+          var arr = [];
+          try { arr = JSON.parse(list); } catch (e) { arr = []; }
+          if (!Array.isArray(arr)) arr = [arr];
+          try { return JSON.stringify(arr.map(function (n) { return { name: String(n.name || n) }; })); } catch (e) { return "[]"; }
+        },
+        pm: function () {
+          var that = this;
+          return { version: function () { return "0"; }, listPackages: function (filter) { return pmList(filter); }, getPackagesInfo: function (list) { return that.getPackagesInfo(list); } };
+        },
+        spawn: function (cmd, args, env, cb) {
+          var c = String(cmd);
+          if (args && Array.isArray(args)) {
+            for (var i = 0; i < args.length; i++) c += " '" + __zrQ(args[i]) + "'";
+          }
+          var emitter = window[cb];
+          if (!emitter || typeof emitter.emit !== "function") {
+            emitter = { listeners: {}, on: function () {}, emit: function () {} };
+            window[cb] = emitter;
+          }
+          var ourCb = "__zrSpawnCb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+          window[ourCb] = function (code, out, err) {
+            try { delete window[ourCb]; } catch (e) {}
+            var o = String(out || "").split("\n");
+            for (var k = 0; k < o.length; k++) { if (o[k]) { try { emitter.emit("stdout", o[k]); } catch (e) {} } }
+            var er = String(err || "").split("\n");
+            for (var j = 0; j < er.length; j++) { if (er[j]) { try { emitter.emit("stderr", er[j]); } catch (e) {} } }
+            try { emitter.emit("exit", code); } catch (e) {}
+          };
+          window.__zamr.exec3(c, "{}", ourCb);
+          return emitter;
+        },
+        io: function () {
+          return {
+            version: function () { return "0"; },
+            File: fileObj,
+            FileInputStream: function () { return { open: function () {}, read: function () { return ""; }, available: function () { return 0; }, close: function () {} }; },
+            FileOutputStream: function () { return { open: function () {}, write: function () {}, flush: function () {}, close: function () {} }; },
+            RandomAccessFile: function () { return { open: function () {}, read: function () { return ""; }, write: function () {}, close: function () {} }; }
+          };
+        }
+      };
+    })();
+    __zrInstall("ksu", __zrKsuFacade);
+    __zrInstall("kernelsu", __zrKsuFacade);
+    __zrInstall("magisk", __zrBaseFacade);
+    __zrInstall("apatch", __zrBaseFacade);
+    __zrInstall("mmrl", __zrBaseFacade);
     var isIntegrity = false;
     try { isIntegrity = location.pathname.indexOf("/playintegrityfix/") === 0; } catch (e) {}
     if (isIntegrity) {
