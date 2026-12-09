@@ -190,10 +190,16 @@ private fun RepoList(
                 row = row,
                 onClick = { onOpenDetail(row.id) },
                 primaryAction = {
-                    if (row.updateAvailable || row.isInstalled) {
-                        Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f)) { Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    } else {
-                        Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f)) { Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Install", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    when {
+                        !row.isInstalled -> Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                            Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Install", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        row.updateAvailable -> Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                            Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        else -> OutlinedButton(onClick = { onOpenDetail(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                            Text("Installed", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                 },
             )
