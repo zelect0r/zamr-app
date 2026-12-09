@@ -209,9 +209,9 @@ private const val BRIDGE_SHIM = """
     // Hide small top navigation bars (back chevron etc.) in every WebUI.
     try {
       var st = document.createElement("style");
-      st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn{display:none !important}";
+      st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn,.top-bar,.header,.toolbar{display:none !important}";
       (document.head || document.documentElement).appendChild(st);
-      console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn");
+      console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn/.top-bar/.header/.toolbar");
     } catch (e) {
       console.warn("[ZAMR] hide-topbar error: " + e.message);
     }
@@ -221,7 +221,7 @@ private const val BRIDGE_SHIM = """
         for (var i = 0; i < els.length; i++) {
           var el = els[i];
           var cs = getComputedStyle(el);
-          if ((cs.position === "fixed" || cs.position === "sticky") && parseFloat(cs.height) <= 56 && parseFloat(cs.top) < 100) {
+          if ((cs.position === "fixed" || cs.position === "sticky") && parseFloat(cs.height) <= 120 && parseFloat(cs.top) < 100) {
             var label = el.tagName.toLowerCase() + "." + String(el.className || "").replace(/\s+/g, ".");
             console.info("[ZAMR] topfixed <" + label + "> h=" + cs.height + " t=" + cs.top + " z=" + cs.zIndex);
             el.style.display = "none";
@@ -239,6 +239,35 @@ private const val BRIDGE_SHIM = """
     } catch (e) {
       console.warn("[ZAMR] topfixed scan error: " + e.message);
     }
+    // Convert `link[rel="preload"][as="style"]` into plain stylesheets so
+    // Chromium never subjects them to CORS rules (Vite lazy chunk CSS).
+    try {
+      var fixPreloadStyles = function (root) {
+        var links = (root || document).querySelectorAll('link[rel="preload"][as="style"]');
+        for (var i = 0; i < links.length; i++) {
+          var l = links[i];
+          if (l.getAttribute("data-zamr-fixed") === "1") continue;
+          l.setAttribute("rel", "stylesheet");
+          l.removeAttribute("crossorigin");
+          l.setAttribute("data-zamr-fixed", "1");
+          console.info("[ZAMR] converted preload->stylesheet " + l.href);
+        }
+      };
+      fixPreloadStyles(document);
+      new MutationObserver(function () {
+        try { fixPreloadStyles(document); } catch (e) {}
+      }).observe(document, { subtree: true, childList: true });
+    } catch (e) {
+      console.warn("[ZAMR] preload fix error: " + e.message);
+    }
+    setTimeout(function () {
+      try {
+        var appEl = document.querySelector("#app");
+        if (appEl && appEl.children.length === 0) {
+          console.info("[ZAMR] probe: #app empty after 5s");
+        }
+      } catch (e) {}
+    }, 5000);
     window.onerror = function (msg, src, line, col) {
       console.error("[ZAMR] onerror: " + msg + " @" + line + ":" + col + " (" + src + ")");
       return false;
