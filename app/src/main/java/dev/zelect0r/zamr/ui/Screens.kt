@@ -236,18 +236,18 @@ private fun InstalledList(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    OutlinedButton(onClick = onRefresh, modifier = Modifier.weight(1f).height(40.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Refresh", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
                     OutlinedButton(onClick = onInstallZip, modifier = Modifier.weight(1f).height(40.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Add, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Install ZIP", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    OutlinedButton(onClick = onRefresh, modifier = Modifier.weight(1f).height(40.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Refresh", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
