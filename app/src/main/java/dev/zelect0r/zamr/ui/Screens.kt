@@ -87,12 +87,14 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                Spacer(Modifier.width(8.dp))
-                IconButton(onClick = { vm.refreshAndNotify() }) {
-                    Icon(Icons.Default.Refresh, contentDescription = "Refresh")
-                }
-                IconButton(onClick = onOpenZipImport) {
-                    Icon(Icons.Default.Add, contentDescription = "Install ZIP")
+                if (tab == MainTab.REPO) {
+                    Spacer(Modifier.width(8.dp))
+                    IconButton(onClick = { vm.refreshAndNotify() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                    }
+                    IconButton(onClick = onOpenZipImport) {
+                        Icon(Icons.Default.Add, contentDescription = "Install ZIP")
+                    }
                 }
             }
         },
@@ -138,7 +140,6 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     rows = state.rows.filter { it.isInstalled },
                     onOpenDetail = onOpenDetail,
                     onOpenWebUi = onOpenWebUi,
-                    onInstallZip = onOpenZipImport,
                     onRefresh = { vm.refreshAndNotify() },
                 )
                 MainTab.UPDATES -> UpdatesList(
@@ -228,33 +229,10 @@ private fun InstalledList(
     rows: List<ModuleRow>,
     onOpenDetail: (String) -> Unit,
     onOpenWebUi: (String) -> Unit,
-    onInstallZip: () -> Unit,
     onRefresh: () -> Unit,
 ) {
     if (rows.isEmpty()) {
-        Column(Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(onClick = onInstallZip, modifier = Modifier.weight(1f).height(40.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Add, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Install ZIP", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                OutlinedButton(onClick = onRefresh, modifier = Modifier.weight(1f).height(40.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Refresh", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-            EmptyState("No modules installed.")
-        }
+        EmptyState("No modules installed.")
         return
     }
     PullToRefreshBox(
@@ -263,28 +241,6 @@ private fun InstalledList(
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedButton(onClick = onInstallZip, modifier = Modifier.weight(1f).height(40.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Add, null, Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Install ZIP", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                    OutlinedButton(onClick = onRefresh, modifier = Modifier.weight(1f).height(40.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Refresh", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-            }
             items(rows, key = { it.id }) { row ->
                 ModuleCard(
                     row = row,
