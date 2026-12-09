@@ -38,6 +38,10 @@ private const val BRIDGE_SHIM = """
       }
     };
     install("ksu"); install("kernelsu"); install("magisk"); install("apatch");
+    window.onerror = function (msg, src, line, col) {
+      console.error("[ZAMR] onerror: " + msg + " @" + line + ":" + col + " (" + src + ")");
+      return false;
+    };
     console.info("[ZAMR] shim ready; __zamr=" + hasZamr + "; ksu.exec=" + (typeof window.ksu.exec));
   } catch (e) {
     console.warn("[ZAMR] shim error: " + e.message);
