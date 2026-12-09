@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import dev.zelect0r.zamr.data.RootJsBridge
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled", "WebViewClientOnReceivedHttpError")
@@ -71,6 +72,10 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
                         settings.mediaPlaybackRequiresUserGesture = false
+                        val bridge = RootJsBridge()
+                        addJavascriptInterface(bridge, "magisk")
+                        addJavascriptInterface(bridge, "ksu")
+                        addJavascriptInterface(bridge, "apatch")
                         webChromeClient = WebChromeClient()
                         webViewClient = object : WebViewClient() {
                             override fun onReceivedError(
