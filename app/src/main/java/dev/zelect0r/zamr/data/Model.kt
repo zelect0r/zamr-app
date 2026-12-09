@@ -2,7 +2,7 @@ package dev.zelect0r.zamr.data
 
 import kotlinx.serialization.Serializable
 
-/** Wurzel des von zamr publizierten Modulindex (`json/modules.json`). */
+/** Root of the module index published by zamr (`json/modules.json`). */
 @Serializable
 data class RepoIndex(
     val name: String? = null,
@@ -75,7 +75,7 @@ data class ModuleVersion(
     val size: Long? = null,
 )
 
-/** Ein auf dem Gerät installierter Modul (aus `/data/adb/modules` gelesen). */
+/** A module installed on the device (read from `/data/adb/modules`). */
 data class InstalledModule(
     val id: String,
     val dir: String,
@@ -98,7 +98,7 @@ data class RootStatus(
     val modulesDir: String = "/data/adb/modules",
 )
 
-/** Generisches Ergebnis einer Operation: Erfolg mit Wert oder Fehler. */
+/** Generic result of an operation: success with a value or error. */
 sealed interface OpResult<out T> {
     data class Success<T>(val value: T, val output: String? = null) : OpResult<T>
     data class Failure(val message: String, val output: String? = null) : OpResult<Nothing>

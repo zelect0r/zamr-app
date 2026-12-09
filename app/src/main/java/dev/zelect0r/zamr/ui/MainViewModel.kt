@@ -30,7 +30,7 @@ sealed interface Route {
     data object ZipImport : Route
 }
 
-/** Kombinierte Sicht für die UI: Repo-Modul + Installationsstatus. */
+/** Combined view for the UI: repo module + installation status. */
 data class ModuleRow(
     val repo: RepoModule?,
     val installed: InstalledModule?,
@@ -135,7 +135,7 @@ class MainViewModel : ViewModel() {
                 val webroot = File("/data/adb/modules/${route.moduleId}/webroot")
                 webUiServer.register(route.moduleId, webroot)
                 if (!webUiServer.ensureStarted()) {
-                    _state.value = _state.value.copy(snackbar = "WebUI-Server konnte nicht gestartet werden")
+                    _state.value = _state.value.copy(snackbar = "Could not start WebUI server")
                     return
                 }
             }
@@ -153,47 +153,47 @@ class MainViewModel : ViewModel() {
         return "http://127.0.0.1:${webUiServer.listeningPort}/$moduleId/index.html"
     }
 
-    /** Installiert (oder aktualisiert) ein Repo-Modul: Download + modules_update. */
+    /** Installs (or updates) a repo module: download + modules_update. */
     fun installModule(moduleId: String) {
         val module = _state.value.repoModules.firstOrNull { it.id == moduleId } ?: return
         val version = module.versions.firstOrNull() ?: run {
-            _state.value = _state.value.copy(snackbar = "Kein Download für ${module.name} verfügbar")
+            _state.value = _state.value.copy(snackbar = "No download available for ${module.name}")
             return
         }
         val url = version.zipUrl ?: run {
-            _state.value = _state.value.copy(snackbar = "Keine ZIP-URL für ${module.name}")
+            _state.value = _state.value.copy(snackbar = "No ZIP URL for ${module.name}")
             return
         }
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Lade ${module.name} …")
+            _state.value = _state.value.copy(busy = "Downloading ${module.name} …")
             when (val dl = download(url, "install_$moduleId.zip")) {
                 is OpResult.Success -> {
-                    _state.value = _state.value.copy(busy = "Installiere ${module.name} …")
+                    _state.value = _state.value.copy(busy = "Installing ${module.name} …")
                     when (val inst = ModuleService.installZipToModulesUpdate(dl.value, moduleId)) {
                         is OpResult.Success -> {
                             loadInstalled()
                             _state.value = _state.value.copy(
                                 busy = null,
-                                snackbar = "${module.name} installiert – Neustart erforderlich",
+                                snackbar = "${module.name} installed – reboot required",
                             )
                         }
                         is OpResult.Failure -> {
-                            _state.value = _state.value.copy(busy = null, snackbar = "Installation fehlgeschlagen: ${inst.message}")
+                            _state.value = _state.value.copy(busy = null, snackbar = "Installation failed: ${inst.message}")
                         }
                     }
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Download fehlgeschlagen: ${dl.message}")
+                    _state.value = _state.value.copy(busy = null, snackbar = "Download failed: ${dl.message}")
                 }
             }
         }
     }
 
-    /** Importiert ein ZIP per Datei-URI (SAF). */
+    /** Imports a ZIP via a file URI (SAF). */
     fun installFromZip(uri: Uri) {
         val ctx = appContext ?: return
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Kopiere ZIP-Datei …")
+            _state.value = _state.value.copy(busy = "Copying ZIP file …")
             val target = File(ctx.cacheDir, "import_${System.currentTimeMillis()}.zip")
             val ok = withContext(Dispatchers.IO) {
                 try {
@@ -205,26 +205,26 @@ class MainViewModel : ViewModel() {
                 }
             }
             if (!ok) {
-                _state.value = _state.value.copy(busy = null, snackbar = "ZIP konnte nicht gelesen werden")
+                _state.value = _state.value.copy(busy = null, snackbar = "Could not read ZIP")
                 return@launch
             }
             val props = ModuleService.readModulePropFromZip(target)
             val id = props["id"] ?: run {
-                _state.value = _state.value.copy(busy = null, snackbar = "Keine gültige module.prop im ZIP")
+                _state.value = _state.value.copy(busy = null, snackbar = "No valid module.prop in ZIP")
                 target.delete()
                 return@launch
             }
-            _state.value = _state.value.copy(busy = "Installiere $id …")
+            _state.value = _state.value.copy(busy = "Installing $id …")
             when (val inst = ModuleService.installZipToModulesUpdate(target, id)) {
                 is OpResult.Success -> {
                     loadInstalled()
                     _state.value = _state.value.copy(
                         busy = null,
-                        snackbar = "$id installiert – Neustart erforderlich",
+                        snackbar = "$id installed – reboot required",
                     )
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Installation fehlgeschlagen: ${inst.message}")
+                    _state.value = _state.value.copy(busy = null, snackbar = "Installation failed: ${inst.message}")
                 }
             }
         }
@@ -232,14 +232,14 @@ class MainViewModel : ViewModel() {
 
     fun uninstallModule(moduleId: String) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Deinstalliere $moduleId …")
+            _state.value = _state.value.copy(busy = "Uninstalling $moduleId …")
             when (val r = ModuleService.uninstall(moduleId)) {
                 is OpResult.Success -> {
                     loadInstalled()
-                    _state.value = _state.value.copy(busy = null, snackbar = "$moduleId deinstalliert")
+                    _state.value = _state.value.copy(busy = null, snackbar = "$moduleId uninstalled")
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Fehler: ${r.message}")
+                    _state.value = _state.value.copy(busy = null, snackbar = "Error: ${r.message}")
                 }
             }
         }
@@ -247,14 +247,14 @@ class MainViewModel : ViewModel() {
 
     fun setModuleEnabled(moduleId: String, enabled: Boolean) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = if (enabled) "Aktiviere $moduleId …" else "Deaktiviere $moduleId …")
+            _state.value = _state.value.copy(busy = if (enabled) "Enabling $moduleId …" else "Disabling $moduleId …")
             when (val r = ModuleService.setEnabled(moduleId, enabled)) {
                 is OpResult.Success -> {
                     loadInstalled()
                     _state.value = _state.value.copy(busy = null, snackbar = r.output ?: "OK")
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Fehler: ${r.message}")
+                    _state.value = _state.value.copy(busy = null, snackbar = "Error: ${r.message}")
                 }
             }
         }
@@ -262,18 +262,18 @@ class MainViewModel : ViewModel() {
 
     fun runModuleAction(moduleId: String) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Führe Aktion aus …")
+            _state.value = _state.value.copy(busy = "Running action …")
             when (val r = ModuleService.runAction(moduleId)) {
                 is OpResult.Success -> {
                     _state.value = _state.value.copy(
                         busy = null,
-                        actionOutput = r.value.ifEmpty { "(keine Ausgabe)" },
+                        actionOutput = r.value.ifEmpty { "(no output)" },
                     )
                 }
                 is OpResult.Failure -> {
                     _state.value = _state.value.copy(
                         busy = null,
-                        actionOutput = "Fehler: ${r.message}\n\n${r.output ?: ""}",
+                        actionOutput = "Error: ${r.message}\n\n${r.output ?: ""}",
                     )
                 }
             }
@@ -290,7 +290,7 @@ class MainViewModel : ViewModel() {
 
     fun reboot() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Starte neu …")
+            _state.value = _state.value.copy(busy = "Rebooting …")
             ModuleService.reboot()
         }
     }
@@ -304,14 +304,14 @@ class MainViewModel : ViewModel() {
                 appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                     ?.edit()?.putString(KEY_REPO_URL, clean)?.apply()
             } catch (_: Exception) {
-                // Persistieren ist optional
+                // Persisting is optional
             }
             fetchRepo()
         }
     }
 
     private suspend fun download(url: String, fileName: String): OpResult<File> = withContext(Dispatchers.IO) {
-        val ctx = appContext ?: return@withContext OpResult.Failure("kein Context")
+        val ctx = appContext ?: return@withContext OpResult.Failure("no context")
         try {
             val conn = URL(url).openConnection() as HttpURLConnection
             conn.connectTimeout = 20000
@@ -327,7 +327,7 @@ class MainViewModel : ViewModel() {
             conn.disconnect()
             OpResult.Success(file)
         } catch (e: Exception) {
-            OpResult.Failure(e.message ?: "Download-Fehler")
+            OpResult.Failure(e.message ?: "Download error")
         }
     }
 

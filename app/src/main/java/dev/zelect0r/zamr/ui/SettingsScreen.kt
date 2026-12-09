@@ -45,11 +45,11 @@ fun SettingsScreen(vm: MainViewModel) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Root-Status
-        Text("Root-Status", fontWeight = FontWeight.SemiBold)
+        // Root status
+        Text("Root status", fontWeight = FontWeight.SemiBold)
         val rootColor = if (root?.available == true) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
         Text(
-            if (root?.available == true) "Root verfügbar" else "Kein Root-Zugriff",
+            if (root?.available == true) "Root available" else "No root access",
             color = rootColor,
             fontWeight = FontWeight.SemiBold,
         )
@@ -65,22 +65,22 @@ fun SettingsScreen(vm: MainViewModel) {
         OutlinedButton(onClick = { vm.refreshAll() }) {
             Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Neu laden")
+            Text("Reload")
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-        // Repo-URL
+        // Repo URL
         Text("Repository", fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
             value = repoUrl,
             onValueChange = { repoUrl = it },
-            label = { Text("Repo-Basis-URL") },
+            label = { Text("Repo base URL") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Button(onClick = { vm.setRepoBaseUrl(repoUrl) }, modifier = Modifier.fillMaxWidth()) {
-            Text("Repo-Index laden")
+            Text("Load repo index")
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -88,19 +88,19 @@ fun SettingsScreen(vm: MainViewModel) {
         // Reboot
         Text("System", fontWeight = FontWeight.SemiBold)
         OutlinedButton(onClick = { vm.reboot() }, modifier = Modifier.fillMaxWidth()) {
-            Text("Gerät neu starten")
+            Text("Restart device")
         }
         Text(
-            "Nach einer Installation über modules_update ist ein Neustart nötig, damit der Modul angewendet wird.",
+            "After an installation via modules_update a reboot is required for the module to take effect.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-        Text("Über", fontWeight = FontWeight.SemiBold)
+        Text("About", fontWeight = FontWeight.SemiBold)
         Text(
-            "ZAMR · Modul-Manager v0.1.0\nEin Mini-MMRL für das zamr-Repository (Magisk, KernelSU, APatch).\nAktionen und WebUIs werden direkt über su auf dem Gerät ausgeführt.",
+            "ZAMR · Module Manager v0.1.0\nA mini-MMRL for the zamr repository (Magisk, KernelSU, APatch).\nActions and WebUIs are executed directly via su on the device.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -111,5 +111,5 @@ private fun managerLabel(m: RootManager) = when (m) {
     RootManager.MAGISK -> "Magisk"
     RootManager.KERNELSU -> "KernelSU"
     RootManager.APATCH -> "APatch"
-    RootManager.UNKNOWN -> "unbekannt"
+    RootManager.UNKNOWN -> "unknown"
 }

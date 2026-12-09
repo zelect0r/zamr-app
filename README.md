@@ -6,73 +6,72 @@ manage your Android root modules directly from your phone.
 
 ## Features
 
-| Feature | Beschreibung |
+| Feature | Description |
 | --- | --- |
-| Installieren / Aktualisieren | Module direkt aus dem zamr-Repo installieren (via `/data/adb/modules_update`) |
-| Deinstallieren | Module sauber vom Gerät entfernen |
-| Aktivieren / Deaktivieren | Module ohne Deinstallation an-/ausschalten (`disable`-Flag) |
-| WebUI | Module mit eigenem `webroot` direkt in der App in einer WebView anzeigen |
-| Aktionen | Module mit `action.sh` bekommen einen Aktions-Button; die Ausgabe wird angezeigt |
-| Update-Erkennung | `versionCode`-Vergleich zwischen Repo-Index und installiertem Modul |
-| ZIP-Import | Beliebige Modul-ZIP-Dateien vom Gerät installieren |
-| Root-Manager | Automatische Erkennung von **Magisk**, **KernelSU** und **APatch** |
+| Install / Update | Install modules directly from the zamr repo (via `/data/adb/modules_update`) |
+| Uninstall | Remove modules cleanly from the device |
+| Enable / Disable | Toggle modules with or without uninstalling (`disable` flag) |
+| WebUI | Show modules with their own `webroot` in an in-app WebView |
+| Actions | Modules with `action.sh` get an action button; the output is displayed |
+| Update detection | `versionCode` comparison between the repo index and the installed module |
+| ZIP import | Install any module ZIP file from the device |
+| Root managers | Automatic detection of **Magisk**, **KernelSU** and **APatch** |
 
 ## Download
 
-📲 **ZAMR · Modul-Manager** – [Aktuelle Version auf GitHub Releases](https://github.com/zelect0r/zamr-app/releases/latest)
+📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamr-app/releases/latest)
 
-Die APK wird über GitHub Actions gebaut. Bei einem Tag `v*` wird automatisch ein
-Release mit angehängter APK erstellt.
+The APK is built via GitHub Actions. Pushing a tag `v*` automatically creates a
+release with the APK attached.
 
 ## Support
 
-Wenn du die ZAMR App nützlich findest und die Entwicklung unterstützen möchtest,
-kannst du mich auf Ko-fi unterstützen.
+If you find the ZAMR app useful and want to support its development,
+you can support me on Ko-fi.
 
-[☕️ Support zelect0r/zamr auf Ko-fi](https://ko-fi.com/zelect0r)
+[☕️ Support zelect0r/zamr on Ko-fi](https://ko-fi.com/zelect0r)
 
 ## Requirements
 
-- Android 8 oder neuer (API 26+)
-- Ein kompatibler Root-Manager: Magisk, KernelSU oder APatch
-- Root-Zugriff (`su`) für alle Modul-Operationen
+- Android 8 or newer (API 26+)
+- A compatible root manager: Magisk, KernelSU or APatch
+- Root access (`su`) for all module operations
 
 ## Safety
 
-Root-Module verändern das Systemverhalten. Erstelle vor der Installation ein
-vollständiges Backup und lies die Hinweise des Upstream-Projekts. Nutzung auf
-eigene Gefahr.
+Root modules change system behavior. Create a full backup before installing and
+read the instructions of the upstream project. Use at your own risk.
 
 ## Build
 
-Voraussetzungen: JDK 17, Android SDK (compileSdk 35).
+Requirements: JDK 17, Android SDK (compileSdk 35).
 
 ```bash
 ./gradlew assembleRelease
-# Ausgabe: app/build/outputs/apk/release/app-release.apk
+# Output: app/build/outputs/apk/release/app-release.apk
 ```
 
-Der Release-Build ist für die erste Verteilung mit der Debug-Signierung signiert.
-Für echte Verteilung bitte einen eigenen Keystore konfigurieren
-(siehe `app/build.gradle.kts`).
+The release build is signed with the debug signing config for the first
+distribution. For real distribution please configure your own keystore
+(see `app/build.gradle.kts`).
 
-## Projektstruktur
+## Project structure
 
 ```
 app/src/main/java/dev/zelect0r/zamr/
-├── MainActivity.kt          # Einstieg, Routing, Dialoge
+├── MainActivity.kt          # Entry point, routing, dialogs
 ├── data/
-│   ├── Model.kt             # Datenmodell von json/modules.json
-│   ├── Su.kt                # root-Kommandoausführung (su)
-│   ├── RootManager.kt       # Erkennung Magisk/KernelSU/APatch
-│   ├── RepoApi.kt           # Laden des Repo-Index
-│   ├── InstalledModule.kt   # Lesen installierter Module
-│   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Aktion/Reboot
-│   └── WebUiServer.kt       # lokaler HTTP-Server für Modul-Webroot
+│   ├── Model.kt             # Data model of json/modules.json
+│   ├── Su.kt                # Root command execution (su)
+│   ├── RootManager.kt       # Magisk/KernelSU/APatch detection
+│   ├── RepoApi.kt           # Loading the repo index
+│   ├── InstalledModule.kt   # Reading installed modules
+│   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Action/Reboot
+│   └── WebUiServer.kt       # Local HTTP server for module webroot
 └── ui/
-    ├── Theme.kt             # Farben im zamr-Stil
-    ├── MainViewModel.kt     # Zustand + Operationen
-    ├── Screens.kt           # Tabs & Listen
+    ├── Theme.kt             # Colors in zamr style
+    ├── MainViewModel.kt     # State + operations
+    ├── Screens.kt           # Tabs & lists
     ├── ModuleDetailScreen.kt
     ├── WebUiScreen.kt
     ├── InstallZipScreen.kt

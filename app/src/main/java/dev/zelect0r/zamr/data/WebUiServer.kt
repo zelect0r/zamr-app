@@ -5,13 +5,13 @@ import java.io.File
 import java.net.ServerSocket
 
 /**
- * Bedient die WebUIs der installierten Module. Jedes Modul wird unter
- * `http://127.0.0.1:<port>/<modul-id>/...` ausgeliefert – der Pfad zeigt
- * auf das `webroot`-Verzeichnis des Moduls.
+ * Serves the WebUIs of installed modules. Each module is exposed under
+ * `http://127.0.0.1:<port>/<module-id>/...` – the path points to the
+ * module's `webroot` directory.
  */
 class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
 
-    /** Modul-ID → webroot-Verzeichnis. */
+    /** Module ID → webroot directory. */
     private val roots = HashMap<String, File>()
 
     val isRunning get() = wasStarted()
@@ -24,7 +24,7 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
         roots.remove(moduleId)
     }
 
-    /** Startet auf einem freien Port, falls noch nicht gestartet. Liefert false bei Fehler. */
+    /** Starts on a free port if not already started. Returns false on error. */
     fun ensureStarted(): Boolean {
         return try {
             if (!isRunning) start(SOCKET_READ_TIMEOUT, false)
@@ -81,7 +81,7 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     companion object {
         private const val SOCKET_READ_TIMEOUT = 5000
 
-        /** Gibt einen freien TCP-Port zurück (Race-Condition tolerierbar). */
+        /** Returns a free TCP port (race condition tolerable). */
         fun findFreePort(): Int {
             ServerSocket(0).use { return it.localPort }
         }

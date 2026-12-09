@@ -57,8 +57,8 @@ import dev.zelect0r.zamr.data.RootManager
 
 private enum class MainTab(val label: String) {
     REPO("Repo"),
-    INSTALLED("Installiert"),
-    SETTINGS("Einstellungen"),
+    INSTALLED("Installed"),
+    SETTINGS("Settings"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,10 +70,10 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ZAMR · Modul-Manager") },
+                title = { Text("ZAMR · Module Manager") },
                 actions = {
                     IconButton(onClick = { vm.refreshAll() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Aktualisieren")
+                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
                     }
                 },
             )
@@ -142,12 +142,12 @@ private fun RepoList(
         return
     }
     if (rows.isEmpty() && !state.loadingRepo) {
-        EmptyState("Keine Module geladen.\nPrüfe Repo-URL in den Einstellungen.")
+        EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
         return
     }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${rows.size} Module im Repo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${rows.size} modules in repo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }
         items(rows, key = { it.id }) { row ->
             ModuleCard(
@@ -157,7 +157,7 @@ private fun RepoList(
                     if (row.updateAvailable || row.isInstalled) {
                         Button(onClick = { onInstall(row.id) }) { Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update") }
                     } else {
-                        Button(onClick = { onInstall(row.id) }) { Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Installieren") }
+                        Button(onClick = { onInstall(row.id) }) { Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Install") }
                     }
                 },
             )
@@ -174,7 +174,7 @@ private fun InstalledList(
     onInstallZip: () -> Unit,
 ) {
     if (rows.isEmpty()) {
-        EmptyState("Keine Module installiert.")
+        EmptyState("No modules installed.")
         return
     }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -191,17 +191,17 @@ private fun InstalledList(
                     if (row.hasAction) {
                         Spacer(Modifier.width(8.dp))
                         OutlinedButton(onClick = { vm.runModuleAction(row.id) }) {
-                            Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Aktion")
+                            Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action")
                         }
                     }
                     Spacer(Modifier.width(8.dp))
                     if (row.isEnabled) {
                         OutlinedButton(onClick = { vm.setModuleEnabled(row.id, false) }) {
-                            Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Deaktivieren")
+                            Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable")
                         }
                     } else {
                         Button(onClick = { vm.setModuleEnabled(row.id, true) }) {
-                            Text("Aktivieren")
+                            Text("Enable")
                         }
                     }
                 },
@@ -224,7 +224,7 @@ fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable (
             Text(row.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(8.dp))
             if (row.isInstalled) {
-                StatusChip(if (row.isEnabled) "aktiv" else "deaktiviert", enabled = row.isEnabled)
+                StatusChip(if (row.isEnabled) "active" else "disabled", enabled = row.isEnabled)
             }
             if (row.updateAvailable) {
                 Spacer(Modifier.width(6.dp))
@@ -236,7 +236,7 @@ fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable (
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            row.description.ifEmpty { "Keine Beschreibung." },
+            row.description.ifEmpty { "No description." },
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -246,8 +246,8 @@ fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable (
             Spacer(Modifier.height(4.dp))
             Text(
                 buildString {
-                    append("Installiert: ").append(row.installedVersion)
-                    if (row.latestVersion.isNotBlank() && !row.updateAvailable) append(" · aktuell")
+                    append("Installed: ").append(row.installedVersion)
+                    if (row.latestVersion.isNotBlank() && !row.updateAvailable) append(" · up to date")
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary,

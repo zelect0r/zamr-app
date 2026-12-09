@@ -79,11 +79,11 @@ private fun AppRoot(vm: MainViewModel) {
         }
     }
 
-    // Ausgabe von Modul-Aktionen anzeigen
+    // Show output of module actions
     state.actionOutput?.let { output ->
         AlertDialog(
             onDismissRequest = { vm.clearActionOutput() },
-            title = { Text("Aktions-Ausgabe") },
+            title = { Text("Action output") },
             text = {
                 Text(
                     output,
@@ -92,7 +92,7 @@ private fun AppRoot(vm: MainViewModel) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = { vm.clearActionOutput() }) { Text("Schließen") }
+                TextButton(onClick = { vm.clearActionOutput() }) { Text("Close") }
             },
         )
     }

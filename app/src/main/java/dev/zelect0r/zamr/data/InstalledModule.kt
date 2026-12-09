@@ -3,7 +3,7 @@ package dev.zelect0r.zamr.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Liest die installierten Module aus `/data/adb/modules`. */
+/** Reads the installed modules from `/data/adb/modules`. */
 object InstalledModules {
 
     suspend fun list(): List<InstalledModule> = withContext(Dispatchers.IO) {

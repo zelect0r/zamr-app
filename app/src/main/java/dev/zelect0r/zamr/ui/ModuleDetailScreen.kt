@@ -1,5 +1,7 @@
 package dev.zelect0r.zamr.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,9 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerOff
 import androidx.compose.material.icons.filled.Update
@@ -39,8 +41,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -58,8 +58,8 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     val installed = row?.installed
 
     if (row == null) {
-        Scaffold(topBar = { TopAppBar(title = { Text("Modul") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "zurück") } }) }) {
-            Text("Modul nicht gefunden", Modifier.padding(it).padding(16.dp))
+        Scaffold(topBar = { TopAppBar(title = { Text("Module") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) {
+            Text("Module not found", Modifier.padding(it).padding(16.dp))
         }
         return
     }
@@ -68,7 +68,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
         topBar = {
             TopAppBar(
                 title = { Text(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "zurück") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
     ) { padding ->
@@ -80,64 +80,64 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 .padding(16.dp)
                 .imePadding(),
         ) {
-            // Kopf
+            // Header
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(row.author.ifEmpty { "Unbekannter Autor" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(row.author.ifEmpty { "Unknown author" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (repo?.verified == true) {
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.VerifiedUser, "verifiziert", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
+                    Icon(Icons.Default.VerifiedUser, "verified", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(row.description.ifEmpty { "Keine Beschreibung." }, style = MaterialTheme.typography.bodyMedium)
+            Text(row.description.ifEmpty { "No description." }, style = MaterialTheme.typography.bodyMedium)
 
-            // Versionen
+            // Versions
             if (row.isInstalled) {
                 Spacer(Modifier.height(12.dp))
                 Row {
-                    Text("Installiert: ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Installed: ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(row.installedVersion, fontWeight = FontWeight.SemiBold)
                     if (row.updateAvailable) {
                         Spacer(Modifier.width(8.dp))
-                        Text("(Update verfügbar)", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
+                        Text("(update available)", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 if (!row.isEnabled) {
-                    Text("Modul ist deaktiviert", color = MaterialTheme.colorScheme.error)
+                    Text("Module is disabled", color = MaterialTheme.colorScheme.error)
                 }
             }
 
             Spacer(Modifier.height(16.dp))
 
-            // Hauptaktionen
+            // Primary actions
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!row.isInstalled) {
                     Button(onClick = { vm.installModule(moduleId) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Default.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Installieren")
+                        Icon(Icons.Default.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Install")
                     }
                 } else {
                     if (row.updateAvailable) {
                         Button(onClick = { vm.installModule(moduleId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Auf ${row.latestVersion} aktualisieren")
+                            Icon(Icons.Default.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Update to ${row.latestVersion}")
                         }
                     }
                     if (row.hasWebUi) {
                         OutlinedButton(onClick = { onOpenWebUi(moduleId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.Web, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("WebUI öffnen")
+                            Icon(Icons.Default.Web, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Open WebUI")
                         }
                     }
                     if (row.hasAction) {
                         OutlinedButton(onClick = { vm.runModuleAction(moduleId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Aktion ausführen")
+                            Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Run action")
                         }
                     }
                     if (row.isEnabled) {
                         OutlinedButton(onClick = { vm.setModuleEnabled(moduleId, false) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.PowerOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Deaktivieren")
+                            Icon(Icons.Default.PowerOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Disable")
                         }
                     } else {
                         Button(onClick = { vm.setModuleEnabled(moduleId, true) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Aktivieren")
+                            Text("Enable")
                         }
                     }
                     OutlinedButton(
@@ -145,42 +145,42 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {
-                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Deinstallieren")
+                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Uninstall")
                     }
                 }
                 if (row.hasWebUi && !row.isInstalled) {
                     Text(
-                        "WebUI verfügbar nach Installation.",
+                        "WebUI available after installation.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            // Metadaten
+            // Metadata
             if (repo != null) {
                 Spacer(Modifier.height(20.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(16.dp))
-                MetaRow("Kategorie", (repo.categories ?: listOf(repo.category ?: "")).filter { it.isNotBlank() }.joinToString(" · "))
-                repo.license?.let { Spacer(Modifier.height(6.dp)); MetaRow("Lizenz", it) }
+                MetaRow("Category", (repo.categories ?: listOf(repo.category ?: "")).filter { it.isNotBlank() }.joinToString(" · "))
+                repo.license?.let { Spacer(Modifier.height(6.dp)); MetaRow("License", it) }
                 repo.versions.firstOrNull()?.size?.let {
                     Spacer(Modifier.height(6.dp))
-                    MetaRow("Größe", if (it > 1024 * 1024) "%.1f MB".format(it / 1024.0 / 1024.0) else "${it / 1024} KB")
+                    MetaRow("Size", if (it > 1024 * 1024) "%.1f MB".format(it / 1024.0 / 1024.0) else "${it / 1024} KB")
                 }
-                repo.maxApi?.let { Spacer(Modifier.height(6.dp)); MetaRow("Max. API", it.toString()) }
+                repo.maxApi?.let { Spacer(Modifier.height(6.dp)); MetaRow("Max API", it.toString()) }
 
                 Spacer(Modifier.height(16.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(16.dp))
-                Text("Versionen", fontWeight = FontWeight.SemiBold)
+                Text("Versions", fontWeight = FontWeight.SemiBold)
                 repo.versions.forEachIndexed { index, v ->
                     Spacer(Modifier.height(8.dp))
                     Column(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(v.version ?: "?", fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.width(8.dp))
-                            if (index == 0) StatusChip("neueste", enabled = true)
+                            if (index == 0) StatusChip("latest", enabled = true)
                         }
                         if (!v.changelog.isNullOrBlank()) {
                             Spacer(Modifier.height(4.dp))
@@ -198,7 +198,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Projekt: $hp")
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Project: $hp")
                 }
             }
 

@@ -4,8 +4,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Erkennt den installierten Root-Manager (Magisk / KernelSU / APatch) über
- * die klassischen Marker unter `/data/adb` bzw. `PATH`.
+ * Detects the installed root manager (Magisk / KernelSU / APatch) via
+ * the classic markers under `/data/adb` or `PATH`.
  */
 object RootEnv {
 

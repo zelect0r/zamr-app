@@ -36,8 +36,8 @@ fun InstallZipScreen(vm: MainViewModel, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ZIP installieren") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "zurück") } },
+                title = { Text("Install ZIP") },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
     ) { padding ->
@@ -49,13 +49,13 @@ fun InstallZipScreen(vm: MainViewModel, onBack: () -> Unit) {
             Icon(Icons.Default.FolderOpen, null, Modifier.height(56.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
             Text(
-                "Wähle eine Magisk/KernelSU/APatch-Modul-ZIP-Datei. Das Modul wird über /data/adb/modules_update installiert – ein Neustart ist danach erforderlich.",
+                "Select a Magisk/KernelSU/APatch module ZIP file. The module will be installed via /data/adb/modules_update – a reboot is required afterwards.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(24.dp))
             Button(onClick = { launcher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) {
-                Text("ZIP-Datei auswählen")
+                Text("Choose ZIP file")
             }
         }
     }

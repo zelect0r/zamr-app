@@ -33,13 +33,13 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text("WebUI · $moduleId") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "zurück") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
             )
         },
     ) { padding ->
         if (url == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Diese Modul hat kein WebUI.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("This module has no WebUI.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             return@Scaffold
         }
