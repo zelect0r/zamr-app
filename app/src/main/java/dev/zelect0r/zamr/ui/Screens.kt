@@ -82,6 +82,9 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     IconButton(onClick = { vm.refreshAll() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh")
                     }
+                    IconButton(onClick = onOpenZipImport) {
+                        Icon(Icons.Default.Add, contentDescription = "Install ZIP")
+                    }
                 },
             )
         },
