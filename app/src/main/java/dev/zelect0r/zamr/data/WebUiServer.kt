@@ -52,6 +52,46 @@ private const val BRIDGE_SHIM = """
       console.warn("[ZAMR] crossorigin patch error: " + e.message);
     }
 
+    // Vite also creates preload links at runtime via document.createElement("link")
+    // followed by rel = "preload". Turn those into plain stylesheets right away
+    // so Chromium never enters the CORS preload path (and never logs
+    // "Unable to preload CSS").
+    try {
+      var __origCreateElement = document.createElement.bind(document);
+      document.createElement = function (tag, options) {
+        var el = __origCreateElement(tag, options);
+        if (String(tag).toLowerCase() === "link") {
+          var __linkSetAttr = el.setAttribute.bind(el);
+          Object.defineProperty(el, "setAttribute", {
+            configurable: true,
+            value: function (n, v) {
+              if (String(n).toLowerCase() === "crossorigin") {
+                console.info("[ZAMR] dropped crossorigin on <link>");
+                return;
+              }
+              return __linkSetAttr(n, v);
+            }
+          });
+          var __linkRel = "";
+          Object.defineProperty(el, "rel", {
+            configurable: true,
+            get: function () { return __linkRel; },
+            set: function (v) {
+              if (String(v).toLowerCase() === "preload") {
+                console.info("[ZAMR] forced rel=stylesheet on <link>");
+                __linkRel = "stylesheet";
+              } else {
+                __linkRel = String(v);
+              }
+            }
+          });
+        }
+        return el;
+      };
+    } catch (e) {
+      console.warn("[ZAMR] createElement patch error: " + e.message);
+    }
+
     window.__zrExec = function () {
       var a = arguments;
       if (!hasZamr) return "";
