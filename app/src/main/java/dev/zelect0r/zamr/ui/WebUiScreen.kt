@@ -49,17 +49,27 @@ import java.io.File
 private const val BRIDGE_SHIM = """
 <script>
 (function () {
-  window.__zrExec = function () {
-    var a = arguments;
-    if (a.length >= 3) {
-      return window.__zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
-    }
-    return window.__zamr.exec1(String(a[0]));
-  };
-  if (!window.ksu) window.ksu = { exec: window.__zrExec };
-  if (!window.kernelsu) window.kernelsu = { exec: window.__zrExec };
-  if (!window.magisk) window.magisk = { exec: window.__zrExec };
-  if (!window.apatch) window.apatch = { exec: window.__zrExec };
+  try {
+    var hasZamr = typeof window.__zamr === "object" && window.__zamr !== null;
+    window.__zrExec = function () {
+      var a = arguments;
+      if (!hasZamr) return "";
+      if (a.length >= 3) {
+        return window.__zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
+      }
+      return window.__zamr.exec1(String(a[0]));
+    };
+    var install = function (name) {
+      var cur = window[name];
+      if (!cur || typeof cur.exec !== "function") {
+        window[name] = { exec: window.__zrExec };
+      }
+    };
+    install("ksu"); install("kernelsu"); install("magisk"); install("apatch");
+    console.info("[ZAMR] shim ready; __zamr=" + hasZamr + "; ksu.exec=" + (typeof window.ksu.exec));
+  } catch (e) {
+    console.warn("[ZAMR] shim error: " + e.message);
+  }
 })();
 </script>
 """
