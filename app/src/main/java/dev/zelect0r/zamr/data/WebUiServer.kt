@@ -63,6 +63,12 @@ private const val BRIDGE_SHIM = """
             app.style.visibility = "visible";
             console.info("[ZAMR] forced .app visible");
           }
+          var ih = window.innerHeight || 0;
+          if (ih > 0) {
+            app.style.setProperty("height", ih + "px", "important");
+            app.style.setProperty("minHeight", ih + "px", "important");
+            console.info("[ZAMR] forced .app height=" + ih + "px now=" + getComputedStyle(app).height);
+          }
         }
         var intro = document.getElementById("intro-overlay");
         if (intro && !intro.classList.contains("hidden")) {
