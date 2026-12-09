@@ -48,10 +48,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -186,29 +184,6 @@ private fun UpdatesList(
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun BoxScope.PullArrowIndicator(
-    pullState: PullToRefreshState,
-    refreshing: Boolean,
-) {
-    if (refreshing) return
-    val fraction = pullState.distanceFraction
-    if (fraction <= 0f) return
-    Icon(
-        imageVector = Icons.Default.ArrowDownward,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .size(28.dp)
-            .graphicsLayer {
-                alpha = fraction.coerceIn(0f, 1f)
-                scaleX = fraction.coerceIn(0f, 1f)
-                scaleY = fraction.coerceIn(0f, 1f)
-            },
-    )
-}
-
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun RepoList(
     vm: MainViewModel,
     rows: List<ModuleRow>,
@@ -223,7 +198,16 @@ private fun RepoList(
         onRefresh = onRefresh,
         state = pullState,
         modifier = Modifier.fillMaxSize(),
-        indicator = { PullArrowIndicator(pullState, state.loadingRepo) },
+        indicator = {
+            if (!state.loadingRepo) {
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = false,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
+        },
     ) {
         Box(Modifier.fillMaxSize()) {
             if (state.loadingRepo && rows.isEmpty()) {
@@ -293,7 +277,16 @@ private fun InstalledList(
         onRefresh = onRefresh,
         state = pullState,
         modifier = Modifier.fillMaxSize(),
-        indicator = { PullArrowIndicator(pullState, vm.state.value.loadingRepo) },
+        indicator = {
+            if (!vm.state.value.loadingRepo) {
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = false,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
+        },
     ) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
