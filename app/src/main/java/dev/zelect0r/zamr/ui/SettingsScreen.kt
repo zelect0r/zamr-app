@@ -106,6 +106,19 @@ fun SettingsScreen(vm: MainViewModel) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else {
+                it.detail?.takeIf { d -> d.isNotBlank() }?.let { d ->
+                    Text(
+                        d,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(
+                    "Allow ZAMR in your root manager (Magisk/KernelSU/APatch), then tap Reload.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         OutlinedButton(onClick = { vm.refreshAll() }) {

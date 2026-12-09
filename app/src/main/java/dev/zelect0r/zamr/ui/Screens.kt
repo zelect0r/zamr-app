@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -184,23 +186,21 @@ private fun InstalledList(
                 onClick = { onOpenDetail(row.id) },
                 primaryAction = {
                     if (row.hasWebUi) {
-                        OutlinedButton(onClick = { onOpenWebUi(row.id) }) {
-                            Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI")
+                        OutlinedButton(onClick = { onOpenWebUi(row.id) }, modifier = Modifier.height(40.dp)) {
+                            Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (row.hasAction) {
-                        Spacer(Modifier.width(8.dp))
-                        OutlinedButton(onClick = { vm.runModuleAction(row.id) }) {
-                            Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action")
+                        OutlinedButton(onClick = { vm.runModuleAction(row.id) }, modifier = Modifier.height(40.dp)) {
+                            Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    Spacer(Modifier.width(8.dp))
                     if (row.isEnabled) {
-                        OutlinedButton(onClick = { vm.setModuleEnabled(row.id, false) }) {
-                            Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable")
+                        OutlinedButton(onClick = { vm.setModuleEnabled(row.id, false) }, modifier = Modifier.height(40.dp)) {
+                            Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     } else {
-                        Button(onClick = { vm.setModuleEnabled(row.id, true) }) {
+                        Button(onClick = { vm.setModuleEnabled(row.id, true) }, modifier = Modifier.height(40.dp)) {
                             Text("Enable")
                         }
                     }
@@ -210,6 +210,7 @@ private fun InstalledList(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable () -> Unit) {
     Column(
@@ -254,7 +255,11 @@ fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable (
             )
         }
         Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             primaryAction()
         }
     }

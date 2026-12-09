@@ -96,6 +96,7 @@ data class RootStatus(
     val manager: RootManager,
     val managerVersion: String? = null,
     val modulesDir: String = "/data/adb/modules",
+    val detail: String? = null,
 )
 
 /** Generic result of an operation: success with a value or error. */

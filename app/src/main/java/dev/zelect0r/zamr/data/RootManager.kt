@@ -10,9 +10,16 @@ import kotlinx.coroutines.withContext
 object RootEnv {
 
     suspend fun detect(): RootStatus = withContext(Dispatchers.IO) {
-        val root = Su.isRootAvailable()
-        if (!root) {
-            return@withContext RootStatus(available = false, manager = RootManager.UNKNOWN)
+        // Probe `su` patiently: the first call may wait for the superuser
+        // grant dialog (Magisk/KernelSU/APatch), so allow up to 30 seconds.
+        val probe = Su.exec("id", timeoutSeconds = 30)
+        val rootOk = probe is OpResult.Success && probe.value.contains("uid=0")
+        if (!rootOk) {
+            val detail = when (probe) {
+                is OpResult.Failure -> probe.output?.takeIf { it.isNotBlank() } ?: probe.message
+                else -> "su did not return uid=0"
+            }
+            return@withContext RootStatus(available = false, manager = RootManager.UNKNOWN, detail = detail)
         }
         val r = Su.exec(
             """
