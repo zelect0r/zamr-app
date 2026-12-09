@@ -20,7 +20,11 @@ private const val TAG = "ZAMR-WebUI"
  * `exec3` (async, KernelSU style) depending on the argument count (2-arg
  * callback style is treated as `exec(cmd, callback)`).
  */
+/** Matches `crossorigin` inside link/script tags so it can be stripped. */
+private val CROSSORIGIN_TAG_REGEX = Regex("""(<(?:link|script)\b[^>]*?)\s+crossorigin""")
+
 private const val BRIDGE_SHIM = """
+
 <script>
 (function () {
   try {
@@ -341,7 +345,11 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
                 } else {
                     BRIDGE_SHIM + "\n" + html
                 }
-                newFixedLengthResponse(Response.Status.OK, mime, patched).noCache()
+                // Strip `crossorigin` from link/script tags: with it, Chromium
+                // loads the resource in CORS mode and blocks it without an
+                // Access-Control-Allow-Origin header (broken Vite/KSU pages).
+                val cleaned = CROSSORIGIN_TAG_REGEX.replace(patched) { m -> m.groupValues[1] }
+                newFixedLengthResponse(Response.Status.OK, mime, cleaned).noCache()
             } catch (e: Exception) {
                 newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error").noCache()
             }
