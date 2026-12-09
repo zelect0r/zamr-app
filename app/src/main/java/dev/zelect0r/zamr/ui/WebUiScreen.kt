@@ -10,6 +10,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.WebSettings
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -65,10 +66,20 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
                         settings.mediaPlaybackRequiresUserGesture = false
+                        // Always fetch fresh from our local server: a stale cached
+                        // page would lack the injected bridge shim.
+                        settings.cacheMode = WebSettings.LOAD_NO_CACHE
                         addJavascriptInterface(RootJsBridge(this), "__zamr")
                         webChromeClient = object : WebChromeClient() {
                             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                                Log.w("ZAMR-WebUI", "console [${consoleMessage?.messageLevel()}] ${consoleMessage?.message()}")
+                                val msg = consoleMessage ?: return true
+                                Log.w("ZAMR-WebUI", "console [${msg.messageLevel()}] ${msg.message()}")
+                                // Surface JS errors directly on screen for easy diagnosis.
+                                if (msg.messageLevel() == ConsoleMessage.MessageLevel.ERROR &&
+                                    msg.message()?.isNotBlank() == true
+                                ) {
+                                    loadError = "⚠ ${msg.message()}"
+                                }
                                 return true
                             }
                         }

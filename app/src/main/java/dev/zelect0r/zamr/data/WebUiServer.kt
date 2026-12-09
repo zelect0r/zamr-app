@@ -315,18 +315,18 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     override fun serve(session: IHTTPSession): Response {
         val uri = session.uri.trimStart('/')
         val slash = uri.indexOf('/')
-        if (slash <= 0) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "not found")
+        if (slash <= 0) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "not found").noCache()
         val moduleId = uri.substring(0, slash)
         val relPath = uri.substring(slash + 1).ifEmpty { "index.html" }
         val root = roots[moduleId]
         if (root == null) {
             Log.w(TAG, "WebUI 404: unknown module '$uri' (registered keys: ${roots.keys})")
-            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown")
+            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown").noCache()
         }
         val file = resolveSafely(root, relPath)
         if (file == null) {
             Log.w(TAG, "WebUI 404: '$relPath' not found under '${root.path}' (uri=$uri)")
-            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found")
+            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found").noCache()
         }
         val mime = mimeFor(file.name)
         return if (mime.startsWith("text/html")) {
@@ -341,17 +341,24 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
                 } else {
                     BRIDGE_SHIM + "\n" + html
                 }
-                newFixedLengthResponse(Response.Status.OK, mime, patched)
+                newFixedLengthResponse(Response.Status.OK, mime, patched).noCache()
             } catch (e: Exception) {
-                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error")
+                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error").noCache()
             }
         } else {
             try {
-                newChunkedResponse(Response.Status.OK, mime, file.inputStream().buffered())
+                newChunkedResponse(Response.Status.OK, mime, file.inputStream().buffered()).noCache()
             } catch (e: Exception) {
-                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error")
+                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error").noCache()
             }
         }
+    }
+
+    /** Disable HTTP caching so the WebView never serves a stale (shim-less) page. */
+    private fun Response.noCache(): Response {
+        addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
+        addHeader("Pragma", "no-cache")
+        return this
     }
 
     private fun resolveSafely(root: File, relPath: String): File? {
