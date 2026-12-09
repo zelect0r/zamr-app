@@ -11,10 +11,12 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +41,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 @Composable
 fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
     val context = LocalContext.current
-    val url = remember(moduleId) { vm.webUiUrl(moduleId) }
+    val state by vm.state.collectAsState()
+    val url = state.webUiUrl
     var loadError by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -51,7 +55,10 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
     ) { padding ->
         if (url == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("This module has no WebUI.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Text("Loading WebUI …", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             return@Scaffold
         }

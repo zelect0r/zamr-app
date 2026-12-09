@@ -76,6 +76,7 @@ data class UiState(
     val terminalLines: List<String> = emptyList(),
     val terminalStatus: TerminalStatus? = null,
     val selectedTab: MainTab = MainTab.REPO,
+    val webUiUrl: String? = null,
 ) {
     val rows: List<ModuleRow>
         get() {
@@ -228,7 +229,14 @@ class MainViewModel : ViewModel() {
         if (current is Route.WebUi) {
             webUiServer.unregister(current.moduleId)
         }
-        _state.value = _state.value.copy(route = route)
+        if (route is Route.WebUi) {
+            _state.value = _state.value.copy(
+                route = route,
+                webUiUrl = "http://127.0.0.1:${webUiServer.listeningPort}/${route.moduleId}/index.html",
+            )
+        } else {
+            _state.value = _state.value.copy(route = route, webUiUrl = null)
+        }
     }
 
     /**
@@ -250,14 +258,6 @@ class MainViewModel : ViewModel() {
                 null
             }
         }
-    }
-
-    fun webUiUrl(moduleId: String): String? {
-        val installed = _state.value.installed.firstOrNull { it.id == moduleId }
-        val repo = _state.value.repoModules.firstOrNull { it.id == moduleId }
-        if (installed?.hasWebUi != true && repo?.features?.webroot != true) return null
-        if (!webUiServer.ensureStarted()) return null
-        return "http://127.0.0.1:${webUiServer.listeningPort}/$moduleId/index.html"
     }
 
     /** Installs (or updates) a repo module: download + modules_update, streamed into a terminal view. */
