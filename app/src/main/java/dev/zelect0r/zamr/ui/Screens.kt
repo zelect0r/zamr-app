@@ -221,7 +221,29 @@ private fun InstalledList(
     onRefresh: () -> Unit,
 ) {
     if (rows.isEmpty()) {
-        EmptyState("No modules installed.")
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(onClick = onInstallZip, modifier = Modifier.weight(1f).height(40.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Add, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Install ZIP", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                OutlinedButton(onClick = onRefresh, modifier = Modifier.weight(1f).height(40.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Refresh", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            EmptyState("No modules installed.")
+        }
         return
     }
     PullToRefreshBox(
