@@ -46,8 +46,8 @@ data class ModuleRow(
     val description: String get() = repo?.description ?: installed!!.description
     val isInstalled: Boolean get() = installed != null
     val isEnabled: Boolean get() = installed?.enabled ?: true
-    val hasWebUi: Boolean get() = installed?.hasWebUi ?: (repo?.features?.webroot == true)
-    val hasAction: Boolean get() = installed?.hasAction ?: (repo?.features?.action == true)
+    val hasWebUi: Boolean get() = installed?.hasWebUi == true || repo?.features?.webroot == true
+    val hasAction: Boolean get() = installed?.hasAction == true || repo?.features?.action == true
     val installedVersion: String get() = installed?.version ?: ""
     val latestVersion: String get() = repo?.versions?.firstOrNull()?.version ?: ""
     val latestVersionCode: Int get() = repo?.versions?.firstOrNull()?.versionCode ?: 0
