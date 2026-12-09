@@ -16,16 +16,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,40 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.zelect0r.zamr.data.RootJsBridge
 import java.io.File
-
-/**
- * Shim injected into WebUI HTML documents: maps the KernelSU-style
- * `exec(cmd, params, callback)` and the synchronous `exec(cmd)` calls onto
- * the Java bridge methods [RootJsBridge.exec3]/[RootJsBridge.exec1] based on
- * the argument count.
- */
-private const val BRIDGE_SHIM = """
-<script>
-(function () {
-  try {
-    var hasZamr = typeof window.__zamr === "object" && window.__zamr !== null;
-    window.__zrExec = function () {
-      var a = arguments;
-      if (!hasZamr) return "";
-      if (a.length >= 3) {
-        return window.__zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
-      }
-      return window.__zamr.exec1(String(a[0]));
-    };
-    var install = function (name) {
-      var cur = window[name];
-      if (!cur || typeof cur.exec !== "function") {
-        window[name] = { exec: window.__zrExec };
-      }
-    };
-    install("ksu"); install("kernelsu"); install("magisk"); install("apatch");
-    console.info("[ZAMR] shim ready; __zamr=" + hasZamr + "; ksu.exec=" + (typeof window.ksu.exec));
-  } catch (e) {
-    console.warn("[ZAMR] shim error: " + e.message);
-  }
-})();
-</script>
-"""
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled", "WebViewClientOnReceivedHttpError")

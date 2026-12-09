@@ -179,39 +179,38 @@ private const val BRIDGE_SHIM = """
     __zrInstall("mmrl", __zrBaseFacade);
     var isIntegrity = false;
     try { isIntegrity = location.pathname.indexOf("/playintegrityfix/") === 0; } catch (e) {}
-    if (isIntegrity) {
+    // Hide small top navigation bars (back chevron etc.) in every WebUI.
+    try {
+      var st = document.createElement("style");
+      st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn{display:none !important}";
+      (document.head || document.documentElement).appendChild(st);
+      console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn");
+    } catch (e) {
+      console.warn("[ZAMR] hide-topbar error: " + e.message);
+    }
+    var __zrHideTopFixed = function () {
       try {
-        var st = document.createElement("style");
-        st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn{display:none !important}";
-        (document.head || document.documentElement).appendChild(st);
-        console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn for playintegrityfix");
-      } catch (e) {
-        console.warn("[ZAMR] hide-topbar error: " + e.message);
-      }
-      var __zrHideTopFixed = function () {
-        try {
-          var els = document.querySelectorAll("body *");
-          for (var i = 0; i < els.length; i++) {
-            var el = els[i];
-            var cs = getComputedStyle(el);
-            if (cs.position === "fixed" && parseFloat(cs.height) <= 40 && parseFloat(cs.top) < 80) {
-              var label = el.tagName.toLowerCase() + "." + String(el.className || "").replace(/\s+/g, ".");
-              console.info("[ZAMR] topfixed <" + label + "> h=" + cs.height + " t=" + cs.top + " z=" + cs.zIndex);
-              el.style.display = "none";
-              el.setAttribute("data-zamr-hidden", "1");
-              console.info("[ZAMR] hid fixed top element <" + label + ">");
-            }
+        var els = document.querySelectorAll("body *");
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          var cs = getComputedStyle(el);
+          if ((cs.position === "fixed" || cs.position === "sticky") && parseFloat(cs.height) <= 56 && parseFloat(cs.top) < 100) {
+            var label = el.tagName.toLowerCase() + "." + String(el.className || "").replace(/\s+/g, ".");
+            console.info("[ZAMR] topfixed <" + label + "> h=" + cs.height + " t=" + cs.top + " z=" + cs.zIndex);
+            el.style.display = "none";
+            el.setAttribute("data-zamr-hidden", "1");
+            console.info("[ZAMR] hid fixed top element <" + label + ">");
           }
-        } catch (e2) {
-          console.warn("[ZAMR] topfixed error: " + e2.message);
         }
-      };
-      try {
-        setTimeout(__zrHideTopFixed, 1200);
-        setTimeout(__zrHideTopFixed, 4000);
-      } catch (e) {
-        console.warn("[ZAMR] topfixed scan error: " + e.message);
+      } catch (e2) {
+        console.warn("[ZAMR] topfixed error: " + e2.message);
       }
+    };
+    try {
+      setTimeout(__zrHideTopFixed, 1200);
+      setTimeout(__zrHideTopFixed, 4000);
+    } catch (e) {
+      console.warn("[ZAMR] topfixed scan error: " + e.message);
     }
     window.onerror = function (msg, src, line, col) {
       console.error("[ZAMR] onerror: " + msg + " @" + line + ":" + col + " (" + src + ")");
