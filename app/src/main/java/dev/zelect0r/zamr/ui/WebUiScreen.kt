@@ -73,6 +73,18 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         // Always fetch fresh from our local server: a stale cached
                         // page would lack the injected bridge shim.
                         settings.cacheMode = WebSettings.LOAD_NO_CACHE
+                        // Mirror KernelSU/APatch WebUI base settings.
+                        // Use the viewport width and scale content to fit the screen.
+                        settings.useWideViewPort = true
+                        settings.loadWithOverviewMode = true
+                        // Never force dark mode; respect the page's own styling.
+                        settings.forceDark = WebSettings.FORCE_DARK_OFF
+                        // Keep the default text zoom.
+                        settings.textZoom = 100
+                        // Do not allow mixed HTTP content inside HTTPS pages.
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        // Transparent background so the Compose theme shows through.
+                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
                         addJavascriptInterface(RootJsBridge(this), "__zamr")
                         webChromeClient = object : WebChromeClient() {
                             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
@@ -139,6 +151,11 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 ) { value ->
                                     Log.i("ZAMR-WebUI", "parsed $value")
                                 }
+                                // Diagnostic: subtree summary inside #app (is content
+                                // mounted but invisible, or truly absent?).
+                                view?.evaluateJavascript(
+                                    "(function(){var app=document.getElementById('app');if(!app){console.log('[ZAMR] app-e: none');return;}var out=[];function walk(el,depth){if(depth>8)return;var st=getComputedStyle(el);out.push((new Array(depth+1).join('  '))+el.tagName.toLowerCase()+':'+el.children.length+' d='+st.display+' o='+st.opacity+' v='+st.visibility+' h='+el.clientHeight+'/'+el.scrollHeight+' bg='+st.backgroundColor);for(var i=0;i<Math.min(el.children.length,6);i++)walk(el.children[i],depth+1);}walk(app,0);console.log('[ZAMR] app-e '+out.join(' | '));})()",
+                                ) { }
                             }
                         }
                         loadUrl(KsuWebUi.START_URL)
