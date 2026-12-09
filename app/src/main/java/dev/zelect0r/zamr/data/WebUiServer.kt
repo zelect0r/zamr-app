@@ -49,17 +49,27 @@ private const val BRIDGE_SHIM = """
       } catch (e) {
         console.warn("[ZAMR] hide-topbar error: " + e.message);
       }
-      try {
-        setTimeout(function () {
+      var __zrHideTopFixed = function () {
+        try {
           var els = document.querySelectorAll("body *");
           for (var i = 0; i < els.length; i++) {
             var el = els[i];
             var cs = getComputedStyle(el);
             if (cs.position === "fixed" && parseFloat(cs.height) <= 40 && parseFloat(cs.top) < 80) {
-              console.info("[ZAMR] topfixed <" + el.tagName.toLowerCase() + "." + String(el.className || "").replace(/\s+/g, ".") + "> h=" + cs.height + " t=" + cs.top + " z=" + cs.zIndex);
+              var label = el.tagName.toLowerCase() + "." + String(el.className || "").replace(/\s+/g, ".");
+              console.info("[ZAMR] topfixed <" + label + "> h=" + cs.height + " t=" + cs.top + " z=" + cs.zIndex);
+              el.style.display = "none";
+              el.setAttribute("data-zamr-hidden", "1");
+              console.info("[ZAMR] hid fixed top element <" + label + ">");
             }
           }
-        }, 1200);
+        } catch (e2) {
+          console.warn("[ZAMR] topfixed error: " + e2.message);
+        }
+      };
+      try {
+        setTimeout(__zrHideTopFixed, 1200);
+        setTimeout(__zrHideTopFixed, 4000);
       } catch (e) {
         console.warn("[ZAMR] topfixed scan error: " + e.message);
       }
