@@ -29,6 +29,29 @@ private const val BRIDGE_SHIM = """
 (function () {
   try {
     var hasZamr = typeof window.__zamr === "object" && window.__zamr !== null;
+
+    // Neutralize `crossorigin` on link elements: Vite's runtime preload
+    // helper inserts it, which makes Chromium load the CSS in CORS mode and
+    // fail the preload (console: "Unable to preload CSS"). Since we serve
+    // everything same-origin, we can safely drop the attribute.
+    try {
+      var __origLinkSetAttr = HTMLLinkElement.prototype.setAttribute;
+      HTMLLinkElement.prototype.setAttribute = function (n, v) {
+        if (String(n).toLowerCase() === "crossorigin") {
+          console.info("[ZAMR] dropped crossorigin on <link>");
+          return;
+        }
+        return __origLinkSetAttr.call(this, n, v);
+      };
+      Object.defineProperty(HTMLLinkElement.prototype, "crossOrigin", {
+        configurable: true,
+        get: function () { return null; },
+        set: function () { /* ignore */ }
+      });
+    } catch (e) {
+      console.warn("[ZAMR] crossorigin patch error: " + e.message);
+    }
+
     window.__zrExec = function () {
       var a = arguments;
       if (!hasZamr) return "";
@@ -326,22 +349,19 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     override fun serve(session: IHTTPSession): Response {
         val uri = session.uri.trimStart('/')
         val slash = uri.indexOf('/')
-        if (slash <= 0) {
-            return respond(session, uri, "not found",
-                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "not found").noCache())
-        }
-        val moduleId = uri.substring(0, slash)
-        val relPath = uri.substring(slash + 1).ifEmpty { "index.html" }
-        var root = roots[moduleId]
+        val moduleId = if (slash > 0) uri.substring(0, slash) else null
+        val relPath = if (slash > 0) uri.substring(slash + 1).ifEmpty { "index.html" } else uri
+        var root = moduleId?.let { roots[it] }
         var file = root?.let { resolveSafely(it, relPath) }
         if (root == null || file == null) {
             // Fallback: some KernelSU WebUIs request absolute paths like
-            // /assets/... without the module id; resolve against the last
-            // opened module's webroot.
+            // /assets/... or /ksu-webui.css without the module id; resolve
+            // against the last opened module's webroot.
             val fb = lastRegistered?.let { roots[it] }
             if (fb != null) {
-                val f = resolveSafely(fb, uri)
-                if (f != null && f.isFile) {
+                val f = resolveSafely(fb, uri)?.takeIf { it.isFile }
+                    ?: resolveSafely(fb, relPath)?.takeIf { it.isFile }
+                if (f != null) {
                     root = fb
                     file = f
                     Log.i(TAG, "fallback: '$uri' resolved under '${fb.path}'")
