@@ -1,6 +1,9 @@
 package dev.zelect0r.zamr
 
+import android.app.Activity
 import android.os.Bundle
+import android.os.SystemClock
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -16,7 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import dev.zelect0r.zamr.ui.MainTabs
@@ -56,8 +62,21 @@ private fun AppRoot(vm: MainViewModel) {
         }
     }
 
-    if (state.route !is Route.Tabs) {
-        BackHandler { vm.navigate(Route.Tabs) }
+    val activity = LocalContext.current as? Activity
+    var lastBackPress by remember { mutableStateOf(0L) }
+
+    if (state.route is Route.Tabs) {
+        BackHandler {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastBackPress < 2000) {
+                activity?.finish()
+            } else {
+                lastBackPress = now
+                Toast.makeText(activity, "Press back again to exit", Toast.LENGTH_SHORT).show()
+            }
+        }
+    } else {
+        BackHandler { vm.navigateBack() }
     }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
@@ -71,22 +90,22 @@ private fun AppRoot(vm: MainViewModel) {
             is Route.Detail -> ModuleDetailScreen(
                 vm = vm,
                 moduleId = route.moduleId,
-                onBack = { vm.navigate(Route.Tabs) },
+                onBack = { vm.navigateBack() },
                 onOpenWebUi = { vm.navigate(Route.WebUi(it)) },
             )
             is Route.WebUi -> WebUiScreen(
                 vm = vm,
                 moduleId = route.moduleId,
-                onBack = { vm.navigate(Route.Tabs) },
+                onBack = { vm.navigateBack() },
             )
             is Route.ZipImport -> InstallZipScreen(
                 vm = vm,
-                onBack = { vm.navigate(Route.Tabs) },
+                onBack = { vm.navigateBack() },
             )
             is Route.Terminal -> TerminalScreen(
                 vm = vm,
                 title = route.title,
-                onBack = { vm.navigate(Route.Tabs) },
+                onBack = { vm.navigateBack() },
             )
         }
     }

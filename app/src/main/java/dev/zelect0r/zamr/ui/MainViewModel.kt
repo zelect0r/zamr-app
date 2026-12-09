@@ -75,6 +75,7 @@ data class UiState(
     val terminalTitle: String = "",
     val terminalLines: List<String> = emptyList(),
     val terminalStatus: TerminalStatus? = null,
+    val selectedTab: MainTab = MainTab.REPO,
 ) {
     val rows: List<ModuleRow>
         get() {
@@ -193,18 +194,35 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch { doNavigate(route) }
     }
 
+    /** Switches the bottom navigation tab (only meaningful on the Tabs screen). */
+    fun selectTab(tab: MainTab) {
+        if (_state.value.route !is Route.Tabs) return
+        if (tab == _state.value.selectedTab) return
+        _state.value = _state.value.copy(selectedTab = tab)
+    }
+
+    /** Back navigation: returns to the previously active tab instead of exiting. */
+    fun navigateBack() {
+        if (_state.value.route is Route.Tabs) return
+        _state.value = _state.value.copy(route = Route.Tabs)
+    }
+
     private suspend fun doNavigate(route: Route) {
         val current = _state.value.route
         if (route is Route.WebUi) {
             val installed = _state.value.installed.firstOrNull { it.id == route.moduleId }
-            if (installed?.hasWebUi == true) {
-                val src = File("/data/adb/modules/${route.moduleId}/webroot")
-                val root = cacheWebrootFor(src, route.moduleId) ?: src
-                webUiServer.register(route.moduleId, root)
-                if (!webUiServer.ensureStarted()) {
-                    _state.value = _state.value.copy(snackbar = "Could not start WebUI server")
-                    return
-                }
+            val repo = _state.value.repoModules.firstOrNull { it.id == route.moduleId }
+            val hasWebUi = installed?.hasWebUi == true || repo?.features?.webroot == true
+            if (!hasWebUi) {
+                _state.value = _state.value.copy(snackbar = "This module has no WebUI.")
+                return
+            }
+            val src = File("/data/adb/modules/${route.moduleId}/webroot")
+            val root = cacheWebrootFor(src, route.moduleId) ?: src
+            webUiServer.register(route.moduleId, root)
+            if (!webUiServer.ensureStarted()) {
+                _state.value = _state.value.copy(snackbar = "Could not start WebUI server")
+                return
             }
         }
         if (current is Route.WebUi) {
@@ -235,8 +253,9 @@ class MainViewModel : ViewModel() {
     }
 
     fun webUiUrl(moduleId: String): String? {
-        val installed = _state.value.installed.firstOrNull { it.id == moduleId } ?: return null
-        if (!installed.hasWebUi) return null
+        val installed = _state.value.installed.firstOrNull { it.id == moduleId }
+        val repo = _state.value.repoModules.firstOrNull { it.id == moduleId }
+        if (installed?.hasWebUi != true && repo?.features?.webroot != true) return null
         if (!webUiServer.ensureStarted()) return null
         return "http://127.0.0.1:${webUiServer.listeningPort}/$moduleId/index.html"
     }

@@ -59,7 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.zelect0r.zamr.data.RootManager
 
-private enum class MainTab(val label: String) {
+enum class MainTab(val label: String) {
     REPO("Repo"),
     INSTALLED("Installed"),
     UPDATES("Updates"),
@@ -69,8 +69,8 @@ private enum class MainTab(val label: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (String) -> Unit, onOpenZipImport: () -> Unit) {
-    var tab by remember { mutableStateOf(MainTab.REPO) }
     val state by vm.state.collectAsState()
+    val tab = state.selectedTab
 
     Scaffold(
         topBar = {
@@ -88,7 +88,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                 MainTab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t,
-                        onClick = { tab = t },
+                        onClick = { vm.selectTab(t) },
                         icon = {
                             Icon(
                                 imageVector = when (t) {
