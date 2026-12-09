@@ -1,7 +1,12 @@
 package dev.zelect0r.zamr.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -14,12 +19,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
@@ -30,12 +42,15 @@ import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerOff
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Web
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,21 +60,30 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,9 +98,56 @@ enum class MainTab(val label: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (String) -> Unit, onOpenZipImport: () -> Unit) {
+fun MainTabs(
+    vm: MainViewModel,
+    repoListState: LazyListState,
+    installedListState: LazyListState,
+    updatesListState: LazyListState,
+    onOpenDetail: (String) -> Unit,
+    onOpenWebUi: (String) -> Unit,
+    onOpenZipImport: () -> Unit,
+) {
     val state by vm.state.collectAsState()
     val tab = state.selectedTab
+    var repoSearch by remember { mutableStateOf("") }
+    var repoSearching by remember { mutableStateOf(false) }
+    val searchFocusRequester = remember { FocusRequester() }
+    val pagerState = rememberPagerState(pageCount = { MainTab.entries.size })
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage) {
+        if (pagerState.currentPage != state.selectedTab.ordinal) {
+            vm.selectTab(MainTab.entries[pagerState.currentPage])
+        }
+    }
+
+    LaunchedEffect(repoListState) {
+        snapshotFlow { repoListState.isScrollInProgress }.collect { scrolling ->
+            if (scrolling) {
+                repoSearching = false
+                repoSearch = ""
+            }
+        }
+    }
+    LaunchedEffect(installedListState) {
+        snapshotFlow { installedListState.isScrollInProgress }.collect { scrolling ->
+            if (scrolling) {
+                repoSearching = false
+                repoSearch = ""
+            }
+        }
+    }
+    LaunchedEffect(updatesListState) {
+        snapshotFlow { updatesListState.isScrollInProgress }.collect { scrolling ->
+            if (scrolling) {
+                repoSearching = false
+                repoSearch = ""
+            }
+        }
+    }
+    LaunchedEffect(repoSearching) {
+        if (repoSearching) searchFocusRequester.requestFocus()
+    }
 
     Scaffold(
         topBar = {
@@ -90,12 +161,14 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                if (tab == MainTab.REPO) {
-                    Spacer(Modifier.width(8.dp))
-                    IconButton(onClick = { vm.refreshAndNotify() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                if (tab == MainTab.REPO || tab == MainTab.INSTALLED) {
+                    Spacer(Modifier.width(4.dp))
+                    IconButton(onClick = { repoSearching = !repoSearching; if (!repoSearching) repoSearch = "" }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
+                        Icon(Icons.Default.Search, contentDescription = "Search")
                     }
-                    IconButton(onClick = onOpenZipImport) {
+                }
+                if (tab == MainTab.REPO) {
+                    IconButton(onClick = onOpenZipImport, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
                         Icon(Icons.Default.Add, contentDescription = "Install ZIP")
                     }
                 }
@@ -106,7 +179,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                 MainTab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t,
-                        onClick = { vm.selectTab(t) },
+                        onClick = { scope.launch { pagerState.animateScrollToPage(t.ordinal) } },
                         icon = {
                             Icon(
                                 imageVector = when (t) {
@@ -118,7 +191,12 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                                 contentDescription = t.label,
                             )
                         },
-                        label = { Text(t.label) },
+                        label = { Text(when (t) {
+                            MainTab.REPO -> "Repo"
+                            MainTab.INSTALLED -> "Installed"
+                            MainTab.UPDATES -> "Updates"
+                            MainTab.SETTINGS -> "Settings"
+                        }) },
                     )
                 }
             }
@@ -131,62 +209,128 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     strokeWidth = 3.dp,
                 )
             }
-            when (tab) {
-                MainTab.REPO -> RepoList(
-                    vm = vm,
-                    rows = state.rows,
-                    onOpenDetail = onOpenDetail,
-                    onInstall = vm::installModule,
-                    onRefresh = { vm.refreshAndNotify() },
+            if ((tab == MainTab.REPO || tab == MainTab.INSTALLED) && repoSearching) {
+                OutlinedTextField(
+                    value = repoSearch,
+                    onValueChange = { repoSearch = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .focusRequester(searchFocusRequester)
+                        .onFocusChanged { if (!it.isFocused) { repoSearching = false; repoSearch = "" } },
+                    placeholder = { Text("Search…") },
+                    singleLine = true,
+                    trailingIcon = {
+                        if (repoSearch.isNotEmpty()) {
+                            IconButton(onClick = { repoSearch = "" }) {
+                                Icon(Icons.Default.Close, contentDescription = "Clear search")
+                            }
+                        }
+                    },
                 )
-                MainTab.INSTALLED -> InstalledList(
-                    vm = vm,
-                    rows = state.rows.filter { it.isInstalled },
-                    onOpenDetail = onOpenDetail,
-                    onOpenWebUi = onOpenWebUi,
-                    onRefresh = { vm.refreshAndNotify() },
-                )
-                MainTab.UPDATES -> UpdatesList(
-                    rows = state.rows.filter { it.updateAvailable },
-                    onOpenDetail = onOpenDetail,
-                    onInstall = vm::installModule,
-                )
-                MainTab.SETTINGS -> SettingsScreen(vm)
+            }
+            val repoRows = if (repoSearch.isBlank()) state.rows else state.rows.filter { r ->
+                val q = repoSearch.trim().lowercase()
+                r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
+                    r.author.lowercase().contains(q) || r.id.lowercase().contains(q)
+            }
+            val installedRows = repoRows.filter { it.isInstalled }
+            HorizontalPager(state = pagerState) { page ->
+                val tab = MainTab.entries[page]
+                when (tab) {
+                    MainTab.REPO -> RepoList(
+                        vm = vm,
+                        rows = repoRows,
+                        listState = repoListState,
+                        onOpenDetail = onOpenDetail,
+                        onInstall = vm::installModule,
+                        onRefresh = { vm.refreshAndNotify() },
+                    )
+                    MainTab.INSTALLED -> InstalledList(
+                        vm = vm,
+                        rows = installedRows,
+                        listState = installedListState,
+                        onOpenDetail = onOpenDetail,
+                        onOpenWebUi = onOpenWebUi,
+                        onRefresh = { vm.refreshAndNotify() },
+                    )
+                    MainTab.UPDATES -> UpdatesList(
+                        rows = state.rows.filter { it.updateAvailable },
+                        listState = updatesListState,
+                        isRefreshing = state.loadingRepo,
+                        onRefresh = { vm.refreshAndNotify() },
+                        onOpenDetail = onOpenDetail,
+                        onInstall = vm::installModule,
+                    )
+                    MainTab.SETTINGS -> SettingsScreen(vm)
+                }
             }
         }
     }
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun UpdatesList(
     rows: List<ModuleRow>,
+    listState: LazyListState,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     onOpenDetail: (String) -> Unit,
     onInstall: (String) -> Unit,
 ) {
-    if (rows.isEmpty()) {
-        EmptyState("You are up to date.\nNo module updates available.")
-        return
-    }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(rows, key = { it.id }) { row ->
-            ModuleCard(
-                row = row,
-                onClick = { onOpenDetail(row.id) },
-                primaryAction = {
-                    Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                        Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                },
-            )
+    val pullState = rememberPullToRefreshState()
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
+        state = pullState,
+        modifier = Modifier.fillMaxSize(),
+        indicator = {
+            if (!isRefreshing) {
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = false,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
+        },
+    ) {
+        if (rows.isEmpty()) {
+            Box(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isRefreshing) {
+                    CircularProgressIndicator()
+                } else {
+                    Text("You are up to date.\\nNo module updates available.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        } else {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(rows, key = { it.id }) { row ->
+                    ModuleCard(
+                        row = row,
+                        onClick = { onOpenDetail(row.id) },
+                        primaryAction = {
+                            Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                                Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        },
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 private fun RepoList(
     vm: MainViewModel,
     rows: List<ModuleRow>,
+    listState: LazyListState,
     onOpenDetail: (String) -> Unit,
     onInstall: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -215,11 +359,11 @@ private fun RepoList(
                     CircularProgressIndicator()
                 }
             } else if (rows.isEmpty()) {
-                EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
+                EmptyState("No modules loaded.\\nCheck the repo URL in Settings.")
             } else {
-                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("${rows.size} modules in repo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("%s modules in repo".replace("%s", rows.size.toString()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }
         items(rows, key = { it.id }) { row ->
             ModuleCard(
@@ -233,14 +377,17 @@ private fun RepoList(
                         row.updateAvailable -> Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        else -> OutlinedButton(onClick = { onOpenDetail(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                        else -> OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { onOpenDetail(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Text("Installed", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 },
             )
-            }
-            }
+        }
+        }
         }
         if (state.loadingRepo) {
             Box(
@@ -263,6 +410,7 @@ private fun RepoList(
 private fun InstalledList(
     vm: MainViewModel,
     rows: List<ModuleRow>,
+    listState: LazyListState,
     onOpenDetail: (String) -> Unit,
     onOpenWebUi: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -271,6 +419,13 @@ private fun InstalledList(
         EmptyState("No modules installed.")
         return
     }
+    val zipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.installFromZip(uri)
+    }
+    var reinstallTarget by remember { mutableStateOf<ModuleRow?>(null) }
+    var disableTarget by remember { mutableStateOf<ModuleRow?>(null) }
+    var uninstallTarget by remember { mutableStateOf<ModuleRow?>(null) }
+    var askRebootAfterUninstall by remember { mutableStateOf(false) }
     val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
         isRefreshing = vm.state.value.loadingRepo,
@@ -289,30 +444,56 @@ private fun InstalledList(
         },
     ) {
         Box(Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(rows, key = { it.id }) { row ->
                 ModuleCard(
                     row = row,
                     onClick = { onOpenDetail(row.id) },
                     primaryAction = {
                         if (row.hasWebUi) {
-                            OutlinedButton(onClick = { onOpenWebUi(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                            OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { onOpenWebUi(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
                                 Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         if (row.hasAction) {
-                            OutlinedButton(onClick = { vm.runModuleAction(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                            OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { vm.runModuleAction(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
                                 Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
+                        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            
+                            onClick = { reinstallTarget = row },
+                            modifier = Modifier.weight(1f).height(40.dp),
+                        ) {
+                            Icon(Icons.Default.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Re-install", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
                         if (row.isEnabled) {
-                            OutlinedButton(onClick = { vm.setModuleEnabled(row.deviceId, false) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                            OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { disableTarget = row }, modifier = Modifier.weight(1f).height(40.dp)) {
                                 Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         } else {
                             Button(onClick = { vm.setModuleEnabled(row.deviceId, true) }, modifier = Modifier.weight(1f).height(40.dp)) {
                                 Text("Enable")
                             }
+                        }
+                        OutlinedButton(
+                            onClick = { uninstallTarget = row },
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+                            border = BorderStroke(0.dp, Color.Transparent),
+                            modifier = Modifier.weight(1f).height(40.dp),
+                        ) {
+                            Icon(Icons.Default.Delete, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Uninstall", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     },
                 )
@@ -332,11 +513,82 @@ private fun InstalledList(
             }
         }
     }
+
+    reinstallTarget?.let { row ->
+        AlertDialog(
+            onDismissRequest = { reinstallTarget = null },
+            title = { Text("Re-install?" + " ${row.name}?") },
+            text = {
+                Text(
+                    if (row.repo != null) "Download and re-install the latest version?" + " ${row.name}?"
+                    else "Choose a ZIP file to re-install." + " ${row.name}.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    reinstallTarget = null
+                    if (row.repo != null) {
+                        vm.installModule(row.id)
+                    } else {
+                        zipLauncher.launch(
+                            arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"),
+                        )
+                    }
+                }) { Text("Re-install") }
+            },
+            dismissButton = { TextButton(onClick = { reinstallTarget = null }) { Text("Cancel") } },
+        )
+    }
+
+    disableTarget?.let { row ->
+        AlertDialog(
+            onDismissRequest = { disableTarget = null },
+            title = { Text("Disable?" + " ${row.name}?") },
+            text = { Text("The module stays disabled until it is enabled again.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    disableTarget = null
+                    vm.setModuleEnabled(row.deviceId, false)
+                }) { Text("Disable") }
+            },
+            dismissButton = { TextButton(onClick = { disableTarget = null }) { Text("Cancel") } },
+        )
+    }
+
+    uninstallTarget?.let { row ->
+        AlertDialog(
+            onDismissRequest = { uninstallTarget = null },
+            title = { Text("Uninstall?" + " ${row.name}?") },
+            text = { Text("The module will be removed from the device.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    uninstallTarget = null
+                    vm.uninstallModule(row.deviceId) { askRebootAfterUninstall = true }
+                }) { Text("Uninstall") }
+            },
+            dismissButton = { TextButton(onClick = { uninstallTarget = null }) { Text("Cancel") } },
+        )
+    }
+
+    if (askRebootAfterUninstall) {
+        AlertDialog(
+            onDismissRequest = { askRebootAfterUninstall = false },
+            title = { Text("Reboot now?") },
+            text = { Text("A reboot is required. Reboot now?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    askRebootAfterUninstall = false
+                    vm.reboot()
+                }) { Text("Reboot") }
+            },
+            dismissButton = { TextButton(onClick = { askRebootAfterUninstall = false }) { Text("Later") } },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable RowScope.() -> Unit) {
+fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable RowScope.() -> Unit, secondaryAction: (@Composable () -> Unit)? = null) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -385,6 +637,16 @@ fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable R
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             primaryAction()
+        }
+        if (secondaryAction != null) {
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                secondaryAction()
+            }
         }
     }
 }

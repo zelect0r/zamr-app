@@ -34,6 +34,156 @@ object KsuWebUi {
     const val DOMAIN = "mui.kernelsu.org"
     const val START_URL = "https://$DOMAIN/index.html"
 
+    // Extra JS appended to the externally-served bridge (__zamr_bridge.js).
+    // Opens the md3 scroll trap used by Hybrid Mount-style pages: they set
+    // html,body,#app { overflow:hidden } and .page { display:contents }, so
+    // module content exists in the DOM but is never painted. Restoring a
+    // normal document flow makes it visible again.
+    private const val BRIDGE_JS_SUFFIX = """
+(function () {
+  try {
+    function zrOpenScrollTrap() {
+      try {
+        var rootEl = document.documentElement;
+        if (rootEl) {
+          // Token injection removed on user request — WebUI renders dark again
+        }
+        if (!document.getElementById("app") && !document.querySelector(".page")) return;
+        // Full scroll-trap fix: force the page out of the hidden overflow
+        // layout (overflow:hidden + display:contents) so the mounted app
+        // content becomes visible and scrollable. This is the exact fix
+        // that made Hybrid Mount visible for the first time.
+        var root = document.documentElement;
+        if (root) {
+          root.style.overflow = "visible";
+          root.style.height = "auto";
+          root.style.minHeight = "100%";
+        }
+        var b = document.body;
+        if (b) {
+          b.style.overflow = "visible";
+          b.style.height = "auto";
+          b.style.minHeight = "100%";
+        }
+        var app = document.getElementById("app");
+        if (app) {
+          app.style.overflow = "visible";
+          app.style.height = "auto";
+          app.style.minHeight = "100%";
+        }
+        var scrollers = document.querySelectorAll(".page-scroller");
+        for (var i = 0; i < scrollers.length; i++) {
+          scrollers[i].style.height = "auto";
+          scrollers[i].style.overflow = "visible";
+        }
+        var pages = document.querySelectorAll(".page");
+        for (var j = 0; j < pages.length; j++) {
+          pages[j].style.display = "block";
+        }
+        var tracks = document.querySelectorAll(".swipe-track, .swipe-page");
+        for (var k = 0; k < tracks.length; k++) {
+          tracks[k].style.height = "auto";
+          tracks[k].style.overflow = "visible";
+        }
+        // Compress the oversized header so content starts at the very top.
+        // Inline styles win over the module CSS, so explicit padding:0
+        // removes the large empty band above the title.
+        var tb = document.querySelector(".top-bar");
+        if (tb) {
+          tb.style.height = "auto";
+          tb.style.maxHeight = "none";
+          tb.style.minHeight = "0";
+          tb.style.overflow = "visible";
+          tb.style.padding = "0";
+        }
+        var tbc = document.querySelector(".top-bar-content");
+        if (tbc) {
+          tbc.style.height = "auto";
+          tbc.style.maxHeight = "none";
+          tbc.style.minHeight = "0";
+          tbc.style.padding = "0";
+        }
+        // Diagnostic: report the header's direct children (class, height,
+        // padding) so any leftover empty space is pinpointed exactly.
+        try {
+          var tbk = [];
+          var tbKids = document.querySelectorAll(".top-bar > *, .top-bar-content > *");
+          for (var tki = 0; tki < tbKids.length && tki < 6; tki++) {
+            var tke = tbKids[tki];
+            var tkcs = window.getComputedStyle ? getComputedStyle(tke) : null;
+            tbk.push((tke.className || tke.tagName) + ":h=" + tke.clientHeight +
+              (tkcs ? ":p=" + tkcs.paddingTop.replace("px", "") : ""));
+          }
+          console.log("[ZAMR] tbKids " + tbk.join(" |"));
+        } catch (e) { }
+        var psc = document.querySelector(".page-scroller");
+        if (psc) {
+          psc.style.padding = "4px";
+        }
+        console.log("[ZAMR] md3-fix applied");
+      } catch (e) {
+        console.log("[ZAMR] md3-fix error: " + e.message);
+      }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", zrOpenScrollTrap);
+    } else {
+      zrOpenScrollTrap();
+    }
+    setTimeout(zrOpenScrollTrap, 500);
+    setTimeout(zrOpenScrollTrap, 1500);
+    setTimeout(zrOpenScrollTrap, 3000);
+    // Diagnostic: log loaded resources + app state 8s after load
+    setTimeout(function () {
+      try {
+        var res = [];
+        try {
+          var pe = performance.getEntriesByType("resource");
+          for (var ri = 0; ri < pe.length; ri++) {
+            res.push(pe[ri].name.split("/").pop());
+          }
+        } catch (e) {
+          res.push("perf-err");
+        }
+        var appEl = document.getElementById("app");
+        console.log("[ZAMR] diag resources=" + res.join(",") +
+          " appH=" + (appEl ? appEl.clientHeight : -1) +
+          " innerLen=" + (appEl ? appEl.innerHTML.length : -1) +
+          " ksu=" + (typeof window.ksu));
+        // Geometry: offsetTop/height of the key containers — pinpoints
+        // where the empty band above the content comes from.
+        var geom = [];
+        var sels = ["#app", ".main-content", ".page-scroller", ".page", ".dashboard-grid", ".hero-card"];
+        for (var gi = 0; gi < sels.length; gi++) {
+          var el = document.querySelector(sels[gi]);
+          if (el) geom.push(sels[gi] + " top=" + el.offsetTop + " h=" + el.clientHeight);
+        }
+        console.log("[ZAMR] geom " + geom.join(" |") + " docTop=" + (document.documentElement.scrollTop || 0));
+      } catch (e) {
+        console.log("[ZAMR] diag error: " + e.message);
+      }
+    }, 8000);
+    // Ensure the webview is scrolled to the very top: after mounting,
+    // some modules start the view at an offset, leaving an empty band
+    // above the content. Reset scroll a few times to be safe.
+    setTimeout(function () {
+      try {
+        window.scrollTo(0, 0);
+        if (document.documentElement) document.documentElement.scrollTop = 0;
+        if (document.body) document.body.scrollTop = 0;
+      } catch (e) { }
+    }, 1000);
+    setTimeout(function () {
+      try {
+        window.scrollTo(0, 0);
+      } catch (e) { }
+    }, 3000);
+  } catch (e) {
+    console.log("[ZAMR] md3-fix setup error: " + e.message);
+  }
+})();
+"""
+
     fun loaderFor(root: File, insets: Insets = Insets()): WebViewAssetLoader =
         WebViewAssetLoader.Builder()
             .setDomain(DOMAIN)
@@ -56,6 +206,20 @@ object KsuWebUi {
             if (rel == dirName || rel.startsWith("$dirName/")) {
                 rel = rel.removePrefix("$dirName/").ifEmpty { "index.html" }
                 Log.i(TAG, "stripped module-prefixed path -> '$rel'")
+            }
+
+            // Serve the JavaScript bridge as a separate asset instead of
+            // inlining it into every HTML page. Keeps module documents as
+            // close to their original (APatch-style) form as possible.
+            if (rel == "__zamr_bridge.js") {
+                val bridgeJs = BRIDGE_SHIM
+                    .substringAfter("<script>")
+                    .substringBefore("</script>")
+                val fixed = bridgeJs + "\n" + BRIDGE_JS_SUFFIX
+                return response(
+                    fixed.toByteArray(Charsets.UTF_8),
+                    "application/javascript; charset=utf-8",
+                )
             }
 
             if (rel == "internal/insets.css") {
@@ -306,15 +470,11 @@ object KsuWebUi {
 
             val bytes = candidate.readBytes()
             val mime = mimeFor(candidate.name)
-            val out = if (mime.startsWith("text/html")) {
-                val patched = patchHtml(bytes.toString(Charsets.UTF_8), predeclareCss(base))
-                Log.i(TAG, "html ${bytes.size}B -> ${patched.size}B head=${String(patched, 0, minOf(220, patched.size))}")
-                patched
-            } else {
-                bytes
-            }
-            Log.i(TAG, "serve '$rel' ${out.size}B ($mime)")
-            return response(out, mime)
+            // Serve every file verbatim, exactly like APatch/KernelSU's
+            // SuFilePathHandler. No HTML patching: the page uses the native
+            // KsuBridge (window.ksu) and our internal/colors.css intercept.
+            Log.i(TAG, "serve '$rel' ${bytes.size}B ($mime)")
+            return response(bytes, mime)
         }
     }
 
@@ -323,54 +483,43 @@ object KsuWebUi {
         // MIME type (e.g. "text/html") and the encoding as separate arguments.
         val cleanMime = mime.substringBefore(';')
         val encoding = if (cleanMime.startsWith("text/") || cleanMime.contains("javascript")) "utf-8" else null
-        return WebResourceResponse(cleanMime, encoding, ByteArrayInputStream(bytes)).apply {
-            // Never let the WebView cache synthesized assets: a stale copy of
-            // an injected/shimmed page would survive app updates.
-            responseHeaders = mapOf(
-                "Cache-Control" to "no-store, no-cache, must-revalidate, max-age=0",
-                "Pragma" to "no-cache",
-                "Access-Control-Allow-Origin" to "*",
-            )
-        }
+        // Serve without any custom headers — exactly like APatch's
+        // SuFilePathHandler (which returns WebResourceResponse(mime, encoding,
+        // stream) with no responseHeaders at all).
+        return WebResourceResponse(cleanMime, encoding, ByteArrayInputStream(bytes))
     }
 
-    private fun patchHtml(html: String, cssLinks: String): ByteArray {
+    private fun patchHtml(html: String, cssLinks: String = ""): ByteArray {
+        // KernelSU/APatch-style emulation: serve the module page verbatim,
+        // injecting only the bridge script tag, (if the page does not
+        // declare one) a viewport meta, plus pre-declared stylesheet links.
+        // The pre-declaration is required by Vite-built module apps: without
+        // it their init() never resolves and the app chunk is never
+        // requested (verified via A/B tests). No color-scheme meta, no
+        // crossorigin strip: modules render their own design like in
+        // APatch/KernelSU's SuFilePathHandler.
+        val bridgeTag = "<script src=\"/__zamr_bridge.js\"></script>"
         var patched = when {
-            "[ZAMR] shim" in html -> html
-            "<head" in html -> html.replaceFirst("<head", "<head>\n$BRIDGE_SHIM")
-            else -> BRIDGE_SHIM + "\n" + html
+            "<head" in html -> html.replaceFirst("<head", "<head>\n$bridgeTag")
+            else -> bridgeTag + "\n" + html
         }
-        // Ensure a proper viewport meta tag: with useWideViewPort enabled and
-        // no meta, Chromium uses a 980px layout viewport that gets scaled
-        // down, making 100vh/dvh units refer to the wrong viewport.
-        // Detect an existing viewport meta regardless of attribute order
-        // (e.g. <meta content="…" name="viewport"/>) so we never inject a
-        // duplicate.
-        // Tolerate unquoted viewport metas (`<meta name=viewport ...>`).
         val viewportRegex = Regex("""<meta\s+name\s*=\s*["']?viewport["']?""", RegexOption.IGNORE_CASE)
         if (!viewportRegex.containsMatchIn(patched)) {
-            val viewportMeta = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">"
-            patched = if ("<head" in patched) {
-                patched.replaceFirst("<head", "<head>\n$viewportMeta")
+            val vp = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">"
+            patched = if ("</head>" in patched) {
+                patched.replaceFirst("</head>", "$vp\n</head>")
             } else {
-                // No <head> (e.g. detach): keep standards mode by splicing
-                // after the doctype instead of prepending before it.
-                val dt = Regex("""(?i)<!doctype[^>]*>""").find(patched)
-                if (dt != null) {
-                    patched.replaceRange(dt.range.last + 1, dt.range.last + 1, "\n$viewportMeta\n")
-                } else {
-                    "$viewportMeta\n" + patched
-                }
+                vp + "\n" + patched
             }
         }
-        val withCss = if (cssLinks.isNotEmpty()) {
-            if ("<head" in patched) patched.replaceFirst("</head>", "$cssLinks\n</head>")
-            else patched + "\n" + cssLinks
-        } else {
-            patched
+        if (cssLinks.isNotEmpty()) {
+            patched = if ("</head>" in patched) {
+                patched.replaceFirst("</head>", "$cssLinks\n</head>")
+            } else {
+                patched + "\n" + cssLinks
+            }
         }
-        val cleaned = CROSSORIGIN_TAG_REGEX.replace(withCss) { m -> m.groupValues[1] }
-        return cleaned.toByteArray(Charsets.UTF_8)
+        return patched.toByteArray(Charsets.UTF_8)
     }
 
     private fun predeclareCss(base: File): String {

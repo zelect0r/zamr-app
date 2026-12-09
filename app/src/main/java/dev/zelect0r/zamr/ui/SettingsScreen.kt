@@ -1,5 +1,9 @@
 package dev.zelect0r.zamr.ui
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +26,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,9 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import dev.zelect0r.zamr.R
 import dev.zelect0r.zamr.data.RootManager
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -48,6 +59,7 @@ fun SettingsScreen(vm: MainViewModel) {
     val state by vm.state.collectAsState()
     val root = state.rootStatus
     var repoUrl by remember { mutableStateOf(state.repoBaseUrl) }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     Column(
         Modifier
@@ -116,21 +128,26 @@ fun SettingsScreen(vm: MainViewModel) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             THEMES.forEachIndexed { index, theme ->
-                val selected = index == state.themeIndex
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(theme.primary)
-                        .then(
-                            if (selected) {
-                                Modifier.border(3.dp, MaterialTheme.colorScheme.onBackground, CircleShape)
-                            } else {
-                                Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-                            }
-                        )
-                        .clickable { vm.setTheme(index) },
-                )
+                val onlyDark = index >= THEMES.size - 1
+                val onlyLight = index == THEMES.size - 2
+                val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
+                if (show) {
+                    val selected = index == state.themeIndex
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(theme.primary)
+                            .then(
+                                if (selected) {
+                                    Modifier.border(3.dp, MaterialTheme.colorScheme.onBackground, CircleShape)
+                                } else {
+                                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                }
+                            )
+                            .clickable { vm.setTheme(index) },
+                    )
+                }
             }
         }
         Text(
@@ -171,10 +188,69 @@ fun SettingsScreen(vm: MainViewModel) {
                 )
             }
         }
-        OutlinedButton(onClick = { vm.refreshAll() }) {
+        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { vm.refreshAll() }) {
             Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text("Reload")
+        }
+
+        Text("Root method", fontWeight = FontWeight.SemiBold)
+        Text(
+            "Select your root manager manually. \\",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            val rootOptions = listOf(
+                "" to "Auto",
+                "magisk" to "Magisk",
+                "kernelsu" to "KernelSU",
+                "apatch" to "APatch",
+            )
+            rootOptions.forEach { (value, label) ->
+                val selected = state.rootMethod == value
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent
+                        )
+                        .then(
+                            if (selected) {
+                                Modifier.border(
+                                    2.dp,
+                                    MaterialTheme.colorScheme.onBackground,
+                                    RoundedCornerShape(18.dp),
+                                )
+                            } else {
+                                Modifier.border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline,
+                                    RoundedCornerShape(18.dp),
+                                )
+                            }
+                        )
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .clickable { vm.setRootMethod(value) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -194,26 +270,54 @@ fun SettingsScreen(vm: MainViewModel) {
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-        // Reboot
-        Text("System", fontWeight = FontWeight.SemiBold)
-        OutlinedButton(onClick = { vm.reboot() }, modifier = Modifier.fillMaxWidth()) {
-            Text("Restart device")
-        }
-        Text(
-            "After an installation via modules_update a reboot is required for the module to take effect.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Image(
+            painter = painterResource(R.drawable.banner),
+            contentDescription = "ZAMR banner",
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp)),
         )
-
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
         Text("About", fontWeight = FontWeight.SemiBold)
         Text(
-            "ZAMR · Module Manager v0.1.0\nA mini-MMRL for the zamr repository (Magisk, KernelSU, APatch).\nActions and WebUIs are executed directly via su on the device.",
+            "ZAMR · Module Manager v0.1.0",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            "A mini-MMRL for the zamr repository (Magisk, KernelSU, APatch).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Text(
+            "Actions and WebUIs are executed directly via su on the device.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+        val context = LocalContext.current
+        Row {
+            Text(
+                "zamr",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zelect0r/zamr"))) }
+                    .padding(4.dp),
+            )
+            Spacer(Modifier.width(16.dp))
+            Text(
+                "zamr-app",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zelect0r/zamr-app"))) }
+                    .padding(4.dp),
+            )
+        }
     }
+
 }
 
 private fun managerLabel(m: RootManager) = when (m) {

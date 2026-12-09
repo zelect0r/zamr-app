@@ -12,6 +12,7 @@ import android.net.http.SslError
 import android.os.Build
 import android.view.WindowInsets
 import android.util.Log
+import org.json.JSONObject
 import android.webkit.ConsoleMessage
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
@@ -28,11 +29,9 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,6 +58,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.webkit.ServiceWorkerControllerCompat
 import android.content.pm.PackageManager
 import dev.zelect0r.zamr.data.Insets
+import dev.zelect0r.zamr.data.KsuBridge
 import dev.zelect0r.zamr.data.KsuWebUi
 import dev.zelect0r.zamr.data.RootJsBridge
 import java.io.ByteArrayInputStream
@@ -118,14 +118,15 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
             Insets(insetsTop, insetsBottom, insetsLeft, insetsRight),
         )
     }
+    // Keep the palette served at /internal/colors.css in sync with the
+    // app's active Compose theme.
+    WebThemeCss.value = buildThemeCss(MaterialTheme.colorScheme)
     var loadError by remember { mutableStateOf<String?>(null) }
-    // Live on-screen DOM diagnostics so the user can report what the page
-    // actually computed (text amount, backgrounds, bridge availability).
-    var diag by remember { mutableStateOf<String?>(null) }
-    // Opaque WebView background from the user's selected theme surface so
-    // late-painting pages never show the Compose chrome through (KernelSU/
-    // MMRL WebUIs are edge-to-edge and paint their own background).
-    val surfaceColor = MaterialTheme.colorScheme.surface.toArgb()
+    // Transparent WebView background — mirroring KernelSU/APatch's
+    // setBackgroundColor(0). Module WebUIs paint their own background
+    // (e.g. --bg, --surface) and must not inherit a manager-picked color;
+    // forcing white here made dark module pages look washed out.
+    val surfaceColor = 0x00000000.toInt()
 
     Scaffold(
         topBar = {},
@@ -143,44 +144,30 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
             AndroidView(
                 factory = { ctx ->
                     WebView(ctx).apply {
+                        // Allow attaching Chrome DevTools for live diagnosis of
+                        // module WebUIs (read-only; no on-device interaction).
+                        WebView.setWebContentsDebuggingEnabled(true)
+                        // Mirror APatch's WebUIActivity WebView configuration
+                        // exactly (reference: bmax121/APatch
+                        // WebUIActivity.kt / WebViewInterface.kt). Nothing more
+                        // is set by APatch — cacheMode, service worker, forceDark,
+                        // algorithmic darkening, wide-viewport/overview and mixed
+                        // content all stay at their platform defaults.
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = false
-                        settings.allowContentAccess = false
-                        settings.mediaPlaybackRequiresUserGesture = false
-                        // Always fetch fresh from our local server: a stale cached
-                        // page would lack the injected bridge shim.
-                        settings.cacheMode = WebSettings.LOAD_NO_CACHE
-                        // Also neutralize service-worker caching (e.g. Integrity
-                        // Box registers a SW + Cache API that would otherwise
-                        // serve stale, un-patched pages).
-                        try {
-                            ServiceWorkerControllerCompat.getInstance()
-                                .serviceWorkerWebSettings.cacheMode = WebSettings.LOAD_NO_CACHE
-                        } catch (_: Exception) {}
-                        // Mirror KernelSU/APatch WebUI base settings. The
-                        // viewport meta is always injected, so the explicit
-                        // wide-viewport/overview flags are unnecessary and
-                        // would only shrink+re-scale overflowing pages
-                        // (e.g. Hybrid Mount's swipe carousel).
-                        settings.useWideViewPort = false
-                        settings.loadWithOverviewMode = false
-                        // targetSdk>=33 makes setForceDark a no-op; keep it
-                        // explicit for older WebViews and stay non-algorithmic.
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                            settings.forceDark = WebSettings.FORCE_DARK_OFF
-                        }
-                        settings.setAlgorithmicDarkeningAllowed(false)
-                        // Keep the default text zoom.
-                        settings.textZoom = 100
-                        // Allow passive http subresources (images/fonts/media)
-                        // inside the synthetic https origin; scripts/iframes/
-                        // XHR stay blocked.
-                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-                        // Opaque background from the user's theme: no more
-                        // dark-through flash for late-painting pages.
-                        setBackgroundColor(surfaceColor)
+                        settings.textZoom = (resources.configuration.fontScale * 100).toInt()
+                        // Transparent background, exactly like APatch.
+                        setBackgroundColor(0)
                         addJavascriptInterface(RootJsBridge(this), "__zamr")
+                        addJavascriptInterface(
+                            KsuBridge(
+                                this,
+                                moduleId,
+                                File(context.cacheDir, "webui/$moduleId").absolutePath,
+                            ),
+                            "ksu",
+                        )
                         webChromeClient = object : WebChromeClient() {
                             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
                                 val msg = consoleMessage ?: return true
@@ -256,7 +243,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                             try {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
                             } catch (_: ActivityNotFoundException) {
-                                Toast.makeText(context, "No app can open $uri", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "No app can open %s".replace("%s", uri), Toast.LENGTH_SHORT).show()
                             }
                         }
                         webViewClient = object : WebViewClient() {
@@ -277,6 +264,21 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                         val png = appIconPng(context, pkg) ?: ONE_PX_PNG
                                         return WebResourceResponse("image/png", null, ByteArrayInputStream(png))
                                     }
+                                }
+                                // KernelSU/APatch convention: module apps request their
+                                // Material3 color tokens from
+                                // https://mui.kernelsu.org/internal/colors.css. Serve
+                                // them from our Compose theme so pages render in the
+                                // app's palette instead of falling back to dark defaults.
+                                if (reqUrl.host.equals(KsuWebUi.DOMAIN, ignoreCase = true) &&
+                                    reqUrl.path == "/internal/colors.css"
+                                ) {
+                                    return WebResourceResponse(
+                                        "text/css", "utf-8",
+                                        ByteArrayInputStream(
+                                            WebThemeCss.value.toByteArray(Charsets.UTF_8)
+                                        )
+                                    )
                                 }
                                 // Serve all assets from the module webroot under the
                                 // synthetic kernelSU origin (WebViewAssetLoader); the
@@ -329,56 +331,39 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 view?.evaluateJavascript(
                                     "(function(){var app=document.getElementById('app');if(!app){console.log('[ZAMR] app-e: none');return;}var out=[];function walk(el,depth){if(depth>8)return;var st=getComputedStyle(el);out.push((new Array(depth+1).join('  '))+el.tagName.toLowerCase()+':'+el.children.length+' d='+st.display+' o='+st.opacity+' v='+st.visibility+' h='+el.clientHeight+'/'+el.scrollHeight+' bg='+st.backgroundColor);for(var i=0;i<Math.min(el.children.length,6);i++)walk(el.children[i],depth+1);}walk(app,0);console.log('[ZAMR] app-e '+out.join(' | '));})()",
                                 ) { }
-                                // Diagnostic: compact DOM facts surfacing on screen.
+                                // Theme colors are served exclusively at
+                                // /internal/colors.css (like APatch's
+                                // MonetColorsProvider) — no direct injection.
+                                // Diagnostic (read-only): catch every uncaught
+                                // JS error/promise rejection, and re-check the
+                                // app container a few seconds after load to see
+                                // whether mounting actually completes.
                                 view?.evaluateJavascript(
-                                    "(function(){var b=document.body;var h=document.documentElement;return JSON.stringify({t:b?b.innerText.length:-1,bg:b?getComputedStyle(b).backgroundColor:'-',hg:h?getComputedStyle(h).backgroundColor:'-',z:typeof window.__zamr,ke:typeof(window.ksu&&window.ksu.exec),ze:typeof window.__zrExec});})()",
-                                ) { value ->
-                                    val raw = value?.trim()
-                                    val cleaned = if (!raw.isNullOrEmpty() && raw.startsWith("\"")) {
-                                        raw.substring(1, raw.length - 1)
-                                            .replace("\\\"", "\"")
-                                            .replace("\\\\", "\\")
-                                    } else {
-                                        raw.orEmpty()
-                                    }
-                                    diag = cleaned
-                                }
+                                    "(function(){var origErr=window.onerror;window.onerror=function(m,s,l,c){console.error('[ZAMR] onerror',m,s,l,c);if(origErr)return origErr.apply(this,arguments);return false;};window.addEventListener('unhandledrejection',function(e){console.error('[ZAMR] rejection',e&&e.reason&&(e.reason.stack||e.reason.message||String(e.reason)));});setTimeout(function(){try{var app=document.getElementById('app');var kid=app&&app.firstElementChild;var kcs=kid?getComputedStyle(kid):null;var kr=kid?kid.getBoundingClientRect():null;console.log('[ZAMR] late app kids='+(app?app.children.length:-1)+' len='+(app?app.innerHTML.length:-1)+' body='+document.body.innerHTML.length+' cls='+document.documentElement.className+' win='+window.innerWidth+'x'+window.innerHeight+' docH='+document.documentElement.scrollHeight+' appH='+(app?app.clientHeight:-1)+' appScroll='+(app?app.scrollHeight:-1)+' appPos='+(app?getComputedStyle(app).position:'-')+' appOvf='+(app?getComputedStyle(app).overflow:'-')+' kid='+(kid?(kid.tagName+'.'+(kid.className||'')+' d='+kcs.display+' o='+kcs.opacity+' v='+kcs.visibility+' p='+kcs.position+' h='+kid.clientHeight+' t='+(kr?JSON.stringify([kr.left,kr.top,kr.width,kr.height]):'-')):'none'));}catch(e){console.error('[ZAMR] late diag err '+e.message);}},6000);})()",
+                                ) { }
+                                // Layout fix (verified via CDP): the module app's own
+                                // CSS wins over `#app { height: 100vh }` with
+                                // `height: 100%` + `overflow: hidden`, collapsing
+                                // every container to 0px and leaving only the
+                                // fixed bottom navigation visible. This WebView
+                                // does not resolve `vh` units on html/body, so
+                                // we inject exact pixel heights (recomputed on
+                                // resize) and let each tab's `.page-scroller`
+                                // scroll internally — exactly how the page
+                                // behaves under KernelSU/APatch.
+                                view?.evaluateJavascript(
+                                    "(function(){function fix(){try{var vh=window.innerHeight;var tb=document.querySelector('.top-bar');var tbH=tb?tb.getBoundingClientRect().height:0;var bodyH=Math.max(100,Math.round(vh-tbH));var scls=document.querySelectorAll('[class*=\"scroll-container\"]');for(var si=0;si<scls.length;si++){var se=scls[si];if(se.clientHeight===0&&se.scrollHeight>0){var lay=se.closest('.n-layout');if(lay){lay.style.height=vh+'px';lay.style.overflow='visible';lay.style.paddingTop='0px';}se.style.overflowY='auto';se.style.height=Math.max(100,Math.round(vh-se.getBoundingClientRect().top))+'px';}}var s=document.createElement('style');s.id='__zr_fix_vp';s.textContent='html, body, #app { height: '+vh+'px !important; }'+'.app-root, .app { height: '+vh+'px !important; }'+'.main-content { height: '+bodyH+'px !important; overflow: hidden !important; }'+'.swipe-track { height: '+bodyH+'px !important; }'+'.swipe-page { height: '+bodyH+'px !important; overflow: hidden !important; }'+'.page-scroller { height: '+bodyH+'px !important; overflow-y: auto !important; padding-bottom: 120px !important; }'+'.tab-panel, .tab-panel.active { height: '+vh+'px !important; top: 0 !important; }'+'.top-bar { height: auto !important; min-height: 0 !important; padding-top: 0 !important; }'+'.top-bar-content { height: auto !important; min-height: 0 !important; }';var olds=document.querySelectorAll('style[id^=\"__zr_fix\"]');for(var i=0;i<olds.length;i++)olds[i].remove();document.head.appendChild(s);}catch(e){console.error('[ZAMR] fix err '+e.message);}}fix();setTimeout(fix,800);setTimeout(fix,2000);setTimeout(fix,3000);setTimeout(fix,5000);window.addEventListener('load',fix);window.addEventListener('resize',fix);function vhFix(){try{var sels=[];var maxPx=Math.round(window.innerHeight*0.6);function walk(rules){for(var i=0;i<rules.length;i++){var r=rules[i];try{if(r.selectorText&&r.cssText){var m=r.cssText.match(/[\\d.]+vh/);if(m&&r.cssText.indexOf('max-height')>=0)sels.push(r.selectorText);}if(r.cssRules)walk(r.cssRules);}catch(e){}}}walk(document.styleSheets);if(sels.length){var olds=document.querySelectorAll('style[id^=\"__zr_vh\"]');for(var q=0;q<olds.length;q++)olds[q].remove();var st=document.createElement('style');st.id='__zr_vh_fix';st.textContent=sels.join(',')+'{max-height:'+maxPx+'px !important;}';document.head.appendChild(st);}console.log('[ZAMR] vh fixed '+sels.length);}catch(e){console.error('[ZAMR] vh err '+e.message);}}setTimeout(vhFix,4500);setTimeout(vhFix,9000);})()",
+                                ) { }
                             }
                         }
-                        // Cache-busting token: bumping the app version changes
-                        // this URL, forcing a network fetch through the patching
-                        // asset loader even when a service worker cached the
-                        // previous top-level document.
-                        val versionCode = try {
-                            val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
-                            @Suppress("DEPRECATION")
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pi.longVersionCode.toInt() else pi.versionCode
-                        } catch (_: PackageManager.NameNotFoundException) {
-                            1
-                        }
-                        loadUrl("${KsuWebUi.START_URL}?zr=$versionCode")
+                        // Load the module WebUI exactly like APatch does —
+                        // without a query string. This is the same URL KernelSU
+                        // and APatch use natively.
+                        loadUrl(KsuWebUi.START_URL)
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
             )
-            diag?.let { text ->
-                Box(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp)
-                        .clickable { diag = null }
-                        .background(MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.85f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        text,
-                        color = MaterialTheme.colorScheme.inverseOnSurface,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 6,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
             loadError?.let { message ->
                 Box(
                     Modifier

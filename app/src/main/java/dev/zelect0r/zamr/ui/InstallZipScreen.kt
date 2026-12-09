@@ -22,6 +22,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstallZipScreen(vm: MainViewModel, onBack: () -> Unit) {
+    val state by vm.state.collectAsState()
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.installFromZip(uri)
     }
@@ -55,7 +58,7 @@ fun InstallZipScreen(vm: MainViewModel, onBack: () -> Unit) {
             )
             Spacer(Modifier.height(24.dp))
             Button(onClick = { launcher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Choose ZIP file")
+                Text("Install ZIP" + " — " + "Choose ZIP file")
             }
         }
     }

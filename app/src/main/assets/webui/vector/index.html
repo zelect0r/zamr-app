@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Vector Manager</title>
+<style>
+  :root {
+    --bg: #141218;
+    --surface: #1e1b24;
+    --surface2: #2a2633;
+    --fg: #e6e0e9;
+    --fg-dim: #aaa5b2;
+    --accent: #4da3ff;
+    --good: #6bc46b;
+    --bad: #f26d6d;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #2a2633;
+    display: flex; align-items: center; gap: 10px;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header .sub { font-size: 12px; color: var(--fg-dim); }
+  nav.tabs {
+    display: flex; gap: 6px; padding: 8px 12px;
+    border-bottom: 1px solid #2a2633; overflow-x: auto;
+  }
+  nav.tabs button {
+    flex: 1; min-width: max-content;
+    background: var(--surface); color: var(--fg-dim);
+    border: 1px solid #3a3542; border-radius: 999px;
+    padding: 7px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+  nav.tabs button.active { background: var(--accent); border-color: var(--accent); color: #081225; }
+  main { flex: 1; overflow-y: auto; padding: 14px 16px 90px; }
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 12px;
+    border: 1px solid #2a2633;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 15px; }
+  .kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 10px; font-size: 14px; }
+  .kv .k { color: var(--fg-dim); }
+  .kv .v { word-break: break-word; }
+  .module { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #2a2633; }
+  .module:last-child { border-bottom: none; }
+  .module .mname { font-weight: 600; font-size: 14px; }
+  .module .mpkg { font-size: 12px; color: var(--fg-dim); }
+  .module .mmeta { font-size: 12px; color: var(--fg-dim); }
+  .module .grow { flex: 1; min-width: 0; }
+  .pill { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; }
+  .pill.on { background: #1f3a22; color: var(--good); }
+  .pill.off { background: #3a1f1f; color: var(--bad); }
+  button.act {
+    background: var(--surface2); color: var(--fg);
+    border: 1px solid #4a4554; border-radius: 8px;
+    padding: 6px 12px; font-size: 13px; cursor: pointer;
+  }
+  button.act:hover { border-color: var(--accent); }
+  button.act.primary { background: var(--accent); border-color: var(--accent); color: #081225; font-weight: 600; }
+  button.act:disabled { opacity: .5; cursor: default; }
+  input[type=text] {
+    background: var(--surface); color: var(--fg);
+    border: 1px solid #4a4554; border-radius: 8px;
+    padding: 8px 10px; font-size: 14px; width: 100%;
+  }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .row input { flex: 1; }
+  pre.log {
+    background: #0d0b10; border: 1px solid #2a2633; border-radius: 8px;
+    padding: 10px; font-size: 12px; overflow-x: auto;
+    white-space: pre-wrap; word-break: break-word; max-height: 55vh;
+    overflow-y: auto;
+  }
+  .err { color: var(--bad); font-size: 13px; padding: 6px 0; }
+  .empty { color: var(--fg-dim); font-size: 13px; padding: 8px 0; }
+  .spin { color: var(--fg-dim); font-size: 13px; padding: 8px 0; }
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
+    background: var(--surface2); color: var(--fg); border: 1px solid #4a4554;
+    border-radius: 999px; padding: 8px 16px; font-size: 13px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Vector</h1>
+    <div class="sub">Zygisk Next · Framework-Verwaltung</div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="status" class="active">Status</button>
+  <button data-tab="modules">Module</button>
+  <button data-tab="scope">Scope</button>
+  <button data-tab="log">Log</button>
+</nav>
+
+<main>
+  <section id="tab-status">
+    <div class="card">
+      <h2>Framework-Status</h2>
+      <div id="status-body" class="spin">Wird geladen …</div>
+    </div>
+    <div class="card">
+      <h2>Aktionen</h2>
+      <div class="row">
+        <button class="act primary" id="btn-manager" style="flex:1">Manager öffnen</button>
+      </div>
+      <div class="row">
+        <button class="act" id="btn-refresh-status" style="flex:1">Status aktualisieren</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-modules" style="display:none">
+    <div class="card">
+      <h2>Xposed-Module</h2>
+      <div class="row">
+        <button class="act" id="btn-refresh-modules" style="flex:1">Aktualisieren</button>
+      </div>
+      <div id="modules-body"><div class="spin">Wird geladen …</div></div>
+    </div>
+  </section>
+
+  <section id="tab-scope" style="display:none">
+    <div class="card">
+      <h2>Scope eines Moduls</h2>
+      <div id="scope-module-label" class="empty">Kein Modul gewählt — bitte zuerst Modul-Tab öffnen.</div>
+      <div id="scope-body"></div>
+      <div class="row">
+        <input type="text" id="scope-add-input" placeholder="pkg/user_id (z. B. com.app/0)">
+        <button class="act primary" id="btn-scope-add">+</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-log" style="display:none">
+    <div class="card">
+      <h2>Framework-Log</h2>
+      <div class="row">
+        <button class="act" id="btn-log-refresh" style="flex:1">Neu laden</button>
+        <button class="act" id="btn-log-clear">Leeren</button>
+      </div>
+      <pre class="log" id="log-body" style="margin-top:10px"></pre>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var CLI = "/data/adb/modules/zygisk_vector/cli";
+var state = { modules: [], selectedModule: null };
+
+function $(id) { return document.getElementById(id); }
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(function () { t.classList.remove("show"); }, 1800);
+}
+
+// ksu.exec(cmd, callback(code, out, err)) — async bridge
+function run(cmd, cb) {
+  if (window.ksu && typeof window.ksu.exec === "function") {
+    try {
+      window.ksu.exec(cmd, function (code, out, err) {
+        cb(String(out || ""), String(err || ""), Number(code));
+      });
+    } catch (e) {
+      cb("", "ksu.exec throw: " + e.message, -1);
+    }
+  } else if (window.__zamr && typeof window.__zamr.exec3 === "function") {
+    window.__zamr.exec3(cmd, "{}", function (code, out, err) {
+      cb(String(out || ""), String(err || ""), Number(code));
+    });
+  } else {
+    cb("", "Bridge nicht verfügbar (ksu/__zamr fehlt)", -1);
+  }
+}
+
+function cli(args, cb) {
+  run("sh " + CLI + " " + args, cb);
+}
+
+function parseJson(out) {
+  try { return JSON.parse(out); } catch (e) { return null; }
+}
+
+// --- Status ---
+function loadStatus() {
+  var body = $("status-body");
+  body.className = "spin";
+  body.textContent = "Wird geladen …";
+  cli("status --json", function (out, err, code) {
+    if (code !== 0 || !out.trim()) {
+      body.className = "err";
+      body.textContent = "Fehler: " + (err.trim() || "keine Ausgabe (code " + code + ")");
+      return;
+    }
+    var resp = parseJson(out);
+    if (!resp || !resp.success) {
+      body.className = "err";
+      body.textContent = "Daemon-Antwort: " + (resp && resp.error ? resp.error : out);
+      return;
+    }
+    var d = resp.data;
+    if (d && typeof d === "object" && !Array.isArray(d)) {
+      var html = '<div class="kv">';
+      Object.keys(d).forEach(function (k) {
+        var v = d[k];
+        if (v && typeof v === "object") v = JSON.stringify(v);
+        html += '<div class="k">' + esc(k) + '</div><div class="v">' + esc(String(v)) + '</div>';
+      });
+      html += '</div>';
+      body.className = "";
+      body.innerHTML = html;
+    } else {
+      body.className = "";
+      body.textContent = out;
+    }
+  });
+}
+
+// --- Modules ---
+function loadModules() {
+  var body = $("modules-body");
+  body.innerHTML = '<div class="spin">Wird geladen …</div>';
+  cli("modules ls --json", function (out, err, code) {
+    if (code !== 0 || !out.trim()) {
+      body.innerHTML = '<div class="err">Fehler: ' + esc(err.trim() || ("code " + code)) + '</div>';
+      return;
+    }
+    var resp = parseJson(out);
+    if (!resp || !resp.success || !Array.isArray(resp.data)) {
+      body.innerHTML = '<div class="err">Unerwartete Antwort: ' + esc(out.slice(0, 300)) + '</div>';
+      return;
+    }
+    state.modules = resp.data;
+    renderModules();
+  });
+}
+
+function modulePkg(m) {
+  if (!m || typeof m !== "object") return "";
+  return String(m.packageName || m.pkg || m.package || m.name || m.id || "");
+}
+
+function moduleName(m) {
+  if (!m || typeof m !== "object") return "";
+  return String(m.appLabel || m.label || m.name || m.packageName || m.pkg || m.id || "");
+}
+
+function moduleState(m) {
+  if (!m) return null;
+  if (typeof m.enabled === "boolean") return m.enabled;
+  if (m.enabled === 1 || m.enabled === "1" || m.enabled === "true") return true;
+  if (m.enabled === 0 || m.enabled === "0" || m.enabled === "false") return false;
+  return null;
+}
+
+function renderModules() {
+  var body = $("modules-body");
+  if (!state.modules.length) {
+    body.innerHTML = '<div class="empty">Keine Module gefunden.</div>';
+    return;
+  }
+  var html = "";
+  state.modules.forEach(function (m, i) {
+    var pkg = modulePkg(m);
+    var name = moduleName(m);
+    var st = moduleState(m);
+    var meta = [];
+    Object.keys(m).forEach(function (k) {
+      if (["packageName", "pkg", "package", "name", "id", "appLabel", "label", "enabled"].indexOf(k) === -1) {
+        meta.push(esc(k) + "=" + esc(String(m[k])));
+      }
+    });
+    var statusPill = st === null ? "" :
+        '<span class="pill ' + (st ? "on" : "off") + '">' + (st ? "AKTIV" : "DEAKTIVIERT") + '</span>';
+    html += '<div class="module">' +
+      '<div class="grow">' +
+      '<div class="mname">' + esc(name || pkg || ("Modul " + (i + 1))) + '</div>' +
+      (pkg ? '<div class="mpkg">' + esc(pkg) + '</div>' : "") +
+      (meta.length ? '<div class="mmeta">' + meta.join(" · ") + '</div>' : "") +
+      '</div>' + statusPill +
+      (pkg ? '<button class="act" data-mod-toggle="' + i + '">' + (st ? "Deaktivieren" : "Aktivieren") + '</button>' : "") +
+      '</div>';
+  });
+  body.innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-mod-toggle]"), function (b) {
+    b.addEventListener("click", function () {
+      var i = Number(b.getAttribute("data-mod-toggle"));
+      var m = state.modules[i];
+      var pkg = modulePkg(m);
+      var want = moduleState(m) ? "disable" : "enable";
+      b.disabled = true;
+      cli("modules " + want + " " + pkg + " --json", function (out, err, code) {
+        b.disabled = false;
+        if (code === 0) { toast(pkg + " " + (want === "enable" ? "aktiviert" : "deaktiviert")); loadModules(); }
+        else toast("Fehler: " + (err.trim() || "code " + code));
+      });
+    });
+  });
+}
+
+// --- Scope ---
+function selectModuleForScope(m) {
+  state.selectedModule = m;
+  var label = $("scope-module-label");
+  if (m) {
+    label.className = "";
+    label.textContent = "Modul: " + moduleName(m) + " (" + modulePkg(m) + ")";
+  } else {
+    label.className = "empty";
+    label.textContent = "Kein Modul gewählt.";
+  }
+  loadScope();
+}
+
+function loadScope() {
+  var body = $("scope-body");
+  var m = state.selectedModule;
+  if (!m) { body.innerHTML = ""; return; }
+  var pkg = modulePkg(m);
+  body.innerHTML = '<div class="spin">Wird geladen …</div>';
+  cli("scope ls " + encodeURIComponent(pkg) + " --json", function (out, err, code) {
+    if (code !== 0) { body.innerHTML = '<div class="err">' + esc(err.trim() || "code " + code) + '</div>'; return; }
+    var resp = parseJson(out);
+    if (!resp || !resp.success) { body.innerHTML = '<div class="err">' + esc(out.slice(0,300)) + '</div>'; return; }
+    var d = resp.data;
+    if (!Array.isArray(d)) d = d ? [d] : [];
+    if (!d.length) { body.innerHTML = '<div class="empty">Keine Apps im Scope.</div>'; return; }
+    var html = "";
+    d.forEach(function (app) {
+      var s = typeof app === "string" ? app : moduleName(app) + " (" + modulePkg(app) + ")";
+      html += '<div class="module">' +
+        '<div class="grow"><div class="mname">' + esc(s) + '</div></div>' +
+        '<button class="act" data-scope-rm="' + esc(encodeURIComponent(s)) + '">Entfernen</button>' +
+        '</div>';
+    });
+    body.innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-scope-rm]"), function (b) {
+      b.addEventListener("click", function () {
+        var app = decodeURIComponent(b.getAttribute("data-scope-rm"));
+        b.disabled = true;
+        cli("scope rm " + encodeURIComponent(modulePkg(m)) + " " + encodeURIComponent(app) + " --json", function (out, err, code) {
+          b.disabled = false;
+          if (code === 0) { toast("Entfernt: " + app); loadScope(); }
+          else toast("Fehler: " + (err.trim() || "code " + code));
+        });
+      });
+    });
+  });
+}
+
+// --- Log ---
+function loadLog() {
+  var body = $("log-body");
+  body.textContent = "Wird geladen …";
+  cli("log cat --json", function (out, err, code) {
+    if (code !== 0 && !out) {
+      body.textContent = "Fehler: " + (err.trim() || "code " + code);
+      return;
+    }
+    var txt = out.trim();
+    // Wenn JSON-Antwort: extrahiere data
+    var resp = txt ? parseJson(txt) : null;
+    if (resp && resp.success) {
+      var d = resp.data;
+      txt = typeof d === "string" ? d : JSON.stringify(d, null, 2);
+    }
+    body.textContent = txt || "(Log ist leer)";
+  });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+// --- Tab switching ---
+var tabs = document.querySelectorAll("nav.tabs button");
+Array.prototype.forEach.call(tabs, function (b) {
+  b.addEventListener("click", function () {
+    Array.prototype.forEach.call(tabs, function (x) { x.classList.remove("active"); });
+    b.classList.add("active");
+    var t = b.getAttribute("data-tab");
+    ["status", "modules", "scope", "log"].forEach(function (id) {
+      $("tab-" + id).style.display = (id === t) ? "" : "none";
+    });
+    if (t === "status") loadStatus();
+    if (t === "modules") loadModules();
+    if (t === "scope") { if (!state.selectedModule && state.modules.length) selectModuleForScope(state.modules[0]); else loadScope(); }
+    if (t === "log") loadLog();
+  });
+});
+
+$("btn-manager").addEventListener("click", function () {
+  this.disabled = true;
+  run("sh " + CLI + " || true; sh /data/adb/modules/zygisk_vector/action.sh >/dev/null 2>&1", function () {
+    // action.sh startet den Manager über einen Intent; kein Output nötig.
+  });
+  setTimeout(function () { $("btn-manager").disabled = false; }, 2000);
+});
+
+$("btn-refresh-status").addEventListener("click", loadStatus);
+$("btn-refresh-modules").addEventListener("click", loadModules);
+$("btn-log-refresh").addEventListener("click", loadLog);
+$("btn-log-clear").addEventListener("click", function () {
+  cli("log clear --json", function (out, err, code) {
+    if (code === 0) { toast("Log geleert"); loadLog(); }
+    else toast("Fehler: " + (err.trim() || "code " + code));
+  });
+});
+$("btn-scope-add").addEventListener("click", function () {
+  var m = state.selectedModule;
+  var inp = $("scope-add-input");
+  var app = inp.value.trim();
+  if (!m) { toast("Zuerst Modul wählen"); return; }
+  if (!app) { toast("App eingeben (pkg/user_id)"); return; }
+  cli("scope add " + encodeURIComponent(modulePkg(m)) + " " + encodeURIComponent(app) + " --json", function (out, err, code) {
+    if (code === 0) { inp.value = ""; toast("Hinzugefügt: " + app); loadScope(); }
+    else toast("Fehler: " + (err.trim() || "code " + code));
+  });
+});
+
+loadStatus();
+</script>
+</body>
+</html>

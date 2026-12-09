@@ -13,6 +13,7 @@ import dev.zelect0r.zamr.data.OpResult
 import dev.zelect0r.zamr.data.RepoApi
 import dev.zelect0r.zamr.data.RepoModule
 import dev.zelect0r.zamr.data.RootEnv
+import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.RootStatus
 import dev.zelect0r.zamr.data.Su
 import dev.zelect0r.zamr.data.WebUiServer
@@ -37,6 +38,12 @@ sealed interface Route {
 /** Live status of the install terminal. */
 enum class TerminalStatus { RUNNING, SUCCESS, FAILED }
 
+/**
+ * Modules that have no webroot on the device but ship a built-in WebUI
+ * inside this app's assets (`assets/webui/<moduleId>/index.html`).
+ */
+private val BUILTIN_WEBUI_MODULES = setOf("zygisk_vector")
+
 /** Strips Unicode/emoji styling so names like ".𝙄𝙣𝙩𝙚𝙜𝙧𝙞𝙩𝙮 𝘽𝙤𝙭 📦" can be compared. */
 private fun normalizeModuleName(s: String): String =
     s.filter { it.isLetterOrDigit() }.lowercase()
@@ -53,7 +60,7 @@ data class ModuleRow(
     val description: String get() = repo?.description ?: installed!!.description
     val isInstalled: Boolean get() = installed != null
     val isEnabled: Boolean get() = installed?.enabled ?: true
-    val hasWebUi: Boolean get() = installed?.hasWebUi == true || repo?.features?.webroot == true
+    val hasWebUi: Boolean get() = installed?.hasWebUi == true
     val hasAction: Boolean get() = installed?.hasAction == true || repo?.features?.action == true
     val installedVersion: String get() = installed?.version ?: ""
     val latestVersion: String get() = repo?.versions?.firstOrNull()?.version ?: ""
@@ -74,6 +81,8 @@ data class UiState(
     val repoBaseUrl: String = "",
     val themeIndex: Int = 0,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val rootMethod: String = "", // "" = auto-detect (Magisk/KernelSU/APatch)
+    val rootSelectionDismissed: Boolean = false,
     val terminalTitle: String = "",
     val terminalLines: List<String> = emptyList(),
     val terminalStatus: TerminalStatus? = null,
@@ -146,7 +155,7 @@ class MainViewModel : ViewModel() {
                 _state.value = _state.value.copy(repoBaseUrl = saved.trimEnd('/'))
             }
             val savedTheme = prefs.getInt(KEY_THEME, 0)
-            if (savedTheme in THEMES.indices && savedTheme != _state.value.themeIndex) {
+            if (savedTheme >= 0 && savedTheme < THEMES.size && savedTheme != _state.value.themeIndex) {
                 _state.value = _state.value.copy(themeIndex = savedTheme)
             }
             val savedMode = prefs.getString(KEY_THEME_MODE, null)
@@ -155,6 +164,14 @@ class MainViewModel : ViewModel() {
                 if (parsed != null && parsed != _state.value.themeMode) {
                     _state.value = _state.value.copy(themeMode = parsed)
                 }
+            }
+            val savedRootMethod = prefs.getString(KEY_ROOT_METHOD, null)
+            if (!savedRootMethod.isNullOrBlank() && savedRootMethod != _state.value.rootMethod) {
+                _state.value = _state.value.copy(rootMethod = savedRootMethod)
+            }
+            val savedSelDismissed = prefs.getBoolean(KEY_ROOT_SELECTION_DISMISSED, false)
+            if (savedSelDismissed != _state.value.rootSelectionDismissed) {
+                _state.value = _state.value.copy(rootSelectionDismissed = savedSelDismissed)
             }
         }
     }
@@ -187,7 +204,19 @@ class MainViewModel : ViewModel() {
         _state.value = _state.value.copy(loadingRepo = true)
         // Blocking work (su calls, filesystem, HTTP) must not run on the main
         // dispatcher; state updates happen back on main after each step.
-        val root = withContext(Dispatchers.IO) { RootEnv.detect() }
+        val detectedRoot = withContext(Dispatchers.IO) { RootEnv.detect() }
+        val root = if (_state.value.rootMethod.isBlank()) {
+            detectedRoot
+        } else {
+            val mgr = when (_state.value.rootMethod) {
+                "magisk" -> RootManager.MAGISK
+                "kernelsu" -> RootManager.KERNELSU
+                "apatch" -> RootManager.APATCH
+                else -> detectedRoot.manager
+            }
+            detectedRoot.copy(manager = mgr)
+        }
+        webUiServer.setBridgeManager(_state.value.rootMethod.ifBlank { null })
         val installed = withContext(Dispatchers.IO) { InstalledModules.list() }
         val repoResult = withContext(Dispatchers.IO) {
             RepoApi.fetchIndex(_state.value.repoBaseUrl)
@@ -248,18 +277,24 @@ class MainViewModel : ViewModel() {
         if (route is Route.WebUi) {
             val installed = _state.value.installed.firstOrNull { it.id == route.moduleId }
             val repo = _state.value.repoModules.firstOrNull { it.id == route.moduleId }
-            val hasWebUi = installed?.hasWebUi == true || repo?.features?.webroot == true
+            val isBuiltIn = (installed?.id ?: route.moduleId) in BUILTIN_WEBUI_MODULES
+            val hasWebUi = installed?.hasWebUi == true || isBuiltIn
             if (!hasWebUi) {
                 _state.value = _state.value.copy(snackbar = "This module has no WebUI.")
                 return
             }
             val deviceId = installed?.id ?: route.moduleId
             Log.i("ZAMR-WebUI", "navigate WebUI deviceId=$deviceId")
-            val src = File("/data/adb/modules/$deviceId/webroot")
-            val root = cacheWebrootFor(src, deviceId) ?: src
-            if (!root.isDirectory || !File(root, "index.html").exists()) {
+            val root =
+                if (isBuiltIn) {
+                    ensureBuiltInWebUi(route.moduleId)
+                } else {
+                    val src = File("/data/adb/modules/$deviceId/webroot")
+                    cacheWebrootFor(src, deviceId) ?: src
+                }
+            if (root == null || !root.isDirectory || !File(root, "index.html").exists()) {
                 _state.value = _state.value.copy(
-                    snackbar = "This module has no WebUI files installed.",
+                    snackbar = "No WebUI files installed.",
                 )
                 return
             }
@@ -268,7 +303,7 @@ class MainViewModel : ViewModel() {
             webUiServer.register(deviceId, root)
             if (repo != null && repo.id != deviceId) webUiServer.register(repo.id, root)
             if (!webUiServer.ensureStarted()) {
-                _state.value = _state.value.copy(snackbar = "Could not start WebUI server")
+                _state.value = _state.value.copy(snackbar = "Could not start WebUI server.")
                 return
             }
         }
@@ -288,6 +323,33 @@ class MainViewModel : ViewModel() {
     }
 
     /**
+     * Copies the module's built-in WebUI (shipped in app assets under
+     * `assets/webui/<moduleId>/`) into the webui cache dir. This replaces the
+     * missing webroot for modules like Vector that have no static WebUI.
+     * Returns the cache directory, or null on failure.
+     */
+    private fun ensureBuiltInWebUi(moduleId: String): File? {
+        val ctx = appContext ?: return null
+        return try {
+            val target = File(File(ctx.cacheDir, "webui"), moduleId)
+            if (!File(target, "index.html").exists()) {
+                target.deleteRecursively()
+                target.mkdirs()
+                val base = "webui/$moduleId"
+                ctx.assets.list(base)?.forEach { name ->
+                    ctx.assets.open("$base/$name").use { input ->
+                        File(target, name).outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+            }
+            target
+        } catch (e: Exception) {
+            Log.e("ZAMR-WebUI", "built-in WebUI copy failed", e)
+            null
+        }
+    }
+
+    /**
      * Copies a module's webroot into the app cache via su, so the local HTTP
      * server can read it without filesystem permission on /data/adb.
      * Returns the cache directory, or null (with a snackbar) on failure.
@@ -302,7 +364,7 @@ class MainViewModel : ViewModel() {
         return when (res) {
             is OpResult.Success -> dst
             is OpResult.Failure -> {
-                _state.value = _state.value.copy(snackbar = "WebUI files not accessible: ${res.message}")
+                _state.value = _state.value.copy(snackbar = "No WebUI files installed." + ": " + res.message)
                 null
             }
         }
@@ -401,16 +463,17 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    fun uninstallModule(moduleId: String) {
+    fun uninstallModule(moduleId: String, onSuccess: () -> Unit = {}) {
         viewModelScope.launch {
             _state.value = _state.value.copy(busy = "Uninstalling $moduleId …")
             when (val r = ModuleService.uninstall(moduleId)) {
                 is OpResult.Success -> {
                     loadInstalled()
-                    _state.value = _state.value.copy(busy = null, snackbar = "$moduleId uninstalled")
+                    _state.value = _state.value.copy(busy = null, snackbar = "Module uninstalled" + " ($moduleId)")
+                    onSuccess()
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Error: ${r.message}")
+                    _state.value = _state.value.copy(busy = null, snackbar = "Error" + ": " + r.message)
                 }
             }
         }
@@ -425,13 +488,19 @@ class MainViewModel : ViewModel() {
                     _state.value = _state.value.copy(busy = null, snackbar = r.output ?: "OK")
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Error: ${r.message}")
+                    _state.value = _state.value.copy(busy = null, snackbar = "Error" + ": " + r.message)
                 }
             }
         }
     }
 
     fun runModuleAction(moduleId: String) {
+        if (moduleId in BUILTIN_WEBUI_MODULES) {
+            // Built-in WebUI modules: open the built-in WebUI instead of
+            // running action.sh (the manager stays reachable from inside it).
+            viewModelScope.launch { doNavigate(Route.WebUi(moduleId)) }
+            return
+        }
         viewModelScope.launch {
             _state.value = _state.value.copy(busy = "Running action …")
             when (val r = ModuleService.runAction(moduleId)) {
@@ -475,11 +544,38 @@ class MainViewModel : ViewModel() {
 
     /** Sets and persists the accent color theme. */
     fun setTheme(index: Int) {
-        if (index !in THEMES.indices || index == _state.value.themeIndex) return
+        if (index < 0 || index >= THEMES.size || index == _state.value.themeIndex) return
         _state.value = _state.value.copy(themeIndex = index)
         try {
             appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 ?.edit()?.putInt(KEY_THEME, index)?.apply()
+        } catch (_: Exception) {
+            // Persisting is optional
+        }
+    }
+
+    /** Sets and persists the user-selected root manager ("" = auto-detect). */
+    fun setRootMethod(method: String) {
+        _state.value = _state.value.copy(rootMethod = method, rootSelectionDismissed = true)
+        try {
+            appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()
+                ?.putString(KEY_ROOT_METHOD, method)
+                ?.putBoolean(KEY_ROOT_SELECTION_DISMISSED, true)
+                ?.apply()
+        } catch (_: Exception) {
+            // Persisting is optional
+        }
+        viewModelScope.launch { doRefresh() }
+    }
+
+    /** Dismisses the first-run root method dialog without selecting a manager. */
+    fun dismissRootSelection() {
+        if (_state.value.rootSelectionDismissed) return
+        _state.value = _state.value.copy(rootSelectionDismissed = true)
+        try {
+            appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()?.putBoolean(KEY_ROOT_SELECTION_DISMISSED, true)?.apply()
         } catch (_: Exception) {
             // Persisting is optional
         }
@@ -556,5 +652,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_REPO_URL = "repo_base_url"
         private const val KEY_THEME = "theme_index"
         private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_ROOT_METHOD = "root_method"
+        private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
     }
 }

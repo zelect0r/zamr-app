@@ -42,9 +42,9 @@ private fun darkSchemeFor(primary: Color, secondary: Color) = darkColorScheme(
 
 private fun lightSchemeFor(primary: Color, secondary: Color) = lightColorScheme(
     primary = primary,
-    onPrimary = Color(0xFF081225),
+    onPrimary = Color(0xFFFFFFFF),
     secondary = secondary,
-    onSecondary = Color(0xFF04241A),
+    onSecondary = Color(0xFFFFFFFF),
     background = Color(0xFFF2F5FC),
     onBackground = Color(0xFF0B1020),
     surface = Color(0xFFFFFFFF),
@@ -90,6 +90,8 @@ val THEMES: List<ThemeOption> = listOf(
     ThemeOption("Rose", Color(0xFFF0729A), Color(0xFFF0A8C8)),
     ThemeOption("Slate", Color(0xFF8FA7C7), Color(0xFFB8D0E8)),
     ThemeOption("Steel", Color(0xFFA8B8CC), Color(0xFFD0D8E8)),
+    ThemeOption("Black", Color(0xFF000000), Color(0xFF333333)),
+    ThemeOption("White", Color(0xFFFFFFFF), Color(0xFFCCCCCC)),
 )
 
 private val darkSchemes: List<ColorScheme> = THEMES.map { darkSchemeFor(it.primary, it.secondary) }

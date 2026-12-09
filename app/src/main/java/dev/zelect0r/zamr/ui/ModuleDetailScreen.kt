@@ -2,6 +2,9 @@ package dev.zelect0r.zamr.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,11 +27,14 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerOff
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Web
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,8 +47,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +68,13 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     val repo = row?.repo
     val installed = row?.installed
     val deviceId = installed?.id ?: moduleId
+
+    var uninstallConfirm by remember { mutableStateOf(false) }
+    var askRebootAfterUninstall by remember { mutableStateOf(false) }
+    var reinstallConfirm by remember { mutableStateOf(false) }
+    val zipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.installFromZip(uri)
+    }
 
     if (row == null) {
         Scaffold(topBar = { TopAppBar(title = { Text("Module") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) {
@@ -96,11 +114,11 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
             if (row.isInstalled) {
                 Spacer(Modifier.height(12.dp))
                 Row {
-                    Text("Installed: ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Installed" + ": ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(row.installedVersion, fontWeight = FontWeight.SemiBold)
                     if (row.updateAvailable) {
                         Spacer(Modifier.width(8.dp))
-                        Text("(update available)", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
+                        Text("(${"Update available"})", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 if (!row.isEnabled) {
@@ -119,21 +137,36 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 } else {
                     if (row.updateAvailable) {
                         Button(onClick = { vm.installModule(moduleId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Update to ${row.latestVersion}")
+                            Icon(Icons.Default.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Update" + " to ${row.latestVersion}")
                         }
                     }
+                    OutlinedButton(
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                        border = BorderStroke(0.dp, Color.Transparent),
+                        onClick = { reinstallConfirm = true }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Re-install")
+                    }
                     if (row.hasWebUi) {
-                        OutlinedButton(onClick = { onOpenWebUi(deviceId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.Web, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Open WebUI")
+                        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { onOpenWebUi(deviceId) }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(Icons.Default.Web, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Open" + " " + "WebUI")
                         }
                     }
                     if (row.hasAction) {
-                        OutlinedButton(onClick = { vm.runModuleAction(deviceId) }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { vm.runModuleAction(deviceId) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Run action")
                         }
                     }
                     if (row.isEnabled) {
-                        OutlinedButton(onClick = { vm.setModuleEnabled(deviceId, false) }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { vm.setModuleEnabled(deviceId, false) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.PowerOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Disable")
                         }
                     } else {
@@ -142,9 +175,10 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                         }
                     }
                     OutlinedButton(
-                        onClick = { vm.uninstallModule(deviceId) },
+                        onClick = { uninstallConfirm = true },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+        border = BorderStroke(0.dp, Color.Transparent),
                     ) {
                         Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Uninstall")
                     }
@@ -194,17 +228,76 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
             repo?.homepage?.let { hp ->
                 Spacer(Modifier.height(16.dp))
                 OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+            
                     onClick = {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(hp))) }
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Project: $hp")
+                    Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Project" + ": $hp")
                 }
             }
 
             Spacer(Modifier.height(32.dp))
         }
+    }
+
+    if (uninstallConfirm) {
+        AlertDialog(
+            onDismissRequest = { uninstallConfirm = false },
+            title = { Text("Uninstall?" + " ${row.name}?") },
+            text = { Text("The module will be removed from the device.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    uninstallConfirm = false
+                    vm.uninstallModule(deviceId) { askRebootAfterUninstall = true }
+                }) { Text("Uninstall") }
+            },
+            dismissButton = { TextButton(onClick = { uninstallConfirm = false }) { Text("Cancel") } },
+        )
+    }
+
+    if (reinstallConfirm) {
+        AlertDialog(
+            onDismissRequest = { reinstallConfirm = false },
+            title = { Text("Re-install ${row.name}?") },
+            text = {
+                Text(
+                    if (repo != null) "Download and re-install the latest version?"
+                    else "Choose a ZIP file to re-install.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    reinstallConfirm = false
+                    if (repo != null) {
+                        vm.installModule(moduleId)
+                    } else {
+                        zipLauncher.launch(
+                            arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"),
+                        )
+                    }
+                }) { Text("Re-install") }
+            },
+            dismissButton = { TextButton(onClick = { reinstallConfirm = false }) { Text("Cancel") } },
+        )
+    }
+
+    if (askRebootAfterUninstall) {
+        AlertDialog(
+            onDismissRequest = { askRebootAfterUninstall = false },
+            title = { Text("Reboot now?") },
+            text = { Text("The module was uninstalled. A reboot is required for the changes to take effect.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    askRebootAfterUninstall = false
+                    vm.reboot()
+                }) { Text("Reboot") }
+            },
+            dismissButton = { TextButton(onClick = { askRebootAfterUninstall = false }) { Text("Later") } },
+        )
     }
 }
 

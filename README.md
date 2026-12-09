@@ -1,4 +1,5 @@
-# zelect0r's ZAMR App
+# ZAMR · Module Manager
+
 ![](./assets/banner.webp)
 
 The companion app for the [**zamr**](https://github.com/zelect0r/zamr) module repository:
@@ -8,14 +9,27 @@ manage your Android root modules directly from your phone.
 
 | Feature | Description |
 | --- | --- |
-| Install / Update | Install modules directly from the zamr repo (via `/data/adb/modules_update`) |
-| Uninstall | Remove modules cleanly from the device |
+| Install / Update | Install or update modules directly from the zamr repo (via `/data/adb/modules_update`) |
+| Re-install | Re-install the module from the module detail screen (repo or local ZIP) |
+| Uninstall | Remove modules cleanly, with confirmation and a reboot prompt |
 | Enable / Disable | Toggle modules with or without uninstalling (`disable` flag) |
 | WebUI | Show modules with their own `webroot` in an in-app WebView |
+| Built-in WebUI | Modules without a `webroot` (e.g. Vector / Zygisk Next) get a built-in manager screen |
 | Actions | Modules with `action.sh` get an action button; the output is displayed |
 | Update detection | `versionCode` comparison between the repo index and the installed module |
 | ZIP import | Install any module ZIP file from the device |
 | Root managers | Automatic detection of **Magisk**, **KernelSU** and **APatch** |
+| Tab swipe | Swipe left/right to switch between Repo, Installed, Updates and Settings |
+| Search | Live filter for the Repo and Installed lists |
+| Pull-to-refresh | Refresh Repo, Installed and Updates by pulling down |
+| Themes | Light, Dark, AMOLED and 18 accent colors (including Black and White) |
+
+The WebUI layer mirrors the official KernelSU / APatch implementation: pages are
+served verbatim over a synthetic `https://mui.kernelsu.org` origin via a
+`WebViewAssetLoader`, and a native `ksu` bridge exposes the exact KernelSU API
+(`exec`, `spawn`, `io`, `pm`, `toast`, …). Layout fixes (scroll-trap, `vh`
+units, collapsed containers, oversized headers) are applied generically at
+page-load time.
 
 ## Download
 
@@ -47,7 +61,9 @@ read the instructions of the upstream project. Use at your own risk.
 Requirements: JDK 17, Android SDK (compileSdk 35).
 
 ```bash
-./gradlew assembleRelease
+JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon assembleDebug
+# Output: app/build/outputs/apk/debug/app-debug.apk
+JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon assembleRelease
 # Output: app/build/outputs/apk/release/app-release.apk
 ```
 
@@ -67,15 +83,19 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── RepoApi.kt           # Loading the repo index
 │   ├── InstalledModule.kt   # Reading installed modules
 │   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Action/Reboot
-│   └── WebUiServer.kt       # Local HTTP server for module webroot
+│   ├── KsuBridge.kt         # Native ksu bridge for module WebUIs
+│   ├── WebUiServer.kt       # Local HTTP server for module webroot
+│   └── WebUiAssetLoader.kt  # KernelSU-style WebViewAssetLoader
 └── ui/
-    ├── Theme.kt             # Colors in zamr style
+    ├── Theme.kt             # Light/Dark/AMOLED + 18 accent color themes
     ├── MainViewModel.kt     # State + operations
-    ├── Screens.kt           # Tabs & lists
+    ├── Screens.kt           # Tabs (pager), lists, search, dialogs
     ├── ModuleDetailScreen.kt
-    ├── WebUiScreen.kt
+    ├── WebUiScreen.kt       # WebView + layout-fix injection
+    ├── WebThemeCss.kt       # Material 3 tokens for internal/colors.css
     ├── InstallZipScreen.kt
     └── SettingsScreen.kt
+app/src/main/assets/webui/vector/   # Built-in WebUI for Vector / Zygisk Next
 ```
 
 ## License

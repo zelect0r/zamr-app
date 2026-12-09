@@ -8,6 +8,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -17,14 +23,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import dev.zelect0r.zamr.ui.MainTabs
 import dev.zelect0r.zamr.ui.MainViewModel
 import dev.zelect0r.zamr.ui.ModuleDetailScreen
@@ -44,6 +55,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by vm.state.collectAsState()
             ZamrTheme(themeMode = state.themeMode, themeIndex = state.themeIndex) {
+                val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !dark
+                }
                 AppRoot(vm)
             }
         }
@@ -54,6 +69,9 @@ class MainActivity : ComponentActivity() {
 private fun AppRoot(vm: MainViewModel) {
     val state by vm.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val repoListState = rememberLazyListState()
+    val installedListState = rememberLazyListState()
+    val updatesListState = rememberLazyListState()
 
     LaunchedEffect(state.snackbar) {
         state.snackbar?.let {
@@ -83,6 +101,9 @@ private fun AppRoot(vm: MainViewModel) {
         when (val route = state.route) {
             is Route.Tabs -> MainTabs(
                 vm = vm,
+                repoListState = repoListState,
+                installedListState = installedListState,
+                updatesListState = updatesListState,
                 onOpenDetail = { vm.navigate(Route.Detail(it)) },
                 onOpenWebUi = { vm.navigate(Route.WebUi(it)) },
                 onOpenZipImport = { vm.navigate(Route.ZipImport) },
@@ -124,6 +145,39 @@ private fun AppRoot(vm: MainViewModel) {
             },
             confirmButton = {
                 TextButton(onClick = { vm.clearActionOutput() }) { Text("Close") }
+            },
+        )
+    }
+
+    // First-run: ask the user to link the root manager (like MMRL)
+    if (state.rootMethod.isEmpty() && !state.rootSelectionDismissed) {
+        AlertDialog(
+            onDismissRequest = { vm.dismissRootSelection() },
+            title = { Text("Welcome to ZAMR") },
+            text = {
+                Column {
+                    Text(
+                        "Choose your root method so module actions and WebUIs work correctly.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    val rootOptions = listOf(
+                        "" to "Auto",
+                        "magisk" to "Magisk",
+                        "kernelsu" to "KernelSU",
+                        "apatch" to "APatch",
+                    )
+                    rootOptions.forEach { (value, label) ->
+                        TextButton(
+                            onClick = { vm.setRootMethod(value) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(label) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { vm.dismissRootSelection() }) { Text("Skip for now") }
             },
         )
     }

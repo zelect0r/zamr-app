@@ -38,19 +38,20 @@ internal const val BRIDGE_SHIM = """
       var __canvasStyle = document.createElement("style");
       __canvasStyle.id = "__zr_canvas";
       __canvasStyle.textContent =
-        ":root{color-scheme:light dark}" +
+        ":root{color-scheme:light}" +
         "html{background-color:Canvas;color:CanvasText}" +
         "body{background-color:Canvas}";
       (document.head || document.documentElement).appendChild(__canvasStyle);
       // If the page still ends up transparent after layout, tint the root
-      // element to a plausible dark/light color (only in that fallback case).
+      // element to a light color (only in that fallback case). KernelSU/APatch
+      // webUIs are designed for a light manager background, so forcing dark here
+      // would render dark text on dark surfaces (blank/empty screen).
       setTimeout(function () {
         try {
           var __bodyBg = getComputedStyle(document.body).backgroundColor;
           if (!__bodyBg || __bodyBg === "transparent" || __bodyBg === "rgba(0, 0, 0, 0)") {
-            var __dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-            document.documentElement.style.backgroundColor = __dark ? "#171a28" : "#fef7ff";
-            document.documentElement.style.color = __dark ? "#e6e6e6" : "#1a1c20";
+            document.documentElement.style.backgroundColor = "#fef7ff";
+            document.documentElement.style.color = "#1a1c20";
           }
         } catch (e) {}
       }, 0);
@@ -541,10 +542,18 @@ internal const val BRIDGE_SHIM = """
         if (appEl && ih > 0 && appEl.clientHeight === 0) {
           var curH = parseFloat(getComputedStyle(appEl).height);
           if (!curH || curH < 200) {
-            appEl.style.setProperty("height", ih + "px", "important");
-            appEl.style.setProperty("minHeight", ih + "px", "important");
+            if (!html.classList.contains("md3-active")) {
+              appEl.style.setProperty("height", ih + "px", "important");
+              appEl.style.setProperty("minHeight", ih + "px", "important");
+              console.info("[ZAMR] forced #app height=" + ih + "px (was " + curH + ")");
+            } else {
+              // md3 pages (e.g. Hybrid Mount) must keep natural height so the
+              // document can grow and scroll; forcing viewport height locks it.
+              appEl.style.setProperty("height", "auto", "important");
+              appEl.style.setProperty("minHeight", "100%", "important");
+              console.info("[ZAMR] md3 #app left auto (force skipped)");
+            }
             appEl.style.overflowY = "auto";
-            console.info("[ZAMR] forced #app height=" + ih + "px (was " + curH + ")");
           }
         }
         var intro = document.getElementById("intro-overlay");
@@ -578,6 +587,38 @@ internal const val BRIDGE_SHIM = """
           }
         }
         var vApp = document.querySelectorAll("[data-v-app]").length;
+        var sheets = document.styleSheets ? document.styleSheets.length : -1;
+        var links = document.querySelectorAll("link[rel=stylesheet]").length;
+        var panActive = document.querySelectorAll(".tab-panel.active").length;
+        var panels = document.querySelectorAll(".tab-panel").length;
+        var navBtns = document.querySelectorAll(".bottom-nav button, .bottom-nav [role=tab], .nav button, .tabs button, header button, .top-nav button").length;
+        var pending = document.querySelectorAll(".i18n-pending").length;
+        if (!window.__zrClicks) {
+          window.__zrClicks = 0;
+          document.addEventListener("click", function () { window.__zrClicks++; }, true);
+        }
+        var kids = []; var seen = 0;
+        var walkKids = function (el, limit) {
+          if (seen >= limit) return;
+          var children = el ? el.children : [];
+          if (!children || !children.length) return;
+          for (var i = 0; i < children.length && seen < limit; i++) {
+            var c = children[i]; var cs = getComputedStyle(c);
+            kids.push((c.className || c.tagName) + ":" + cs.display + ":" + c.clientHeight + ":" + cs.opacity);
+            seen++; walkKids(c, limit);
+          }
+        };
+        walkKids(document.getElementById("app"), 12);
+        try {
+          var tb = document.querySelector('.top-bar');
+          if (tb) {
+            var tbcs = getComputedStyle(tb);
+            var tbkid = tb.firstElementChild;
+            var tbc = tbkid ? getComputedStyle(tbkid).color : '';
+            var tbtxt = tbkid ? (tbkid.textContent || '').replace(/\s+/g, ' ').slice(0, 16) : '';
+            console.log('[ZAMR] topbar bg=' + tbcs.backgroundColor + ' h=' + tb.clientHeight + ' o=' + tbcs.opacity + ' kid=' + (tbkid ? tbkid.className : '-') + ' c=' + tbc + ' txt=[' + tbtxt + ']');
+          }
+        } catch (e) {}
         console.log("[ZAMR] layout docH=" + (d ? d.scrollHeight : -1)
           + " bodyH=" + (b ? b.scrollHeight : -1)
           + " app#=" + (app ? app.children.length : -1)
@@ -585,7 +626,9 @@ internal const val BRIDGE_SHIM = """
           + " cssr=" + cssr
           + " dataVApp=" + vApp
           + " appStyle=" + (appStyle ? (appStyle.height + "/" + appStyle.display) : "none")
-          + " htmlClass=" + (d ? d.className : "?"));
+          + " htmlClass=" + (d ? d.className : "?")
+          + " sheets=" + sheets + " links=" + links + " panActive=" + panActive
+          + " panels=" + panels + " navBtns=" + navBtns + " clicks=" + (window.__zrClicks || 0) + " i18nPending=" + pending + " kids=" + kids.join("|"));
       } catch (err) {
         console.warn("[ZAMR] layout error: " + err.message);
       }
@@ -613,6 +656,15 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
      *  that request absolute paths like /assets/... (KernelSU convention). */
     @Volatile
     private var lastRegistered: String? = null
+
+    /** User-selected root manager ("magisk"/"kernelsu"/"apatch"/null = auto). */
+    @Volatile
+    var bridgeManager: String? = null
+        private set
+
+    fun setBridgeManager(manager: String?) {
+        bridgeManager = manager?.takeIf { it.isNotBlank() }
+    }
 
     val isRunning get() = wasStarted()
 
@@ -661,12 +713,12 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
         if (root == null) {
             Log.w(TAG, "WebUI 404: unknown module '$uri' (registered keys: ${roots.keys})")
             return respond(session, uri, "module unknown",
-                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown").noCache())
+                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown"))
         }
         if (file == null) {
             Log.w(TAG, "WebUI 404: '$relPath' not found under '${root.path}' (uri=$uri)")
             return respond(session, uri, "file not found",
-                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found").noCache())
+                newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found"))
         }
         val mime = mimeFor(file.name)
         val rootForCss = root ?: lastRegistered?.let { roots[it] }
@@ -700,35 +752,19 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     private fun serveFile(file: File, moduleId: String?, cssLinks: String): Response {
         val mime = mimeFor(file.name)
         return if (mime.startsWith("text/html")) {
+            // Serve HTML verbatim, like APatch/KernelSU's SuFilePathHandler:
+            // no shim, no meta injection, no CSS pre-declaration. The page
+            // talks to the native KsuBridge via window.ksu directly.
             try {
-                val html = file.readText()
-                // Inject the bridge shim into every HTML page served, so even
-                // reloads / frames get a working root exec facade.
-                val patched = if ("[ZAMR] shim" in html) {
-                    html
-                } else if ("<head" in html) {
-                    html.replaceFirst("<head", "<head>\n$BRIDGE_SHIM")
-                } else {
-                    BRIDGE_SHIM + "\n" + html
-                }
-                // Strip `crossorigin` from link/script tags: with it, Chromium
-                // loads the resource in CORS mode and blocks it without an
-                // Access-Control-Allow-Origin header (broken Vite/KSU pages).
-                val cleaned = CROSSORIGIN_TAG_REGEX.replace(patched) { m -> m.groupValues[1] }
-                val preloaded = if (cssLinks.isNotEmpty() && "</head>" in cleaned) {
-                    cleaned.replaceFirst("</head>", "$cssLinks</head>")
-                } else {
-                    cleaned
-                }
-                newFixedLengthResponse(Response.Status.OK, mime, preloaded).noCache()
+                newFixedLengthResponse(Response.Status.OK, mime, file.readText())
             } catch (e: Exception) {
-                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error").noCache()
+                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error")
             }
         } else {
             try {
-                newChunkedResponse(Response.Status.OK, mime, file.inputStream().buffered()).noCache()
+                newChunkedResponse(Response.Status.OK, mime, file.inputStream().buffered())
             } catch (e: Exception) {
-                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error").noCache()
+                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error")
             }
         }
     }
@@ -740,14 +776,7 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
 
     /** Disable HTTP caching and allow CORS so the WebView never serves a stale
      *  (shim-less) page and preloads with `crossorigin` (Vite builds) succeed. */
-    private fun Response.noCache(): Response {
-        addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
-        addHeader("Pragma", "no-cache")
-        addHeader("Access-Control-Allow-Origin", "*")
-        addHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
-        addHeader("Access-Control-Allow-Headers", "*")
-        return this
-    }
+
 
     private fun resolveSafely(root: File, relPath: String): File? {
         val canonicalRoot = root.canonicalFile
