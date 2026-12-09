@@ -42,6 +42,45 @@ private const val BRIDGE_SHIM = """
       console.error("[ZAMR] onerror: " + msg + " @" + line + ":" + col + " (" + src + ")");
       return false;
     };
+    window.addEventListener("unhandledrejection", function (e) {
+      var r = e.reason;
+      console.error("[ZAMR] unhandledrejection: " + ((r && r.message) ? r.message : String(r)));
+    });
+    window.__zrForceVisible = function () {
+      try {
+        var html = document.documentElement;
+        if (!html) return;
+        if (html.classList.contains("i18n-pending")) {
+          html.classList.remove("i18n-pending");
+          var savedLang = "?";
+          try { savedLang = localStorage.getItem("ibLang"); } catch (ignored) {}
+          console.info("[ZAMR] forced clear i18n-pending; ibLang=" + savedLang);
+        }
+        var app = document.querySelector(".app");
+        if (app) {
+          var vis = getComputedStyle(app).visibility;
+          if (vis === "hidden") {
+            app.style.visibility = "visible";
+            console.info("[ZAMR] forced .app visible");
+          }
+        }
+        var intro = document.getElementById("intro-overlay");
+        if (intro && !intro.classList.contains("hidden")) {
+          intro.classList.add("hidden");
+          console.info("[ZAMR] hid #intro-overlay");
+        }
+      } catch (err) {
+        console.warn("[ZAMR] forceVisible error: " + err.message);
+      }
+    };
+    function __zrArmForceVisible() {
+      setTimeout(window.__zrForceVisible, 1200);
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", __zrArmForceVisible);
+    } else {
+      __zrArmForceVisible();
+    }
     console.info("[ZAMR] shim ready; __zamr=" + hasZamr + "; ksu.exec=" + (typeof window.ksu.exec));
   } catch (e) {
     console.warn("[ZAMR] shim error: " + e.message);
