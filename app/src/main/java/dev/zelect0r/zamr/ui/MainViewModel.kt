@@ -31,6 +31,10 @@ sealed interface Route {
     data object ZipImport : Route
 }
 
+/** Strips Unicode/emoji styling so names like ".𝙄𝙣𝙩𝙚𝙜𝙧𝙞𝙩𝙮 𝘽𝙤𝙭 📦" can be compared. */
+private fun normalizeModuleName(s: String): String =
+    s.filter { it.isLetterOrDigit() }.lowercase()
+
 /** Combined view for the UI: repo module + installation status. */
 data class ModuleRow(
     val repo: RepoModule?,
@@ -65,11 +69,38 @@ data class UiState(
 ) {
     val rows: List<ModuleRow>
         get() {
-            val byId = installed.associateBy { it.id }
-            val rows = repoModules.map { ModuleRow(it, byId[it.id]) }.toMutableList()
-            val knownIds = repoModules.mapTo(HashSet()) { it.id }
+            val repoIds = repoModules.mapTo(HashSet()) { it.id }
+            val installedById = installed.associateBy { it.id }
+
+            // 1) Exact id match between repo and installed modules.
+            val rows = repoModules.map { ModuleRow(it, installedById[it.id]) }
+                .toMutableList()
+            val usedRepoIds = repoModules.mapTo(HashSet()) { it.id }
+
+            // 2) Installed modules whose folder id does not match any repo id are
+            //    matched by normalized name or versionCode – but only when the match
+            //    is unambiguous (e.g. Integrity Box installed under a legacy folder).
             for (m in installed) {
-                if (m.id !in knownIds) rows += ModuleRow(null, m)
+                if (m.id in repoIds) continue
+                val byName = repoModules.filter {
+                    it.id !in usedRepoIds &&
+                        normalizeModuleName(it.name ?: "") == normalizeModuleName(m.name)
+                }
+                val byVersion = if (m.versionCode > 0)
+                    repoModules.filter {
+                        it.id !in usedRepoIds && it.versionCode == m.versionCode && it.versionCode > 0
+                    } else emptyList()
+                val match = when {
+                    byName.size == 1 -> byName.single()
+                    byVersion.size == 1 -> byVersion.single()
+                    else -> null
+                }
+                if (match != null) {
+                    rows += ModuleRow(match, m)
+                    usedRepoIds += match.id
+                } else {
+                    rows += ModuleRow(null, m)
+                }
             }
             return rows.sortedBy { it.name.lowercase() }
         }
