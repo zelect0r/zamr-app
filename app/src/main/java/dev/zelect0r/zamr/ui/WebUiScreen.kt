@@ -121,27 +121,10 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 view: WebView?,
                                 request: WebResourceRequest?,
                             ): WebResourceResponse? {
+                                // Logging only – the bridge shim is injected server-side
+                                // (WebUiServer), so it survives reloads and subframes.
                                 Log.i("ZAMR-WebUI", "request ${request?.url}")
-                                val req = request
-                                if (req != null && req.isForMainFrame && req.url?.host == "127.0.0.1") {
-                                    val path = req.url?.path ?: ""
-                                    val m = Regex("^/([^/]+)(/.*)?$").matchEntire(path)
-                                    if (m != null) {
-                                        val id = m.groupValues[1]
-                                        val rel = m.groupValues[2].ifBlank { "/index.html" }.trimStart('/')
-                                        val f = File(ctx.cacheDir, "webui/$id/$rel")
-                                        if (f.isFile && rel.endsWith(".html")) {
-                                            val html = f.readText()
-                                            val patched = if ("<head" in html) {
-                                                html.replaceFirst("<head", "<head>\n$BRIDGE_SHIM")
-                                            } else {
-                                                BRIDGE_SHIM + "\n" + html
-                                            }
-                                            return WebResourceResponse("text/html", "UTF-8", patched.byteInputStream())
-                                        }
-                                    }
-                                }
-                                return super.shouldInterceptRequest(view, request)
+                                return null
                             }
 
                             override fun onReceivedError(

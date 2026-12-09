@@ -12,6 +12,40 @@ import java.net.ServerSocket
  */
 private const val TAG = "ZAMR-WebUI"
 
+/**
+ * Bootstrap that exposes the native root-exec bridge to any WebUI page:
+ * defines `window.ksu` / `window.kernelsu` / `window.magisk` / `window.apatch`
+ * as facades dispatching to `window.__zamr.exec1` (sync) or `exec3` (async,
+ * KernelSU style) depending on the argument count.
+ */
+private const val BRIDGE_SHIM = """
+<script>
+(function () {
+  try {
+    var hasZamr = typeof window.__zamr === "object" && window.__zamr !== null;
+    window.__zrExec = function () {
+      var a = arguments;
+      if (!hasZamr) return "";
+      if (a.length >= 3) {
+        return window.__zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
+      }
+      return window.__zamr.exec1(String(a[0]));
+    };
+    var install = function (name) {
+      var cur = window[name];
+      if (!cur || typeof cur.exec !== "function") {
+        window[name] = { exec: window.__zrExec };
+      }
+    };
+    install("ksu"); install("kernelsu"); install("magisk"); install("apatch");
+    console.info("[ZAMR] shim ready; __zamr=" + hasZamr + "; ksu.exec=" + (typeof window.ksu.exec));
+  } catch (e) {
+    console.warn("[ZAMR] shim error: " + e.message);
+  }
+})();
+</script>
+"""
+
 class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
 
     /** Module ID → webroot directory. */
@@ -54,10 +88,28 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
             return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found")
         }
         val mime = mimeFor(file.name)
-        return try {
-            newChunkedResponse(Response.Status.OK, mime, file.inputStream().buffered())
-        } catch (e: Exception) {
-            newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error")
+        return if (mime.startsWith("text/html")) {
+            try {
+                val html = file.readText()
+                // Inject the bridge shim into every HTML page served, so even
+                // reloads / frames get a working root exec facade.
+                val patched = if ("[ZAMR] shim" in html) {
+                    html
+                } else if ("<head" in html) {
+                    html.replaceFirst("<head", "<head>\n$BRIDGE_SHIM")
+                } else {
+                    BRIDGE_SHIM + "\n" + html
+                }
+                newFixedLengthResponse(Response.Status.OK, mime, patched)
+            } catch (e: Exception) {
+                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error")
+            }
+        } else {
+            try {
+                newChunkedResponse(Response.Status.OK, mime, file.inputStream().buffered())
+            } catch (e: Exception) {
+                newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error")
+            }
         }
     }
 
