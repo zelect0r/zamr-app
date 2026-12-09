@@ -84,12 +84,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
     var loadError by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("WebUI · $moduleId") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
-            )
-        },
+        topBar = {},
     ) { padding ->
         if (url == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {

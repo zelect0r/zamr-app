@@ -38,6 +38,16 @@ private const val BRIDGE_SHIM = """
       }
     };
     install("ksu"); install("kernelsu"); install("magisk"); install("apatch");
+    if (location.pathname.indexOf("/playintegrityfix/") === 0) {
+      try {
+        var st = document.createElement("style");
+        st.textContent = ".home-topbar{display:none !important}";
+        (document.head || document.documentElement).appendChild(st);
+        console.info("[ZAMR] hidden .home-topbar for playintegrityfix");
+      } catch (e) {
+        console.warn("[ZAMR] hide-topbar error: " + e.message);
+      }
+    }
     window.onerror = function (msg, src, line, col) {
       console.error("[ZAMR] onerror: " + msg + " @" + line + ":" + col + " (" + src + ")");
       return false;
