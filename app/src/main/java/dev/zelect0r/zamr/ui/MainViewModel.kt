@@ -1,6 +1,7 @@
 package dev.zelect0r.zamr.ui
 
 import android.content.Context
+import android.widget.Toast
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -162,6 +163,26 @@ class MainViewModel : ViewModel() {
     }
 
     fun refreshAll() {
+        viewModelScope.launch {
+            doRefresh()
+        }
+    }
+
+    /** Refresh, then show a system toast about the update status. */
+    fun refreshAndNotify() {
+        viewModelScope.launch {
+            doRefresh()
+            val updates = _state.value.rows.count { it.updateAvailable }
+            val message = if (updates == 0) {
+                "Everything is up to date"
+            } else {
+                "$updates update(s) available"
+            }
+            appContext?.let { Toast.makeText(it, message, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    private suspend fun doRefresh() {
         viewModelScope.launch {
             _state.value = _state.value.copy(loadingRepo = true)
             val root = RootEnv.detect()

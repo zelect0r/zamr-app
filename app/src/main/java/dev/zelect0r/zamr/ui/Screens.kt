@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -77,7 +78,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
     Scaffold(
         topBar = {
             Row(
-                modifier = Modifier.fillMaxWidth().height(64.dp),
+                modifier = Modifier.fillMaxWidth().statusBarsPadding().height(64.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -87,7 +88,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(Modifier.width(8.dp))
-                IconButton(onClick = { vm.refreshAll() }) {
+                IconButton(onClick = { vm.refreshAndNotify() }) {
                     Icon(Icons.Default.Refresh, contentDescription = "Refresh")
                 }
                 IconButton(onClick = onOpenZipImport) {
@@ -138,7 +139,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     onOpenDetail = onOpenDetail,
                     onOpenWebUi = onOpenWebUi,
                     onInstallZip = onOpenZipImport,
-                    onRefresh = { vm.refreshAll() },
+                    onRefresh = { vm.refreshAndNotify() },
                 )
                 MainTab.UPDATES -> UpdatesList(
                     rows = state.rows.filter { it.updateAvailable },
