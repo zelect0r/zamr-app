@@ -60,6 +60,7 @@ data class UiState(
     val actionOutput: String? = null,
     val route: Route = Route.Tabs,
     val repoBaseUrl: String = "",
+    val themeIndex: Int = 0,
 ) {
     val rows: List<ModuleRow>
         get() {
@@ -89,6 +90,10 @@ class MainViewModel : ViewModel() {
             val saved = prefs.getString(KEY_REPO_URL, null)
             if (!saved.isNullOrBlank() && saved != _state.value.repoBaseUrl) {
                 _state.value = _state.value.copy(repoBaseUrl = saved.trimEnd('/'))
+            }
+            val savedTheme = prefs.getInt(KEY_THEME, 0)
+            if (savedTheme in THEMES.indices && savedTheme != _state.value.themeIndex) {
+                _state.value = _state.value.copy(themeIndex = savedTheme)
             }
         }
     }
@@ -295,6 +300,18 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Sets and persists the accent color theme. */
+    fun setTheme(index: Int) {
+        if (index !in THEMES.indices || index == _state.value.themeIndex) return
+        _state.value = _state.value.copy(themeIndex = index)
+        try {
+            appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()?.putInt(KEY_THEME, index)?.apply()
+        } catch (_: Exception) {
+            // Persisting is optional
+        }
+    }
+
     fun setRepoBaseUrl(url: String) {
         if (url.isBlank()) return
         viewModelScope.launch {
@@ -335,5 +352,6 @@ class MainViewModel : ViewModel() {
         private const val DEFAULT_REPO_URL = "https://zelect0r.github.io/zamr"
         private const val PREFS_NAME = "zamr_prefs"
         private const val KEY_REPO_URL = "repo_base_url"
+        private const val KEY_THEME = "theme_index"
     }
 }

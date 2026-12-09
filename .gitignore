@@ -4,6 +4,7 @@
 .idea/
 build/
 local.properties
+/AGENTS.md
 .DS_Store
 /captures
 .externalNativeBuild
