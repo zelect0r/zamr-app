@@ -354,10 +354,14 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
         }
     }
 
-    /** Disable HTTP caching so the WebView never serves a stale (shim-less) page. */
+    /** Disable HTTP caching and allow CORS so the WebView never serves a stale
+     *  (shim-less) page and preloads with `crossorigin` (Vite builds) succeed. */
     private fun Response.noCache(): Response {
         addHeader("Cache-Control", "no-store, no-cache, must-revalidate")
         addHeader("Pragma", "no-cache")
+        addHeader("Access-Control-Allow-Origin", "*")
+        addHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+        addHeader("Access-Control-Allow-Headers", "*")
         return this
     }
 
