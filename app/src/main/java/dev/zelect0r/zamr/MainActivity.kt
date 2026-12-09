@@ -24,6 +24,7 @@ import dev.zelect0r.zamr.ui.MainViewModel
 import dev.zelect0r.zamr.ui.ModuleDetailScreen
 import dev.zelect0r.zamr.ui.InstallZipScreen
 import dev.zelect0r.zamr.ui.Route
+import dev.zelect0r.zamr.ui.TerminalScreen
 import dev.zelect0r.zamr.ui.WebUiScreen
 import dev.zelect0r.zamr.ui.ZamrTheme
 
@@ -80,6 +81,11 @@ private fun AppRoot(vm: MainViewModel) {
             )
             is Route.ZipImport -> InstallZipScreen(
                 vm = vm,
+                onBack = { vm.navigate(Route.Tabs) },
+            )
+            is Route.Terminal -> TerminalScreen(
+                vm = vm,
+                title = route.title,
                 onBack = { vm.navigate(Route.Tabs) },
             )
         }

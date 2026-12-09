@@ -29,7 +29,11 @@ sealed interface Route {
     data class Detail(val moduleId: String) : Route
     data class WebUi(val moduleId: String) : Route
     data object ZipImport : Route
+    data class Terminal(val title: String) : Route
 }
+
+/** Live status of the install terminal. */
+enum class TerminalStatus { RUNNING, SUCCESS, FAILED }
 
 /** Strips Unicode/emoji styling so names like ".𝙄𝙣𝙩𝙚𝙜𝙧𝙞𝙩𝙮 𝘽𝙤𝙭 📦" can be compared. */
 private fun normalizeModuleName(s: String): String =
@@ -67,6 +71,9 @@ data class UiState(
     val repoBaseUrl: String = "",
     val themeIndex: Int = 0,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val terminalTitle: String = "",
+    val terminalLines: List<String> = emptyList(),
+    val terminalStatus: TerminalStatus? = null,
 ) {
     val rows: List<ModuleRow>
         get() {
@@ -233,47 +240,58 @@ class MainViewModel : ViewModel() {
         return "http://127.0.0.1:${webUiServer.listeningPort}/$moduleId/index.html"
     }
 
-    /** Installs (or updates) a repo module: download + modules_update. */
+    /** Installs (or updates) a repo module: download + modules_update, streamed into a terminal view. */
     fun installModule(moduleId: String) {
         val module = _state.value.repoModules.firstOrNull { it.id == moduleId } ?: return
         val version = module.versions.firstOrNull() ?: run {
-            _state.value = _state.value.copy(snackbar = "No download available for ${module.name}")
+            openTerminal("Installing ${module.name}")
+            terminalAppend("No downloadable version available for ${module.name}.")
+            terminalFinish(TerminalStatus.FAILED)
             return
         }
         val url = version.zipUrl ?: run {
-            _state.value = _state.value.copy(snackbar = "No ZIP URL for ${module.name}")
+            openTerminal("Installing ${module.name}")
+            terminalAppend("No ZIP URL available for ${module.name}.")
+            terminalFinish(TerminalStatus.FAILED)
             return
         }
+        openTerminal("Installing ${module.name}")
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Downloading ${module.name} …")
+            terminalAppend("Module: ${module.name}")
+            terminalAppend("Version: ${version.version}")
+            terminalAppend("Source: $url")
+            terminalAppend("Downloading …")
             when (val dl = download(url, "install_$moduleId.zip")) {
                 is OpResult.Success -> {
-                    _state.value = _state.value.copy(busy = "Installing ${module.name} …")
+                    terminalAppend("Download complete (${dl.value.length() / 1024} KB).")
+                    terminalAppend("Copying to /data/adb/modules_update/$moduleId.zip …")
                     when (val inst = ModuleService.installZipToModulesUpdate(dl.value, moduleId)) {
                         is OpResult.Success -> {
                             loadInstalled()
-                            _state.value = _state.value.copy(
-                                busy = null,
-                                snackbar = "${module.name} installed – reboot required",
-                            )
+                            terminalAppend("Installation successful.")
+                            terminalAppend("A reboot is required for the module to take effect.")
+                            terminalFinish(TerminalStatus.SUCCESS)
                         }
                         is OpResult.Failure -> {
-                            _state.value = _state.value.copy(busy = null, snackbar = "Installation failed: ${inst.message}")
+                            terminalAppend("Installation failed: ${inst.message}")
+                            terminalFinish(TerminalStatus.FAILED)
                         }
                     }
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Download failed: ${dl.message}")
+                    terminalAppend("Download failed: ${dl.message}")
+                    terminalFinish(TerminalStatus.FAILED)
                 }
             }
         }
     }
 
-    /** Imports a ZIP via a file URI (SAF). */
+    /** Imports a ZIP via a file URI (SAF), streamed into a terminal view. */
     fun installFromZip(uri: Uri) {
         val ctx = appContext ?: return
+        openTerminal("ZIP installation")
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Copying ZIP file …")
+            terminalAppend("Copying ZIP file …")
             val target = File(ctx.cacheDir, "import_${System.currentTimeMillis()}.zip")
             val ok = withContext(Dispatchers.IO) {
                 try {
@@ -285,26 +303,31 @@ class MainViewModel : ViewModel() {
                 }
             }
             if (!ok) {
-                _state.value = _state.value.copy(busy = null, snackbar = "Could not read ZIP")
+                terminalAppend("Could not read the ZIP file.")
+                terminalFinish(TerminalStatus.FAILED)
                 return@launch
             }
+            terminalAppend("Reading module.prop from ZIP …")
             val props = ModuleService.readModulePropFromZip(target)
             val id = props["id"] ?: run {
-                _state.value = _state.value.copy(busy = null, snackbar = "No valid module.prop in ZIP")
+                terminalAppend("No valid module.prop found in the ZIP.")
+                terminalFinish(TerminalStatus.FAILED)
                 target.delete()
                 return@launch
             }
-            _state.value = _state.value.copy(busy = "Installing $id …")
+            val name = props["name"] ?: id
+            terminalAppend("Module: $name (id: $id)")
+            terminalAppend("Copying to /data/adb/modules_update/$id.zip …")
             when (val inst = ModuleService.installZipToModulesUpdate(target, id)) {
                 is OpResult.Success -> {
                     loadInstalled()
-                    _state.value = _state.value.copy(
-                        busy = null,
-                        snackbar = "$id installed – reboot required",
-                    )
+                    terminalAppend("Installation successful.")
+                    terminalAppend("A reboot is required for the module to take effect.")
+                    terminalFinish(TerminalStatus.SUCCESS)
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Installation failed: ${inst.message}")
+                    terminalAppend("Installation failed: ${inst.message}")
+                    terminalFinish(TerminalStatus.FAILED)
                 }
             }
         }
@@ -433,6 +456,23 @@ class MainViewModel : ViewModel() {
         } catch (e: Exception) {
             OpResult.Failure(e.message ?: "Download error")
         }
+    }
+
+    private fun openTerminal(title: String) {
+        _state.value = _state.value.copy(
+            route = Route.Terminal(title),
+            terminalTitle = title,
+            terminalLines = emptyList(),
+            terminalStatus = TerminalStatus.RUNNING,
+        )
+    }
+
+    private fun terminalAppend(line: String) {
+        _state.value = _state.value.copy(terminalLines = _state.value.terminalLines + line)
+    }
+
+    private fun terminalFinish(status: TerminalStatus) {
+        _state.value = _state.value.copy(terminalStatus = status)
     }
 
     companion object {
