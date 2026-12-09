@@ -1,6 +1,7 @@
 package dev.zelect0r.zamr.ui
 
 import android.content.Context
+import android.util.Log
 import android.widget.Toast
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -253,6 +254,7 @@ class MainViewModel : ViewModel() {
                 return
             }
             val deviceId = installed?.id ?: route.moduleId
+            Log.i("ZAMR-WebUI", "navigate WebUI deviceId=$deviceId")
             val src = File("/data/adb/modules/$deviceId/webroot")
             val root = cacheWebrootFor(src, deviceId) ?: src
             if (!root.isDirectory || !File(root, "index.html").exists()) {

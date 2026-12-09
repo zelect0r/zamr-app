@@ -362,6 +362,7 @@ internal const val BRIDGE_SHIM = """
       try {
         var html = document.documentElement;
         if (!html) return;
+        var ih = window.innerHeight || 0;
         if (html.classList.contains("i18n-pending")) {
           html.classList.remove("i18n-pending");
           var savedLang = "?";
@@ -375,11 +376,22 @@ internal const val BRIDGE_SHIM = """
             app.style.visibility = "visible";
             console.info("[ZAMR] forced .app visible");
           }
-          var ih = window.innerHeight || 0;
           if (isIntegrity && ih > 0) {
             app.style.setProperty("height", ih + "px", "important");
             app.style.setProperty("minHeight", ih + "px", "important");
             console.info("[ZAMR] forced .app height=" + ih + "px now=" + getComputedStyle(app).height);
+          }
+        }
+        // Generic fix: some pages declare #app height:100% but inherit a
+        // 0-height body, leaving the whole UI collapsed to 0px.
+        var appEl = document.getElementById("app");
+        if (appEl && ih > 0 && appEl.clientHeight === 0) {
+          var curH = parseFloat(getComputedStyle(appEl).height);
+          if (!curH || curH < 200) {
+            appEl.style.setProperty("height", ih + "px", "important");
+            appEl.style.setProperty("minHeight", ih + "px", "important");
+            appEl.style.overflowY = "auto";
+            console.info("[ZAMR] forced #app height=" + ih + "px (was " + curH + ")");
           }
         }
         var intro = document.getElementById("intro-overlay");
