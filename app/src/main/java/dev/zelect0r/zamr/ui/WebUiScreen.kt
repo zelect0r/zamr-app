@@ -2,6 +2,8 @@ package dev.zelect0r.zamr.ui
 
 import android.annotation.SuppressLint
 import android.net.http.SslError
+import android.util.Log
+import android.webkit.ConsoleMessage
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -72,12 +74,26 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
                         settings.mediaPlaybackRequiresUserGesture = false
-                        val bridge = RootJsBridge()
+                        val bridge = RootJsBridge(this)
                         addJavascriptInterface(bridge, "magisk")
                         addJavascriptInterface(bridge, "ksu")
                         addJavascriptInterface(bridge, "apatch")
-                        webChromeClient = WebChromeClient()
+                        addJavascriptInterface(bridge, "kernelsu")
+                        webChromeClient = object : WebChromeClient() {
+                            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                                Log.w("ZAMR-WebUI", "console [${consoleMessage?.messageLevel()}] ${consoleMessage?.message()}")
+                                return true
+                            }
+                        }
                         webViewClient = object : WebViewClient() {
+                            override fun shouldInterceptRequest(
+                                view: WebView?,
+                                request: WebResourceRequest?,
+                            ): WebResourceResponse? {
+                                Log.i("ZAMR-WebUI", "request ${request?.url}")
+                                return super.shouldInterceptRequest(view, request)
+                            }
+
                             override fun onReceivedError(
                                 view: WebView?,
                                 request: WebResourceRequest?,

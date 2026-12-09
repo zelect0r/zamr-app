@@ -1,30 +1,72 @@
 package dev.zelect0r.zamr.data
 
+import android.util.Log
 import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /**
- * Root command bridge exposed to module WebUIs via addJavascriptInterface.
+ * JavaScript bridge injected into the WebUI WebView.
  *
- * Some WebUIs (e.g. rdes) look for a global object with an `exec(cmd)`
- * function (window.magisk / window.ksu / window.apatch / ...) and call it to
- * execute root commands on the device. Plain stdout is returned so the UI can
- * render status/action results; on failure the error text is returned instead.
+ * Exposes a synchronous `exec(cmd)` (used by e.g. rdes) as well as the
+ * KernelSU-style asynchronous `exec(cmd, params, callback)` API used by
+ * Integrity Box and similar WebUIs. The callback is invoked on the UI
+ * thread as `window[callback](code, stdout, stderr)` where `code == 0`
+ * means success.
  */
-class RootJsBridge {
+class RootJsBridge(private val webView: WebView) {
+
+    companion object {
+        private const val TAG = "ZAMR-WebUI"
+    }
 
     @JavascriptInterface
     fun exec(cmd: String): String {
         if (cmd.isBlank()) return ""
-        return runBlocking {
-            withContext(Dispatchers.IO) {
-                when (val r = Su.exec(cmd, timeoutSeconds = 30)) {
-                    is OpResult.Success -> r.value
-                    is OpResult.Failure -> r.output?.takeIf { it.isNotBlank() } ?: r.message
+        val res = runBlocking { Su.exec(cmd, timeoutSeconds = 30) }
+        return when (res) {
+            is OpResult.Success -> res.value
+            is OpResult.Failure -> res.output?.takeIf { it.isNotBlank() } ?: res.message
+        }
+    }
+
+    /**
+     * KernelSU-style call: `exec(cmd, paramsJson, callbackName)`.
+     * Runs the command on a background thread and reports the result via
+     * `window[callbackName](code, stdout, stderr)` on the UI thread.
+     */
+    @JavascriptInterface
+    fun exec(cmd: String, params: String, callback: String) {
+        if (callback.isBlank()) return
+        Thread {
+            val (code, out) = runBlocking {
+                val res = Su.exec(cmd, timeoutSeconds = 30)
+                when (res) {
+                    is OpResult.Success -> 0 to res.value
+                    is OpResult.Failure ->
+                        1 to (res.output?.takeIf { it.isNotBlank() } ?: res.message)
                 }
             }
+            val safeOut = JSONObject.quote(out)
+            webView.post {
+                webView.evaluateJavascript(
+                    "try{window['$callback']($code, $safeOut, '')}catch(e){}",
+                    null,
+                )
+            }
+        }.start()
+    }
+
+    @JavascriptInterface
+    fun toast(msg: String) {
+        try {
+            Toast.makeText(webView.context, msg, Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Log.w(TAG, "toast failed: ${e.message}")
         }
     }
 }
