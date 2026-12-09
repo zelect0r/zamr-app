@@ -43,11 +43,25 @@ private const val BRIDGE_SHIM = """
     if (isIntegrity) {
       try {
         var st = document.createElement("style");
-        st.textContent = ".home-topbar{display:none !important}";
+        st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn{display:none !important}";
         (document.head || document.documentElement).appendChild(st);
-        console.info("[ZAMR] hidden .home-topbar for playintegrityfix");
+        console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn for playintegrityfix");
       } catch (e) {
         console.warn("[ZAMR] hide-topbar error: " + e.message);
+      }
+      try {
+        setTimeout(function () {
+          var els = document.querySelectorAll("body *");
+          for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            var cs = getComputedStyle(el);
+            if (cs.position === "fixed" && parseFloat(cs.height) <= 40 && parseFloat(cs.top) < 80) {
+              console.info("[ZAMR] topfixed <" + el.tagName.toLowerCase() + "." + String(el.className || "").replace(/\s+/g, ".") + "> h=" + cs.height + " t=" + cs.top + " z=" + cs.zIndex);
+            }
+          }
+        }, 1200);
+      } catch (e) {
+        console.warn("[ZAMR] topfixed scan error: " + e.message);
       }
     }
     window.onerror = function (msg, src, line, col) {
