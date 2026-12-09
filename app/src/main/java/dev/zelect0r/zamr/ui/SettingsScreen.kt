@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,8 +56,56 @@ fun SettingsScreen(vm: MainViewModel) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Appearance: 16 accent color themes
+        // Appearance: theme mode + 16 accent color themes
         Text("Appearance", fontWeight = FontWeight.SemiBold)
+        Text(
+            "Theme mode",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            ThemeMode.entries.forEach { mode ->
+                val selected = mode == state.themeMode
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent
+                        )
+                        .then(
+                            if (selected) {
+                                Modifier.border(
+                                    2.dp,
+                                    MaterialTheme.colorScheme.onBackground,
+                                    RoundedCornerShape(18.dp),
+                                )
+                            } else {
+                                Modifier.border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline,
+                                    RoundedCornerShape(18.dp),
+                                )
+                            }
+                        )
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .clickable { vm.setThemeMode(mode) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        mode.label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+        }
         Text(
             "Accent color",
             style = MaterialTheme.typography.bodyMedium,

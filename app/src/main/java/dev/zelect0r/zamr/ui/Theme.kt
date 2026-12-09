@@ -1,11 +1,21 @@
 package dev.zelect0r.zamr.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+
+/** User-selectable appearance preset: follows system, dark, light, or AMOLED. */
+enum class ThemeMode(val label: String) {
+    SYSTEM("System"),
+    DARK("Dark"),
+    LIGHT("Light"),
+    AMOLED("AMOLED"),
+}
 
 /** A selectable accent theme. */
 data class ThemeOption(
@@ -14,7 +24,7 @@ data class ThemeOption(
     val secondary: Color,
 )
 
-private fun schemeFor(primary: Color, secondary: Color) = darkColorScheme(
+private fun darkSchemeFor(primary: Color, secondary: Color) = darkColorScheme(
     primary = primary,
     onPrimary = Color(0xFF081225),
     secondary = secondary,
@@ -27,6 +37,38 @@ private fun schemeFor(primary: Color, secondary: Color) = darkColorScheme(
     onSurfaceVariant = Color(0xFFAAB7D0),
     outline = Color(0xFF263451),
     error = Color(0xFFA9576A),
+    onError = Color(0xFFFFD9DF),
+)
+
+private fun lightSchemeFor(primary: Color, secondary: Color) = lightColorScheme(
+    primary = primary,
+    onPrimary = Color(0xFF081225),
+    secondary = secondary,
+    onSecondary = Color(0xFF04241A),
+    background = Color(0xFFF2F5FC),
+    onBackground = Color(0xFF0B1020),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF0B1020),
+    surfaceVariant = Color(0xFFE3E9F4),
+    onSurfaceVariant = Color(0xFF46536B),
+    outline = Color(0xFF8A96AD),
+    error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF),
+)
+
+private fun amoledSchemeFor(primary: Color, secondary: Color) = darkColorScheme(
+    primary = primary,
+    onPrimary = Color(0xFF081225),
+    secondary = secondary,
+    onSecondary = Color(0xFF04241A),
+    background = Color(0xFF000000),
+    onBackground = Color(0xFFE8EEFA),
+    surface = Color(0xFF000000),
+    onSurface = Color(0xFFE8EEFA),
+    surfaceVariant = Color(0xFF0E0E0E),
+    onSurfaceVariant = Color(0xFF9AA7BF),
+    outline = Color(0xFF1E2430),
+    error = Color(0xFFB9576A),
     onError = Color(0xFFFFD9DF),
 )
 
@@ -50,15 +92,31 @@ val THEMES: List<ThemeOption> = listOf(
     ThemeOption("Steel", Color(0xFFA8B8CC), Color(0xFFD0D8E8)),
 )
 
-private val schemes: List<ColorScheme> = THEMES.map { schemeFor(it.primary, it.secondary) }
+private val darkSchemes: List<ColorScheme> = THEMES.map { darkSchemeFor(it.primary, it.secondary) }
+private val lightSchemes: List<ColorScheme> = THEMES.map { lightSchemeFor(it.primary, it.secondary) }
+private val amoledSchemes: List<ColorScheme> = THEMES.map { amoledSchemeFor(it.primary, it.secondary) }
 
-/** Returns the color scheme of the given theme index (clamped to the valid range). */
-fun themeScheme(index: Int): ColorScheme = schemes.getOrElse(index) { schemes[0] }
+/** Returns the (dark) color scheme of the given theme index (clamped). */
+fun themeScheme(index: Int): ColorScheme = darkSchemes.getOrElse(index) { darkSchemes[0] }
 
 @Composable
-fun ZamrTheme(themeIndex: Int = 0, content: @Composable () -> Unit) {
+fun ZamrTheme(
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    themeIndex: Int = 0,
+    content: @Composable () -> Unit,
+) {
+    val dark = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.DARK, ThemeMode.AMOLED -> true
+        ThemeMode.LIGHT -> false
+    }
+    val scheme = when {
+        themeMode == ThemeMode.AMOLED -> amoledSchemes.getOrElse(themeIndex) { amoledSchemes[0] }
+        !dark -> lightSchemes.getOrElse(themeIndex) { lightSchemes[0] }
+        else -> darkSchemes.getOrElse(themeIndex) { darkSchemes[0] }
+    }
     MaterialTheme(
-        colorScheme = themeScheme(themeIndex),
+        colorScheme = scheme,
         typography = Typography(),
         content = content,
     )

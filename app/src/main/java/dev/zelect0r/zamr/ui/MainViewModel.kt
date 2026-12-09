@@ -66,6 +66,7 @@ data class UiState(
     val route: Route = Route.Tabs,
     val repoBaseUrl: String = "",
     val themeIndex: Int = 0,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     val rows: List<ModuleRow>
         get() {
@@ -135,6 +136,13 @@ class MainViewModel : ViewModel() {
             val savedTheme = prefs.getInt(KEY_THEME, 0)
             if (savedTheme in THEMES.indices && savedTheme != _state.value.themeIndex) {
                 _state.value = _state.value.copy(themeIndex = savedTheme)
+            }
+            val savedMode = prefs.getString(KEY_THEME_MODE, null)
+            if (!savedMode.isNullOrBlank()) {
+                val parsed = runCatching { ThemeMode.valueOf(savedMode) }.getOrNull()
+                if (parsed != null && parsed != _state.value.themeMode) {
+                    _state.value = _state.value.copy(themeMode = parsed)
+                }
             }
         }
     }
@@ -379,6 +387,18 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Sets and persists the theme mode (system/dark/light/amoled). */
+    fun setThemeMode(mode: ThemeMode) {
+        if (mode == _state.value.themeMode) return
+        _state.value = _state.value.copy(themeMode = mode)
+        try {
+            appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()?.putString(KEY_THEME_MODE, mode.name)?.apply()
+        } catch (_: Exception) {
+            // Persisting is optional
+        }
+    }
+
     fun setRepoBaseUrl(url: String) {
         if (url.isBlank()) return
         viewModelScope.launch {
@@ -420,5 +440,6 @@ class MainViewModel : ViewModel() {
         private const val PREFS_NAME = "zamr_prefs"
         private const val KEY_REPO_URL = "repo_base_url"
         private const val KEY_THEME = "theme_index"
+        private const val KEY_THEME_MODE = "theme_mode"
     }
 }

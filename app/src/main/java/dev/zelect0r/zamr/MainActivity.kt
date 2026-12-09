@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         vm.attach(this)
         setContent {
             val state by vm.state.collectAsState()
-            ZamrTheme(themeIndex = state.themeIndex) {
+            ZamrTheme(themeMode = state.themeMode, themeIndex = state.themeIndex) {
                 AppRoot(vm)
             }
         }
