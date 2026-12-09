@@ -65,9 +65,27 @@ object KsuWebUi {
             }
 
             if (rel == "internal/colors.css") {
-                // Placeholder palette until real Material theme colors are
-                // exposed; matches the app's dark surface so pages blend in.
-                val css = ":root{--md-sys-color-surface:#121A2D}"
+                // Default Material 3 tokens for pages that rely on them
+                // (e.g. naive-ui). Without these, text can be painted in a
+                // color that is invisible on the page background.
+                val css = ":root{" +
+                    "--md-sys-color-background:#F2F5FC;" +
+                    "--md-sys-color-on-background:#0B1020;" +
+                    "--md-sys-color-surface:#FFFFFF;" +
+                    "--md-sys-color-on-surface:#1A1A1A;" +
+                    "--md-sys-color-surface-variant:#E3E9F4;" +
+                    "--md-sys-color-on-surface-variant:#46536B;" +
+                    "--md-sys-color-primary:#73A7FF;" +
+                    "--md-sys-color-on-primary:#081225;" +
+                    "--md-sys-color-primary-container:#D7E6FF;" +
+                    "--md-sys-color-on-primary-container:#0A1B3A;" +
+                    "--md-sys-color-secondary:#8CF0C5;" +
+                    "--md-sys-color-on-secondary:#04241A;" +
+                    "--md-sys-color-error:#B3261E;" +
+                    "--md-sys-color-on-error:#FFFFFF;" +
+                    "--md-sys-color-outline:#8A96AD;" +
+                    "--md-sys-color-outline-variant:#C4CFE0;" +
+                    "}"
                 return response(css.toByteArray(), "text/css; charset=utf-8")
             }
 
