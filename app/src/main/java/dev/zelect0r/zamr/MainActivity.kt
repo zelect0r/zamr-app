@@ -2,6 +2,7 @@ package dev.zelect0r.zamr
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.material3.AlertDialog
@@ -52,6 +53,10 @@ private fun AppRoot(vm: MainViewModel) {
             snackbarHostState.showSnackbar(it)
             vm.consumeSnackbar()
         }
+    }
+
+    if (state.route !is Route.Tabs) {
+        BackHandler { vm.navigate(Route.Tabs) }
     }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -157,9 +158,9 @@ private fun RepoList(
                 onClick = { onOpenDetail(row.id) },
                 primaryAction = {
                     if (row.updateAvailable || row.isInstalled) {
-                        Button(onClick = { onInstall(row.id) }) { Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update") }
+                        Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f)) { Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     } else {
-                        Button(onClick = { onInstall(row.id) }) { Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Install") }
+                        Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f)) { Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Install", maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 },
             )
@@ -186,21 +187,21 @@ private fun InstalledList(
                 onClick = { onOpenDetail(row.id) },
                 primaryAction = {
                     if (row.hasWebUi) {
-                        OutlinedButton(onClick = { onOpenWebUi(row.id) }, modifier = Modifier.height(40.dp)) {
+                        OutlinedButton(onClick = { onOpenWebUi(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (row.hasAction) {
-                        OutlinedButton(onClick = { vm.runModuleAction(row.id) }, modifier = Modifier.height(40.dp)) {
+                        OutlinedButton(onClick = { vm.runModuleAction(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (row.isEnabled) {
-                        OutlinedButton(onClick = { vm.setModuleEnabled(row.id, false) }, modifier = Modifier.height(40.dp)) {
+                        OutlinedButton(onClick = { vm.setModuleEnabled(row.id, false) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     } else {
-                        Button(onClick = { vm.setModuleEnabled(row.id, true) }, modifier = Modifier.height(40.dp)) {
+                        Button(onClick = { vm.setModuleEnabled(row.id, true) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Text("Enable")
                         }
                     }
@@ -212,7 +213,7 @@ private fun InstalledList(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable () -> Unit) {
+fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable RowScope.() -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()

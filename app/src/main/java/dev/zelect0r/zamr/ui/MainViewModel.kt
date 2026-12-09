@@ -12,6 +12,7 @@ import dev.zelect0r.zamr.data.RepoApi
 import dev.zelect0r.zamr.data.RepoModule
 import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootStatus
+import dev.zelect0r.zamr.data.Su
 import dev.zelect0r.zamr.data.WebUiServer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -132,13 +133,18 @@ class MainViewModel : ViewModel() {
     }
 
     fun navigate(route: Route) {
+        if (route == _state.value.route) return
+        viewModelScope.launch { doNavigate(route) }
+    }
+
+    private suspend fun doNavigate(route: Route) {
         val current = _state.value.route
-        if (route == current) return
         if (route is Route.WebUi) {
             val installed = _state.value.installed.firstOrNull { it.id == route.moduleId }
             if (installed?.hasWebUi == true) {
-                val webroot = File("/data/adb/modules/${route.moduleId}/webroot")
-                webUiServer.register(route.moduleId, webroot)
+                val src = File("/data/adb/modules/${route.moduleId}/webroot")
+                val root = cacheWebrootFor(src, route.moduleId) ?: src
+                webUiServer.register(route.moduleId, root)
                 if (!webUiServer.ensureStarted()) {
                     _state.value = _state.value.copy(snackbar = "Could not start WebUI server")
                     return
@@ -149,6 +155,27 @@ class MainViewModel : ViewModel() {
             webUiServer.unregister(current.moduleId)
         }
         _state.value = _state.value.copy(route = route)
+    }
+
+    /**
+     * Copies a module's webroot into the app cache via su, so the local HTTP
+     * server can read it without filesystem permission on /data/adb.
+     * Returns the cache directory, or null (with a snackbar) on failure.
+     */
+    private suspend fun cacheWebrootFor(src: File, moduleId: String): File? {
+        val cache = appContext?.let { File(it.cacheDir, "webui") } ?: return null
+        val dst = File(cache, moduleId)
+        val parent = dst.parentFile?.path ?: return null
+        val res = Su.exec(
+            "rm -rf '${dst.path}' && mkdir -p '$parent' && cp -r '${src.path}'/. '${dst.path}/'",
+        )
+        return when (res) {
+            is OpResult.Success -> dst
+            is OpResult.Failure -> {
+                _state.value = _state.value.copy(snackbar = "WebUI files not accessible: ${res.message}")
+                null
+            }
+        }
     }
 
     fun webUiUrl(moduleId: String): String? {
