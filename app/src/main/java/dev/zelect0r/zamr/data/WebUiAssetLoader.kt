@@ -7,11 +7,25 @@ import java.io.ByteArrayInputStream
 import java.io.File
 
 /**
+ * Window insets (system bars + display cutout) in pixels, used to synthesize
+ * the `internal/insets.css` CSS variables for WebUI pages. Values are
+ * intentionally kept in raw pixels: the CSS variables are used verbatim as
+ * pixel lengths, so no density conversion is needed.
+ */
+data class Insets(
+    val top: Int = 0,
+    val bottom: Int = 0,
+    val left: Int = 0,
+    val right: Int = 0,
+)
+
+/**
  * KernelSU / APatch style WebUI loading. Instead of serving module webroots
  * from a local HTTP server on 127.0.0.1, we expose them under a synthetic
  * HTTPS origin (mui.kernelsu.org) via [WebViewAssetLoader]. This gives pages a
  * proper secure same-origin context (fixes Vite preloads, CORS quirks and
- * CSS variable handling) and lets us synthesize `internal/insets.css`.
+ * CSS variable handling) and lets us synthesize `internal/insets.css` and
+ * `internal/colors.css`.
  */
 object KsuWebUi {
 
@@ -20,13 +34,16 @@ object KsuWebUi {
     const val DOMAIN = "mui.kernelsu.org"
     const val START_URL = "https://$DOMAIN/index.html"
 
-    fun loaderFor(root: File): WebViewAssetLoader =
+    fun loaderFor(root: File, insets: Insets = Insets()): WebViewAssetLoader =
         WebViewAssetLoader.Builder()
             .setDomain(DOMAIN)
-            .addPathHandler("/", Handler(root))
+            .addPathHandler("/", Handler(root, insets))
             .build()
 
-    private class Handler(private val root: File) : WebViewAssetLoader.PathHandler {
+    private class Handler(
+        private val root: File,
+        private val insets: Insets,
+    ) : WebViewAssetLoader.PathHandler {
         override fun handle(path: String): WebResourceResponse {
             var rel = path.trimStart('/').ifEmpty { "index.html" }
 
@@ -40,8 +57,17 @@ object KsuWebUi {
             }
 
             if (rel == "internal/insets.css") {
-                // Default window insets so pages using the variables render.
-                val css = ":root{--window-inset-top:0px;--window-inset-bottom:0px}"
+                // Real system bar + cutout insets (like KernelSU/APatch), so
+                // pages using these CSS variables lay out correctly. Pixels
+                // are used directly: CSS lengths need no density conversion.
+                val css = ":root{--window-inset-top:${insets.top}px;--window-inset-bottom:${insets.bottom}px;--window-inset-left:${insets.left}px;--window-inset-right:${insets.right}px}"
+                return response(css.toByteArray(), "text/css; charset=utf-8")
+            }
+
+            if (rel == "internal/colors.css") {
+                // Placeholder palette until real Material theme colors are
+                // exposed; matches the app's dark surface so pages blend in.
+                val css = ":root{--md-sys-color-surface:#121A2D}"
                 return response(css.toByteArray(), "text/css; charset=utf-8")
             }
 
@@ -49,10 +75,9 @@ object KsuWebUi {
             val candidate = File(base, rel).canonicalFile
             if (!candidate.path.startsWith(base.path + File.separator) || !candidate.isFile) {
                 Log.w(TAG, "KsuWebUi 404: '$rel' under '${root.path}'")
-                return response(
-                    "not found".toByteArray(),
-                    "text/plain; charset=utf-8",
-                )
+                // Real HTTP 404 with no body (null MIME/encoding/stream), like
+                // KernelSU/APatch's SuFilePathHandler does.
+                return WebResourceResponse(null, null, null)
             }
 
             val bytes = candidate.readBytes()

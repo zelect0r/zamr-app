@@ -1,10 +1,22 @@
 package dev.zelect0r.zamr.ui
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.net.Uri
 import android.net.http.SslError
+import android.os.Build
+import android.view.WindowInsets
 import android.util.Log
 import android.webkit.ConsoleMessage
+import android.webkit.JsPromptResult
+import android.webkit.JsResult
 import android.webkit.SslErrorHandler
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -12,16 +24,22 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebSettings
 import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -33,8 +51,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.graphics.drawable.toBitmap
+import dev.zelect0r.zamr.data.Insets
 import dev.zelect0r.zamr.data.KsuWebUi
 import dev.zelect0r.zamr.data.RootJsBridge
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,8 +66,51 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val state by vm.state.collectAsState()
     val url = state.webUiUrl
+
+    // Pending file chooser callback handed to us by
+    // WebChromeClient.onShowFileChooser; resolved by the launcher below.
+    var pendingFileCallback: ValueCallback<Array<Uri>>? = null
+
+    // JS dialogs (alert/confirm/prompt) surfaced through Compose dialogs.
+    var jsDialog by remember { mutableStateOf<JsDialog?>(null) }
+
+    val fileChooserLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetMultipleContents()
+    ) { uris ->
+        val result = uris?.takeIf { it.isNotEmpty() }?.toTypedArray()
+        pendingFileCallback?.onReceiveValue(result)
+        pendingFileCallback = null
+    }
+
+    // Real system bar + cutout insets for the synthesized internal/insets.css.
+    // Values are pixel counts and are used verbatim in CSS (no density
+    // conversion needed).
+    val rootInsets = (context as? Activity)?.window?.decorView?.rootWindowInsets
+    val insetsTop: Int
+    val insetsBottom: Int
+    val insetsLeft: Int
+    val insetsRight: Int
+    if (Build.VERSION.SDK_INT >= 30 && rootInsets != null) {
+        val inset = rootInsets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        insetsTop = inset.top
+        insetsBottom = inset.bottom
+        insetsLeft = inset.left
+        insetsRight = inset.right
+    } else {
+        @Suppress("DEPRECATION")
+        insetsTop = rootInsets?.systemWindowInsetTop ?: 0
+        @Suppress("DEPRECATION")
+        insetsBottom = rootInsets?.systemWindowInsetBottom ?: 0
+        @Suppress("DEPRECATION")
+        insetsLeft = rootInsets?.systemWindowInsetLeft ?: 0
+        @Suppress("DEPRECATION")
+        insetsRight = rootInsets?.systemWindowInsetRight ?: 0
+    }
     val assetLoader = remember(moduleId) {
-        KsuWebUi.loaderFor(File(context.cacheDir, "webui/$moduleId"))
+        KsuWebUi.loaderFor(
+            File(context.cacheDir, "webui/$moduleId"),
+            Insets(insetsTop, insetsBottom, insetsLeft, insetsRight),
+        )
     }
     var loadError by remember { mutableStateOf<String?>(null) }
 
@@ -98,17 +163,95 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 }
                                 return true
                             }
+
+                            override fun onJsAlert(
+                                view: WebView?,
+                                url: String?,
+                                message: String?,
+                                result: JsResult?,
+                            ): Boolean {
+                                if (result == null) return false
+                                jsDialog = JsDialog.Alert(message.orEmpty(), result)
+                                return true
+                            }
+
+                            override fun onJsConfirm(
+                                view: WebView?,
+                                url: String?,
+                                message: String?,
+                                result: JsResult?,
+                            ): Boolean {
+                                if (result == null) return false
+                                jsDialog = JsDialog.Confirm(message.orEmpty(), result)
+                                return true
+                            }
+
+                            override fun onJsPrompt(
+                                view: WebView?,
+                                url: String?,
+                                message: String?,
+                                defaultValue: String?,
+                                result: JsPromptResult?,
+                            ): Boolean {
+                                if (result == null) return false
+                                jsDialog = JsDialog.Prompt(message.orEmpty(), defaultValue.orEmpty(), result)
+                                return true
+                            }
+
+                            override fun onShowFileChooser(
+                                webView: WebView?,
+                                filePathCallback: ValueCallback<Array<Uri>>?,
+                                fileChooserParams: WebChromeClient.FileChooserParams?,
+                            ): Boolean {
+                                if (filePathCallback == null) return false
+                                // Cancel any pending chooser from a previous request.
+                                pendingFileCallback?.onReceiveValue(null)
+                                pendingFileCallback = filePathCallback
+                                val mime = fileChooserParams?.acceptTypes
+                                    ?.firstOrNull { it.isNotBlank() } ?: "*/*"
+                                try {
+                                    fileChooserLauncher.launch(mime)
+                                } catch (_: ActivityNotFoundException) {
+                                    filePathCallback.onReceiveValue(null)
+                                    pendingFileCallback = null
+                                    return false
+                                }
+                                return true
+                            }
+                        }
+                        // Mirror KernelSU/APatch: open download links in the
+                        // system browser instead of trying to download in-app.
+                        setDownloadListener { dlUrl, _, _, _, _ ->
+                            val uri = dlUrl ?: return@setDownloadListener
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+                            } catch (_: ActivityNotFoundException) {
+                                Toast.makeText(context, "No app can open $uri", Toast.LENGTH_SHORT).show()
+                            }
                         }
                         webViewClient = object : WebViewClient() {
                             override fun shouldInterceptRequest(
                                 view: WebView?,
                                 request: WebResourceRequest?,
                             ): WebResourceResponse? {
+                                val reqUrl = request?.url ?: return null
+                                // KernelSU convention: ksu://icon/<packageName>
+                                // resolves to the app's icon as a PNG. Extract it
+                                // via PackageManager, falling back to a 1×1
+                                // placeholder on any failure.
+                                if (reqUrl.scheme.equals("ksu", ignoreCase = true) &&
+                                    reqUrl.host.equals("icon", ignoreCase = true)
+                                ) {
+                                    val pkg = reqUrl.path?.trimStart('/')
+                                    if (!pkg.isNullOrEmpty()) {
+                                        val png = appIconPng(context, pkg) ?: ONE_PX_PNG
+                                        return WebResourceResponse("image/png", null, ByteArrayInputStream(png))
+                                    }
+                                }
                                 // Serve all assets from the module webroot under the
                                 // synthetic kernelSU origin (WebViewAssetLoader); the
                                 // bridge shim is injected by the path handler.
                                 Log.i("ZAMR-WebUI", "request ${request?.url}")
-                                val reqUrl = request?.url ?: return null
                                 return assetLoader.shouldInterceptRequest(reqUrl)
                             }
 
@@ -176,4 +319,78 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
             }
         }
     }
+
+    // Respond to alert()/confirm()/prompt() from the page via Compose dialogs.
+    jsDialog?.let { d ->
+        when (d) {
+            is JsDialog.Alert -> AlertDialog(
+                onDismissRequest = { d.result.cancel(); jsDialog = null },
+                title = { Text("Alert") },
+                text = { Text(d.message) },
+                confirmButton = {
+                    TextButton(onClick = { d.result.confirm(); jsDialog = null }) { Text("OK") }
+                },
+            )
+
+            is JsDialog.Confirm -> AlertDialog(
+                onDismissRequest = { d.result.cancel(); jsDialog = null },
+                title = { Text("Confirm") },
+                text = { Text(d.message) },
+                confirmButton = {
+                    TextButton(onClick = { d.result.confirm(); jsDialog = null }) { Text("OK") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { d.result.cancel(); jsDialog = null }) { Text("Cancel") }
+                },
+            )
+
+            is JsDialog.Prompt -> {
+                var promptValue by remember(d) { mutableStateOf(d.defaultValue) }
+                AlertDialog(
+                    onDismissRequest = { d.result.cancel(); jsDialog = null },
+                    title = { Text("Prompt") },
+                    text = {
+                        OutlinedTextField(
+                            value = promptValue,
+                            onValueChange = { promptValue = it },
+                            singleLine = true,
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { d.result.confirm(promptValue); jsDialog = null }) { Text("OK") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { d.result.cancel(); jsDialog = null }) { Text("Cancel") }
+                    },
+                )
+            }
+        }
+    }
+}
+
+/** JS dialogs raised by the WebView (alert/confirm/prompt). */
+private sealed class JsDialog {
+    data class Alert(val message: String, val result: JsResult) : JsDialog()
+    data class Confirm(val message: String, val result: JsResult) : JsDialog()
+    data class Prompt(val message: String, val defaultValue: String, val result: JsPromptResult) : JsDialog()
+}
+
+/** 1×1 transparent PNG, placeholder for unresolved ksu://icon requests. */
+private val ONE_PX_PNG: ByteArray by lazy {
+    android.util.Base64.decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+        android.util.Base64.DEFAULT,
+    )
+}
+
+/** Resolves an installed app's icon as a PNG byte array, or null. */
+private fun appIconPng(context: Context, pkgName: String): ByteArray? = try {
+    val drawable = context.packageManager.getApplicationIcon(pkgName)
+    val bitmap = (drawable as? BitmapDrawable)?.bitmap ?: drawable.toBitmap()
+    val bos = ByteArrayOutputStream()
+    bitmap.compress(Bitmap.CompressFormat.PNG, 100, bos)
+    bos.toByteArray()
+} catch (e: Exception) {
+    Log.w("ZAMR-WebUI", "appIconPng failed for $pkgName: ${e.message}")
+    null
 }

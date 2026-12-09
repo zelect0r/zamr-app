@@ -117,6 +117,40 @@ internal const val BRIDGE_SHIM = """
         window[name] = obj;
       }
     };
+    // Minimal EventEmitter compatible with the KernelSU/APatch spawn protocol:
+    // the page registers listeners on the object stored at window[cb] (and its
+    // .stdout / .stderr sub-emitters) before spawn() returns.
+    var __zrEmitter = function (base) {
+      base = (base && typeof base === "object") ? base : {};
+      if (typeof base.on === "function") return base;
+      var ls = {};
+      base._listeners = ls;
+      base.on = function (ev, fn) {
+        (ls[ev] = ls[ev] || []).push(fn);
+        return base;
+      };
+      base.once = function (ev, fn) {
+        var w = function () { base.removeListener(ev, w); fn.apply(null, arguments); };
+        return base.on(ev, w);
+      };
+      base.removeListener = function (ev, fn) {
+        if (ls[ev]) ls[ev] = ls[ev].filter(function (f) { return f !== fn; });
+        return base;
+      };
+      base.removeAllListeners = function (ev) {
+        if (ev) delete ls[ev]; else ls = base._listeners = {};
+        return base;
+      };
+      base.listeners = function (ev) { return (ls[ev] || []).slice(); };
+      base.listenerCount = function (ev) { return (ls[ev] || []).length; };
+      base.emit = function (ev) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        var arr = (ls[ev] || []).slice();
+        for (var i = 0; i < arr.length; i++) { try { arr[i].apply(null, args); } catch (e) {} }
+        return arr.length > 0;
+      };
+      return base;
+    };
     var __zrBaseFacade = { exec: window.__zrExec };
     var __zrKsuFacade = (function () {
       var fileStat = function (p, flag) {
@@ -206,26 +240,34 @@ internal const val BRIDGE_SHIM = """
           var that = this;
           return { version: function () { return "0"; }, listPackages: function (filter) { return pmList(filter); }, getPackagesInfo: function (list) { return that.getPackagesInfo(list); } };
         },
-        spawn: function (cmd, args, env, cb) {
+        spawn: function (cmd, args, options, cb) {
           var c = String(cmd);
           if (args && Array.isArray(args)) {
             for (var i = 0; i < args.length; i++) c += " '" + __zrQ(args[i]) + "'";
           }
-          var emitter = window[cb];
-          if (!emitter || typeof emitter.emit !== "function") {
-            emitter = { listeners: {}, on: function () {}, emit: function () {} };
-            window[cb] = emitter;
-          }
+          // Resolve (or create) the emitter object under window[cb] and make
+          // sure the stdout/stderr sub-emitters exist, like KernelSU/APatch.
+          var emitter = __zrEmitter(window[cb]);
+          if (!emitter.stdout || typeof emitter.stdout.on !== "function") emitter.stdout = __zrEmitter();
+          if (!emitter.stderr || typeof emitter.stderr.on !== "function") emitter.stderr = __zrEmitter();
+          window[cb] = emitter;
           var ourCb = "__zrSpawnCb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
           window[ourCb] = function (code, out, err) {
             try { delete window[ourCb]; } catch (e) {}
             var o = String(out || "").split("\n");
-            for (var k = 0; k < o.length; k++) { if (o[k]) { try { emitter.emit("stdout", o[k]); } catch (e) {} } }
+            for (var k = 0; k < o.length; k++) { if (o[k]) { try { emitter.stdout.emit("data", o[k]); } catch (e) {} } }
             var er = String(err || "").split("\n");
-            for (var j = 0; j < er.length; j++) { if (er[j]) { try { emitter.emit("stderr", er[j]); } catch (e) {} } }
+            for (var j = 0; j < er.length; j++) { if (er[j]) { try { emitter.stderr.emit("data", er[j]); } catch (e) {} } }
             try { emitter.emit("exit", code); } catch (e) {}
+            if (code !== 0) {
+              try {
+                var errObj = new Error(er.join("\n") || ("exit code " + code));
+                errObj.exitCode = code;
+                emitter.emit("error", errObj);
+              } catch (e) {}
+            }
           };
-          window.__zamr.exec3(c, "{}", ourCb);
+          window.__zamr.exec3(c, options ? String(options) : "{}", ourCb);
           return emitter;
         },
         io: function () {
