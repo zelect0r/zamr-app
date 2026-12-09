@@ -30,6 +30,34 @@ internal const val BRIDGE_SHIM = """
   try {
     var hasZamr = typeof window.__zamr === "object" && window.__zamr !== null;
 
+    // Opaque canvas fallback: the WebView is transparent, so pages that do
+    // not paint their own background would let the dark Compose surface show
+    // through. Provide System Canvas/CanvasText defaults (W3C css-color-4)
+    // before any module styles load; explicit page styles win later.
+    try {
+      var __canvasStyle = document.createElement("style");
+      __canvasStyle.id = "__zr_canvas";
+      __canvasStyle.textContent =
+        ":root{color-scheme:light dark}" +
+        "html{background-color:Canvas;color:CanvasText}" +
+        "body{background-color:Canvas}";
+      (document.head || document.documentElement).appendChild(__canvasStyle);
+      // If the page still ends up transparent after layout, tint the root
+      // element to a plausible dark/light color (only in that fallback case).
+      setTimeout(function () {
+        try {
+          var __bodyBg = getComputedStyle(document.body).backgroundColor;
+          if (!__bodyBg || __bodyBg === "transparent" || __bodyBg === "rgba(0, 0, 0, 0)") {
+            var __dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.style.backgroundColor = __dark ? "#171a28" : "#fef7ff";
+            document.documentElement.style.color = __dark ? "#e6e6e6" : "#1a1c20";
+          }
+        } catch (e) {}
+      }, 0);
+    } catch (e) {
+      console.warn("[ZAMR] canvas fallback error: " + e.message);
+    }
+
     // Neutralize `crossorigin` on link elements: Vite's runtime preload
     // helper inserts it, which makes Chromium load the CSS in CORS mode and
     // fail the preload (console: "Unable to preload CSS"). Since we serve
@@ -94,14 +122,18 @@ internal const val BRIDGE_SHIM = """
 
     window.__zrExec = function () {
       var a = arguments;
-      if (!hasZamr) return "";
+      // Do not snapshot window.__zamr at parse time: the JavascriptInterface
+      // may only be bound once navigation commits, so probe it lazily on
+      // every call (prevents KSU pages hanging on their exec callback).
+      var zamr = window.__zamr;
+      if (!zamr || typeof zamr.exec3 !== "function") return "";
       if (a.length >= 3) {
-        return window.__zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
+        return zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
       }
       if (a.length === 2) {
-        return window.__zamr.exec3(String(a[0]), "{}", String(a[1]));
+        return zamr.exec3(String(a[0]), "{}", String(a[1]));
       }
-      return window.__zamr.exec1(String(a[0]));
+      return zamr.exec1(String(a[0]));
     };
     var __zrShell = function (cmd) {
       try { return window.__zamr.exec1(String(cmd)) || ""; } catch (e) { return ""; }
@@ -286,6 +318,14 @@ internal const val BRIDGE_SHIM = """
     __zrInstall("magisk", __zrBaseFacade);
     __zrInstall("apatch", __zrBaseFacade);
     __zrInstall("mmrl", __zrBaseFacade);
+    // Some pages swap window.ksu = window.apatch when apatch.ksu is
+    // undefined. Mark our own apatch facade as KernelSU-compatible so the
+    // full facade (io/pm/toast/...) stays in place.
+    try {
+      if (window.apatch && window.apatch.exec === window.__zrExec) {
+        Object.defineProperty(window.apatch, "ksu", { value: true, configurable: true });
+      }
+    } catch (e) {}
     var isIntegrity = false;
     try { isIntegrity = location.pathname.indexOf("/playintegrityfix/") === 0; } catch (e) {}
     // Hide small top navigation bars (back chevron etc.) in every WebUI.

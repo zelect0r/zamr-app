@@ -60,7 +60,20 @@ object KsuWebUi {
                 // Real system bar + cutout insets (like KernelSU/APatch), so
                 // pages using these CSS variables lay out correctly. Pixels
                 // are used directly: CSS lengths need no density conversion.
-                val css = ":root{--window-inset-top:${insets.top}px;--window-inset-bottom:${insets.bottom}px;--window-inset-left:${insets.left}px;--window-inset-right:${insets.right}px}"
+                val css = ":root{" +
+                    "--window-inset-top:${insets.top}px;" +
+                    "--window-inset-bottom:${insets.bottom}px;" +
+                    "--window-inset-left:${insets.left}px;" +
+                    "--window-inset-right:${insets.right}px;" +
+                    "--safe-area-inset-top:${insets.top}px;" +
+                    "--safe-area-inset-bottom:${insets.bottom}px;" +
+                    "--safe-area-inset-left:${insets.left}px;" +
+                    "--safe-area-inset-right:${insets.right}px;" +
+                    "--f7-safe-area-top:${insets.top}px;" +
+                    "--f7-safe-area-bottom:${insets.bottom}px;" +
+                    "--f7-safe-area-left:${insets.left}px;" +
+                    "--f7-safe-area-right:${insets.right}px;" +
+                    "}"
                 return response(css.toByteArray(), "text/css; charset=utf-8")
             }
 
@@ -68,11 +81,23 @@ object KsuWebUi {
                 // Default Material 3 tokens for pages that rely on them
                 // (e.g. naive-ui). Without these, text can be painted in a
                 // color that is invisible on the page background.
+                // Full Material 3 token set, scheme-aware (KernelSU's
+                // MonetColorsProvider behavior), plus common shortnames used by
+                // KSU/Miuix templates (--background/--primary/--m-color-*) and
+                // generic hand-rolled pages (--bg/--fg/--accent). No
+                // !important: module styles win once they load.
                 val css = ":root{" +
                     "--md-sys-color-background:#F2F5FC;" +
                     "--md-sys-color-on-background:#0B1020;" +
                     "--md-sys-color-surface:#FFFFFF;" +
                     "--md-sys-color-on-surface:#1A1A1A;" +
+                    "--md-sys-color-surface-dim:#D8DEE8;" +
+                    "--md-sys-color-surface-bright:#FFFFFF;" +
+                    "--md-sys-color-surface-container-lowest:#FFFFFF;" +
+                    "--md-sys-color-surface-container-low:#F0F3F8;" +
+                    "--md-sys-color-surface-container:#EAEEF5;" +
+                    "--md-sys-color-surface-container-high:#E4E9F1;" +
+                    "--md-sys-color-surface-container-highest:#DEE4ED;" +
                     "--md-sys-color-surface-variant:#E3E9F4;" +
                     "--md-sys-color-on-surface-variant:#46536B;" +
                     "--md-sys-color-primary:#73A7FF;" +
@@ -81,11 +106,146 @@ object KsuWebUi {
                     "--md-sys-color-on-primary-container:#0A1B3A;" +
                     "--md-sys-color-secondary:#8CF0C5;" +
                     "--md-sys-color-on-secondary:#04241A;" +
+                    "--md-sys-color-secondary-container:#C8F5DF;" +
+                    "--md-sys-color-on-secondary-container:#04241A;" +
+                    "--md-sys-color-tertiary:#7C8CE8;" +
+                    "--md-sys-color-on-tertiary:#0B1020;" +
                     "--md-sys-color-error:#B3261E;" +
                     "--md-sys-color-on-error:#FFFFFF;" +
+                    "--md-sys-color-error-container:#F9DEDC;" +
+                    "--md-sys-color-on-error-container:#410E0B;" +
                     "--md-sys-color-outline:#8A96AD;" +
                     "--md-sys-color-outline-variant:#C4CFE0;" +
-                    "}"
+                    "--md-sys-color-shadow:#000000;" +
+                    "--md-sys-color-inverse-surface:#0B1020;" +
+                    "--md-sys-color-inverse-on-surface:#EDF3FF;" +
+                    "--md-sys-color-inverse-primary:#B9D0FF;" +
+                    "--background:#F2F5FC;" +
+                    "--onBackground:#0B1020;" +
+                    "--surface:#FFFFFF;" +
+                    "--onSurface:#1A1A1A;" +
+                    "--surface-variant:#E3E9F4;" +
+                    "--on-surface-variant:#46536B;" +
+                    "--primary:#73A7FF;" +
+                    "--onPrimary:#081225;" +
+                    "--on-primary:#081225;" +
+                    "--secondary:#2E7D5B;" +
+                    "--onSecondary:#FFFFFF;" +
+                    "--error:#B3261E;" +
+                    "--onError:#FFFFFF;" +
+                    "--outline:#8A96AD;" +
+                    "--m-color-background:#F2F5FC;" +
+                    "--m-color-on-background:#0B1020;" +
+                    "--m-color-surface:#FFFFFF;" +
+                    "--m-color-on-surface:#1A1A1A;" +
+                    "--m-color-surface-container-high:#E4E9F1;" +
+                    "--m-color-surface-container-highest:#DEE4ED;" +
+                    "--m-color-primary:#73A7FF;" +
+                    "--m-color-on-primary:#081225;" +
+                    "--m-color-secondary:#2E7D5B;" +
+                    "--m-color-on-secondary:#FFFFFF;" +
+                    "--m-color-error:#B3261E;" +
+                    "--m-color-on-error:#FFFFFF;" +
+                    "--m-color-outline:#8A96AD;" +
+                    "--bg:#F2F5FC;" +
+                    "--fg:#0B1020;" +
+                    "--text:#0B1020;" +
+                    "--accent:#73A7FF;" +
+                    "--surface-2:#DEE4ED;" +
+                    "--surface-3:#C4CFE0;" +
+                    "--n-body-color:#F2F5FC;" +
+                    "--n-color:#FFFFFF;" +
+                    "--n-color-target:#FFFFFF;" +
+                    "--n-card-color:#FFFFFF;" +
+                    "--n-text-color:#0B1020;" +
+                    "--n-icon-color:#46536B;" +
+                    "--n-border-color:rgba(11,16,32,.12);" +
+                    "--n-divider-color:rgba(11,16,32,.12);" +
+                    "--n-hover-color:rgba(11,16,32,.06);" +
+                    "--n-pressed-color:rgba(11,16,32,.1);" +
+                    "--n-close-icon-color:#46536B;" +
+                    "--n-action-color:#FFFFFF;" +
+                    "}" +
+                    "@media (prefers-color-scheme: dark) { :root{" +
+                    "--md-sys-color-background:#171A28;" +
+                    "--md-sys-color-on-background:#E6E9F2;" +
+                    "--md-sys-color-surface:#1F2233;" +
+                    "--md-sys-color-on-surface:#E6E6E6;" +
+                    "--md-sys-color-surface-dim:#171A28;" +
+                    "--md-sys-color-surface-bright:#34384F;" +
+                    "--md-sys-color-surface-container-lowest:#12141F;" +
+                    "--md-sys-color-surface-container-low:#1C1F2E;" +
+                    "--md-sys-color-surface-container:#1F2233;" +
+                    "--md-sys-color-surface-container-high:#2B2E42;" +
+                    "--md-sys-color-surface-container-highest:#34384F;" +
+                    "--md-sys-color-surface-variant:#2B2E42;" +
+                    "--md-sys-color-on-surface-variant:#AAB7D0;" +
+                    "--md-sys-color-primary:#73A7FF;" +
+                    "--md-sys-color-on-primary:#081225;" +
+                    "--md-sys-color-primary-container:#2B3A5A;" +
+                    "--md-sys-color-on-primary-container:#B9D0FF;" +
+                    "--md-sys-color-secondary:#8CF0C5;" +
+                    "--md-sys-color-on-secondary:#04241A;" +
+                    "--md-sys-color-secondary-container:#1E3F33;" +
+                    "--md-sys-color-on-secondary-container:#B9E8D2;" +
+                    "--md-sys-color-tertiary:#7C8CE8;" +
+                    "--md-sys-color-on-tertiary:#0B1020;" +
+                    "--md-sys-color-error:#FF7180;" +
+                    "--md-sys-color-on-error:#2F0B0B;" +
+                    "--md-sys-color-error-container:#4A2025;" +
+                    "--md-sys-color-on-error-container:#FFD9DF;" +
+                    "--md-sys-color-outline:#8A96AD;" +
+                    "--md-sys-color-outline-variant:#46536B;" +
+                    "--md-sys-color-shadow:#000000;" +
+                    "--md-sys-color-inverse-surface:#E6E9F2;" +
+                    "--md-sys-color-inverse-on-surface:#171A28;" +
+                    "--md-sys-color-inverse-primary:#0B1020;" +
+                    "--background:#171A28;" +
+                    "--onBackground:#E6E9F2;" +
+                    "--surface:#1F2233;" +
+                    "--onSurface:#E6E6E6;" +
+                    "--surface-variant:#2B2E42;" +
+                    "--on-surface-variant:#AAB7D0;" +
+                    "--primary:#73A7FF;" +
+                    "--onPrimary:#081225;" +
+                    "--on-primary:#081225;" +
+                    "--secondary:#8CF0C5;" +
+                    "--onSecondary:#04241A;" +
+                    "--error:#FF7180;" +
+                    "--onError:#2F0B0B;" +
+                    "--outline:#8A96AD;" +
+                    "--m-color-background:#171A28;" +
+                    "--m-color-on-background:#E6E9F2;" +
+                    "--m-color-surface:#1F2233;" +
+                    "--m-color-on-surface:#E6E6E6;" +
+                    "--m-color-surface-container-high:#2B2E42;" +
+                    "--m-color-surface-container-highest:#34384F;" +
+                    "--m-color-primary:#73A7FF;" +
+                    "--m-color-on-primary:#081225;" +
+                    "--m-color-secondary:#8CF0C5;" +
+                    "--m-color-on-secondary:#04241A;" +
+                    "--m-color-error:#FF7180;" +
+                    "--m-color-on-error:#2F0B0B;" +
+                    "--m-color-outline:#8A96AD;" +
+                    "--bg:#1F2233;" +
+                    "--fg:#E6E6E6;" +
+                    "--text:#E6E6E6;" +
+                    "--accent:#73A7FF;" +
+                    "--surface-2:#2B2E42;" +
+                    "--surface-3:#34384F;" +
+                    "--n-body-color:#171A28;" +
+                    "--n-color:#1F2233;" +
+                    "--n-color-target:#1F2233;" +
+                    "--n-card-color:#232637;" +
+                    "--n-text-color:#E6E6E6;" +
+                    "--n-icon-color:#E6E6E6;" +
+                    "--n-border-color:rgba(255,255,255,.12);" +
+                    "--n-divider-color:rgba(255,255,255,.12);" +
+                    "--n-hover-color:rgba(255,255,255,.08);" +
+                    "--n-pressed-color:rgba(255,255,255,.12);" +
+                    "--n-close-icon-color:#E6E6E6;" +
+                    "--n-action-color:#1F2233;" +
+                    "} }"
                 return response(css.toByteArray(), "text/css; charset=utf-8")
             }
 
@@ -121,10 +281,20 @@ object KsuWebUi {
     }
 
     private fun patchHtml(html: String, cssLinks: String): ByteArray {
-        val patched = when {
+        var patched = when {
             "[ZAMR] shim" in html -> html
             "<head" in html -> html.replaceFirst("<head", "<head>\n$BRIDGE_SHIM")
             else -> BRIDGE_SHIM + "\n" + html
+        }
+        // Ensure a proper viewport meta tag: with useWideViewPort enabled and
+        // no meta, Chromium uses a 980px layout viewport that gets scaled
+        // down, making 100vh/dvh units refer to the wrong viewport.
+        if (!Regex("""<meta\s+name=["']viewport["']""", RegexOption.IGNORE_CASE).containsMatchIn(patched)) {
+            patched = if ("<head" in patched) {
+                patched.replaceFirst("<head", "<head>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">")
+            } else {
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">\n" + patched
+            }
         }
         val withCss = if (cssLinks.isNotEmpty()) {
             if ("<head" in patched) patched.replaceFirst("</head>", "$cssLinks\n</head>")
