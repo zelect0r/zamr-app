@@ -126,6 +126,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     onOpenDetail = onOpenDetail,
                     onOpenWebUi = onOpenWebUi,
                     onInstallZip = onOpenZipImport,
+                    onRefresh = { vm.refreshAll() },
                 )
                 MainTab.UPDATES -> UpdatesList(
                     rows = state.rows.filter { it.updateAvailable },
@@ -214,12 +215,32 @@ private fun InstalledList(
     onOpenDetail: (String) -> Unit,
     onOpenWebUi: (String) -> Unit,
     onInstallZip: () -> Unit,
+    onRefresh: () -> Unit,
 ) {
     if (rows.isEmpty()) {
         EmptyState("No modules installed.")
         return
     }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(onClick = onRefresh, modifier = Modifier.height(40.dp)) {
+                    Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Refresh")
+                }
+                Spacer(Modifier.width(12.dp))
+                OutlinedButton(onClick = onInstallZip, modifier = Modifier.height(40.dp)) {
+                    Icon(Icons.Default.Add, null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Install ZIP")
+                }
+            }
+        }
         items(rows, key = { it.id }) { row ->
             ModuleCard(
                 row = row,
