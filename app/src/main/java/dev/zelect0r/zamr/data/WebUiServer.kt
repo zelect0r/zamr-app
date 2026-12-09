@@ -448,10 +448,35 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
                 newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found").noCache())
         }
         val mime = mimeFor(file.name)
-        return respond(session, uri, "$mime ${file.length()}B", serveFile(file!!))
+        val rootForCss = root ?: lastRegistered?.let { roots[it] }
+        return respond(
+            session, uri, "$mime ${file.length()}B",
+            serveFile(file!!, moduleId ?: lastRegistered, cssPreloadLinks(rootForCss, moduleId ?: lastRegistered)),
+        )
     }
 
-    private fun serveFile(file: File): Response {
+    /** Vite's runtime chunk loader checks whether a CSS URL already exists as
+     *  a stylesheet <link>; if it does, it skips its fragile preload promise
+     *  entirely (which otherwise rejects with "Unable to preload CSS"). We
+     *  pre-declare every .css file of the module so that path never runs. */
+    private fun cssPreloadLinks(root: File?, moduleId: String?): String {
+        if (root == null || moduleId == null) return ""
+        return try {
+            val sb = StringBuilder()
+            root.walkTopDown()
+                .filter { it.isFile && it.extension.equals("css", ignoreCase = true) }
+                .sortedBy { it.path }
+                .forEach { f ->
+                    val rel = f.relativeTo(root).path.replace('\\', '/')
+                    sb.append("<link rel=\"stylesheet\" href=\"/$moduleId/$rel\">")
+                }
+            sb.toString()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun serveFile(file: File, moduleId: String?, cssLinks: String): Response {
         val mime = mimeFor(file.name)
         return if (mime.startsWith("text/html")) {
             try {
@@ -469,7 +494,12 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
                 // loads the resource in CORS mode and blocks it without an
                 // Access-Control-Allow-Origin header (broken Vite/KSU pages).
                 val cleaned = CROSSORIGIN_TAG_REGEX.replace(patched) { m -> m.groupValues[1] }
-                newFixedLengthResponse(Response.Status.OK, mime, cleaned).noCache()
+                val preloaded = if (cssLinks.isNotEmpty() && "</head>" in cleaned) {
+                    cleaned.replaceFirst("</head>", "$cssLinks</head>")
+                } else {
+                    cleaned
+                }
+                newFixedLengthResponse(Response.Status.OK, mime, preloaded).noCache()
             } catch (e: Exception) {
                 newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_PLAINTEXT, e.message ?: "error").noCache()
             }
