@@ -183,23 +183,36 @@ class MainViewModel : ViewModel() {
     }
 
     private suspend fun doRefresh() {
-        viewModelScope.launch {
-            _state.value = _state.value.copy(loadingRepo = true)
-            val root = RootEnv.detect()
-            _state.value = _state.value.copy(rootStatus = root)
-            loadInstalled()
-            fetchRepo()
-            _state.value = _state.value.copy(loadingRepo = false)
+        _state.value = _state.value.copy(loadingRepo = true)
+        // Blocking work (su calls, filesystem, HTTP) must not run on the main
+        // dispatcher; state updates happen back on main after each step.
+        val root = withContext(Dispatchers.IO) { RootEnv.detect() }
+        val installed = withContext(Dispatchers.IO) { InstalledModules.list() }
+        val repoResult = withContext(Dispatchers.IO) {
+            RepoApi.fetchIndex(_state.value.repoBaseUrl)
         }
+        _state.value = _state.value.copy(rootStatus = root, installed = installed)
+        when (repoResult) {
+            is OpResult.Success -> {
+                _state.value = _state.value.copy(
+                    repoModules = repoResult.value.modules.sortedBy { (it.name ?: it.id).lowercase() },
+                )
+            }
+            is OpResult.Failure -> {
+                _state.value = _state.value.copy(snackbar = repoResult.message)
+            }
+        }
+        _state.value = _state.value.copy(loadingRepo = false)
     }
 
     private suspend fun loadInstalled() {
-        val installed = InstalledModules.list()
+        val installed = withContext(Dispatchers.IO) { InstalledModules.list() }
         _state.value = _state.value.copy(installed = installed)
     }
 
     private suspend fun fetchRepo() {
-        when (val r = RepoApi.fetchIndex(_state.value.repoBaseUrl)) {
+        val r = withContext(Dispatchers.IO) { RepoApi.fetchIndex(_state.value.repoBaseUrl) }
+        when (r) {
             is OpResult.Success -> {
                 _state.value = _state.value.copy(
                     repoModules = r.value.modules.sortedBy { (it.name ?: it.id).lowercase() },

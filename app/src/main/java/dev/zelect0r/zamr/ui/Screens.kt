@@ -134,6 +134,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     rows = state.rows,
                     onOpenDetail = onOpenDetail,
                     onInstall = vm::installModule,
+                    onRefresh = { vm.refreshAndNotify() },
                 )
                 MainTab.INSTALLED -> InstalledList(
                     vm = vm,
@@ -179,24 +180,40 @@ private fun UpdatesList(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun RepoList(
     vm: MainViewModel,
     rows: List<ModuleRow>,
     onOpenDetail: (String) -> Unit,
     onInstall: (String) -> Unit,
+    onRefresh: () -> Unit,
 ) {
     val state by vm.state.collectAsState()
-    if (state.loadingRepo && rows.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+    PullToRefreshBox(
+        isRefreshing = state.loadingRepo,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize(),
+        indicator = {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                CircularProgressIndicator(
+                    modifier = Modifier.padding(top = 12.dp).size(28.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 3.dp,
+                )
+            }
+        },
+    ) {
+        if (state.loadingRepo && rows.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            return@PullToRefreshBox
         }
-        return
-    }
-    if (rows.isEmpty() && !state.loadingRepo) {
-        EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
-        return
-    }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (rows.isEmpty() && !state.loadingRepo) {
+            EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
+            return@PullToRefreshBox
+        }
+        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${rows.size} modules in repo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }
@@ -221,6 +238,7 @@ private fun RepoList(
         }
     }
 }
+}
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -236,9 +254,18 @@ private fun InstalledList(
         return
     }
     PullToRefreshBox(
-        isRefreshing = vm.state.value.busy != null,
+        isRefreshing = vm.state.value.loadingRepo,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
+        indicator = {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                CircularProgressIndicator(
+                    modifier = Modifier.padding(top = 12.dp).size(28.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 3.dp,
+                )
+            }
+        },
     ) {
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(rows, key = { it.id }) { row ->
