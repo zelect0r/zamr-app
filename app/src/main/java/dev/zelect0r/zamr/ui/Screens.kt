@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Web
@@ -61,6 +62,7 @@ import dev.zelect0r.zamr.data.RootManager
 private enum class MainTab(val label: String) {
     REPO("Repo"),
     INSTALLED("Installed"),
+    UPDATES("Updates"),
     SETTINGS("Settings"),
 }
 
@@ -92,6 +94,7 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                                 imageVector = when (t) {
                                     MainTab.REPO -> Icons.Default.Download
                                     MainTab.INSTALLED -> Icons.Default.FolderOpen
+                                    MainTab.UPDATES -> Icons.Default.SystemUpdate
                                     MainTab.SETTINGS -> Icons.Default.Settings
                                 },
                                 contentDescription = t.label,
@@ -124,8 +127,38 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
                     onOpenWebUi = onOpenWebUi,
                     onInstallZip = onOpenZipImport,
                 )
+                MainTab.UPDATES -> UpdatesList(
+                    rows = state.rows.filter { it.updateAvailable },
+                    onOpenDetail = onOpenDetail,
+                    onInstall = vm::installModule,
+                )
                 MainTab.SETTINGS -> SettingsScreen(vm)
             }
+        }
+    }
+}
+
+@Composable
+private fun UpdatesList(
+    rows: List<ModuleRow>,
+    onOpenDetail: (String) -> Unit,
+    onInstall: (String) -> Unit,
+) {
+    if (rows.isEmpty()) {
+        EmptyState("You are up to date.\nNo module updates available.")
+        return
+    }
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(rows, key = { it.id }) { row ->
+            ModuleCard(
+                row = row,
+                onClick = { onOpenDetail(row.id) },
+                primaryAction = {
+                    Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                        Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+            )
         }
     }
 }
@@ -187,21 +220,21 @@ private fun InstalledList(
                 onClick = { onOpenDetail(row.id) },
                 primaryAction = {
                     if (row.hasWebUi) {
-                        OutlinedButton(onClick = { onOpenWebUi(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                        OutlinedButton(onClick = { onOpenWebUi(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (row.hasAction) {
-                        OutlinedButton(onClick = { vm.runModuleAction(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                        OutlinedButton(onClick = { vm.runModuleAction(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (row.isEnabled) {
-                        OutlinedButton(onClick = { vm.setModuleEnabled(row.id, false) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                        OutlinedButton(onClick = { vm.setModuleEnabled(row.deviceId, false) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     } else {
-                        Button(onClick = { vm.setModuleEnabled(row.id, true) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                        Button(onClick = { vm.setModuleEnabled(row.deviceId, true) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Text("Enable")
                         }
                     }

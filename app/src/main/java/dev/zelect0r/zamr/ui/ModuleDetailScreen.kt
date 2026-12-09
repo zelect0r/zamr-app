@@ -56,6 +56,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     val row = state.rows.firstOrNull { it.id == moduleId }
     val repo = row?.repo
     val installed = row?.installed
+    val deviceId = installed?.id ?: moduleId
 
     if (row == null) {
         Scaffold(topBar = { TopAppBar(title = { Text("Module") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) {
@@ -122,26 +123,26 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                         }
                     }
                     if (row.hasWebUi) {
-                        OutlinedButton(onClick = { onOpenWebUi(moduleId) }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { onOpenWebUi(deviceId) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Web, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Open WebUI")
                         }
                     }
                     if (row.hasAction) {
-                        OutlinedButton(onClick = { vm.runModuleAction(moduleId) }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { vm.runModuleAction(deviceId) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Run action")
                         }
                     }
                     if (row.isEnabled) {
-                        OutlinedButton(onClick = { vm.setModuleEnabled(moduleId, false) }, modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { vm.setModuleEnabled(deviceId, false) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.PowerOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Disable")
                         }
                     } else {
-                        Button(onClick = { vm.setModuleEnabled(moduleId, true) }, modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = { vm.setModuleEnabled(deviceId, true) }, modifier = Modifier.fillMaxWidth()) {
                             Text("Enable")
                         }
                     }
                     OutlinedButton(
-                        onClick = { vm.uninstallModule(moduleId) },
+                        onClick = { vm.uninstallModule(deviceId) },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     ) {

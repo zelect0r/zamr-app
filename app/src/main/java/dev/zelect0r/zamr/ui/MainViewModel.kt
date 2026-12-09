@@ -45,6 +45,7 @@ data class ModuleRow(
     val installed: InstalledModule?,
 ) {
     val id: String get() = repo?.id ?: installed!!.id
+    val deviceId: String get() = installed?.id ?: repo?.id ?: ""
     val name: String get() = repo?.name ?: installed!!.name
     val author: String get() = repo?.author ?: installed!!.author
     val description: String get() = repo?.description ?: installed!!.description
