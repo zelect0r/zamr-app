@@ -1,5 +1,6 @@
 package dev.zelect0r.zamr.data
 
+import android.util.Log
 import fi.iki.elonen.NanoHTTPD
 import java.io.File
 import java.net.ServerSocket
@@ -9,6 +10,8 @@ import java.net.ServerSocket
  * `http://127.0.0.1:<port>/<module-id>/...` – the path points to the
  * module's `webroot` directory.
  */
+private const val TAG = "ZAMR-WebUI"
+
 class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
 
     /** Module ID → webroot directory. */
@@ -40,8 +43,16 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
         if (slash <= 0) return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "not found")
         val moduleId = uri.substring(0, slash)
         val relPath = uri.substring(slash + 1).ifEmpty { "index.html" }
-        val root = roots[moduleId] ?: return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown")
-        val file = resolveSafely(root, relPath) ?: return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found")
+        val root = roots[moduleId]
+        if (root == null) {
+            Log.w(TAG, "WebUI 404: unknown module '$uri' (registered keys: ${roots.keys})")
+            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "module unknown")
+        }
+        val file = resolveSafely(root, relPath)
+        if (file == null) {
+            Log.w(TAG, "WebUI 404: '$relPath' not found under '${root.path}' (uri=$uri)")
+            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found")
+        }
         val mime = mimeFor(file.name)
         return try {
             newChunkedResponse(Response.Status.OK, mime, file.inputStream().buffered())

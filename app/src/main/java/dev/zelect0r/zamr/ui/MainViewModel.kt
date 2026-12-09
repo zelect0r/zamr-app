@@ -218,15 +218,21 @@ class MainViewModel : ViewModel() {
                 _state.value = _state.value.copy(snackbar = "This module has no WebUI.")
                 return
             }
-            val src = File("/data/adb/modules/${route.moduleId}/webroot")
-            val root = cacheWebrootFor(src, route.moduleId) ?: src
-            webUiServer.register(route.moduleId, root)
+            val deviceId = installed?.id ?: route.moduleId
+            val src = File("/data/adb/modules/$deviceId/webroot")
+            val root = cacheWebrootFor(src, deviceId) ?: src
+            // Register under both the device folder id and the repo id, so the
+            // URL works regardless which id a screen passes in.
+            webUiServer.register(deviceId, root)
+            if (repo != null && repo.id != deviceId) webUiServer.register(repo.id, root)
             if (!webUiServer.ensureStarted()) {
                 _state.value = _state.value.copy(snackbar = "Could not start WebUI server")
                 return
             }
         }
         if (current is Route.WebUi) {
+            val curRepo = _state.value.repoModules.firstOrNull { it.id == current.moduleId }
+            if (curRepo != null && curRepo.id != current.moduleId) webUiServer.unregister(curRepo.id)
             webUiServer.unregister(current.moduleId)
         }
         if (route is Route.WebUi) {
