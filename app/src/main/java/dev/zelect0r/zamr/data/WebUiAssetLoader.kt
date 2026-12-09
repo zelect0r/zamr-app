@@ -28,7 +28,16 @@ object KsuWebUi {
 
     private class Handler(private val root: File) : WebViewAssetLoader.PathHandler {
         override fun handle(path: String): WebResourceResponse {
-            val rel = path.trimStart('/').ifEmpty { "index.html" }
+            var rel = path.trimStart('/').ifEmpty { "index.html" }
+
+            // Pages built for the old route-prefixed HTTP server may request
+            // absolute paths like /<moduleId>/style.css. Drop that leading
+            // segment when it equals our root folder name.
+            val dirName = root.name
+            if (rel == dirName || rel.startsWith("$dirName/")) {
+                rel = rel.removePrefix("$dirName/").ifEmpty { "index.html" }
+                Log.i(TAG, "stripped module-prefixed path -> '$rel'")
+            }
 
             if (rel == "internal/insets.css") {
                 // Default window insets so pages using the variables render.
