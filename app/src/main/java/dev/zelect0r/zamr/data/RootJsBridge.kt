@@ -45,9 +45,11 @@ class RootJsBridge(private val webView: WebView) {
     fun exec3(cmd: String, params: String, callback: String) {
         if (callback.isBlank()) return
         Log.i(TAG, "exec3 cmd='${cmd.take(100)}' cb=$callback")
+        val prefix = buildEnvPrefix(params)
+        val fullCmd = if (prefix.isEmpty()) cmd else prefix + cmd
         Thread {
             val (code, out) = runBlocking {
-                val res = Su.exec(cmd, timeoutSeconds = 30)
+                val res = Su.exec(fullCmd, timeoutSeconds = 30)
                 when (res) {
                     is OpResult.Success -> 0 to res.value
                     is OpResult.Failure ->
@@ -64,6 +66,35 @@ class RootJsBridge(private val webView: WebView) {
             }
         }.start()
     }
+
+    /**
+     * Builds a shell prefix from KernelSU-style exec options
+     * (`{env: {...}, cwd: "..."}`), exactly like APatch does:
+     * `cd <cwd> 2>/dev/null; export K=V; …`. Returns "" if no options.
+     */
+    private fun buildEnvPrefix(params: String): String {
+        if (params.isBlank()) return ""
+        return try {
+            val o = JSONObject(params)
+            val sb = StringBuilder()
+            o.optJSONObject("env")?.let { env ->
+                val keys = env.keys()
+                while (keys.hasNext()) {
+                    val k = keys.next()
+                    val v = env.optString(k)
+                    sb.append("export ").append(k).append('=').append(quoteShell(v)).append("; ")
+                }
+            }
+            o.optString("cwd").takeIf { it.isNotBlank() }?.let {
+                sb.append("cd ").append(quoteShell(it)).append(" 2>/dev/null; ")
+            }
+            sb.toString()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun quoteShell(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
     @JavascriptInterface
     fun toast(msg: String) {
