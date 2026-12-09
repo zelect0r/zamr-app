@@ -81,6 +81,24 @@ private const val BRIDGE_SHIM = """
     } else {
       __zrArmForceVisible();
     }
+    function __zrReportLayout() {
+      try {
+        var d = document.documentElement;
+        var b = document.body;
+        var app = document.querySelector(".app");
+        var hv = document.querySelector(".home-view") || document.querySelector(".home-view-status");
+        var appStyle = app ? getComputedStyle(app) : null;
+        console.log("[ZAMR] layout docH=" + (d ? d.scrollHeight : -1)
+          + " bodyH=" + (b ? b.scrollHeight : -1)
+          + " app=" + ((app && appStyle) ? (appStyle.height + "/" + appStyle.visibility + "/" + appStyle.display) : "none")
+          + " homeView=" + (hv ? getComputedStyle(hv).height : "none")
+          + " htmlClass=" + (d ? d.className : "?"));
+      } catch (err) {
+        console.warn("[ZAMR] layout error: " + err.message);
+      }
+    }
+    setTimeout(__zrReportLayout, 2500);
+    setTimeout(__zrReportLayout, 7000);
     console.info("[ZAMR] shim ready; __zamr=" + hasZamr + "; ksu.exec=" + (typeof window.ksu.exec));
   } catch (e) {
     console.warn("[ZAMR] shim error: " + e.message);
