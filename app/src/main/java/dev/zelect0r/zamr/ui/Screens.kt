@@ -76,17 +76,24 @@ fun MainTabs(vm: MainViewModel, onOpenDetail: (String) -> Unit, onOpenWebUi: (St
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("ZAMR · Module Manager") },
-                actions = {
-                    IconButton(onClick = { vm.refreshAll() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
-                    }
-                    IconButton(onClick = onOpenZipImport) {
-                        Icon(Icons.Default.Add, contentDescription = "Install ZIP")
-                    }
-                },
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().height(64.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "ZAMR · Module Manager",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.width(8.dp))
+                IconButton(onClick = { vm.refreshAll() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+                }
+                IconButton(onClick = onOpenZipImport) {
+                    Icon(Icons.Default.Add, contentDescription = "Install ZIP")
+                }
+            }
         },
         bottomBar = {
             NavigationBar {
