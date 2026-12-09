@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -297,14 +298,18 @@ private fun UpdatesList(
         },
     ) {
         if (rows.isEmpty()) {
-            Box(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isRefreshing) {
-                    CircularProgressIndicator()
-                } else {
-                    Text("You are up to date.\\nNo module updates available.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val viewportHeight = maxHeight
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                    item {
+                        Box(Modifier.fillMaxWidth().height(viewportHeight), contentAlignment = Alignment.Center) {
+                            if (isRefreshing) {
+                                CircularProgressIndicator()
+                            } else {
+                                Text("You are up to date.\nNo module updates available.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
                 }
             }
         } else {
@@ -359,7 +364,7 @@ private fun RepoList(
                     CircularProgressIndicator()
                 }
             } else if (rows.isEmpty()) {
-                EmptyState("No modules loaded.\\nCheck the repo URL in Settings.")
+                EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
             } else {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
