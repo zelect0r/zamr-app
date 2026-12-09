@@ -358,7 +358,8 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
             return respond(session, uri, "file not found",
                 newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found").noCache())
         }
-        return respond(session, uri, null, serveFile(file!!))
+        val mime = mimeFor(file.name)
+        return respond(session, uri, "$mime ${file.length()}B", serveFile(file!!))
     }
 
     private fun serveFile(file: File): Response {
