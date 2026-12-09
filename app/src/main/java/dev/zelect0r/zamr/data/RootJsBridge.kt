@@ -23,48 +23,63 @@ class RootJsBridge(private val webView: WebView) {
 
     companion object {
         private const val TAG = "ZAMR-WebUI"
+
+        /** Long timeout for WebUI-rooted commands (KernelSU/APatch default). */
+        private const val BRIDGE_TIMEOUT_SECONDS = 120L
+
+        /** Matches plain global callback names (`window[name]` lookup). */
+        private val CALLBACK_IDENTIFIER = Regex("^[A-Za-z_$][A-Za-z0-9_$]*$")
     }
 
-    /** Synchronous execution: returns the command output as a string. */
+    /** Synchronous execution: returns the command output, or null on failure. */
     @JavascriptInterface
-    fun exec1(cmd: String): String {
+    fun exec1(cmd: String): String? {
         if (cmd.isBlank()) return ""
-        val res = runBlocking { Su.exec(cmd, timeoutSeconds = 30) }
+        val res = runBlocking { Su.exec(cmd, timeoutSeconds = BRIDGE_TIMEOUT_SECONDS) }
         return when (res) {
             is OpResult.Success -> res.value
-            is OpResult.Failure -> res.output?.takeIf { it.isNotBlank() } ?: res.message
+            is OpResult.Failure -> null
         }
     }
 
     /**
      * KernelSU-style call: `exec3(cmd, paramsJson, callbackName)`.
      * Runs the command on a background thread and reports the result via
-     * `window[callbackName](code, stdout, stderr)` on the UI thread.
+     * `callback(code, stdout, stderr)` on the UI thread. The callback may be
+     * a global function name (`window[cb]`) or the raw source of an anonymous
+     * function (APatch allows passing function literals through the bridge);
+     * see [invokeCallback].
      */
     @JavascriptInterface
     fun exec3(cmd: String, params: String, callback: String) {
         if (callback.isBlank()) return
-        Log.i(TAG, "exec3 cmd='${cmd.take(100)}' cb=$callback")
+        Log.i(TAG, "exec3 cmd='${cmd.take(100)}' cb=${callback.take(80)}")
         val prefix = buildEnvPrefix(params)
         val fullCmd = if (prefix.isEmpty()) cmd else prefix + cmd
         Thread {
-            val (code, out) = runBlocking {
-                val res = Su.exec(fullCmd, timeoutSeconds = 30)
-                when (res) {
-                    is OpResult.Success -> 0 to res.value
-                    is OpResult.Failure ->
-                        1 to (res.output?.takeIf { it.isNotBlank() } ?: res.message)
-                }
+            val r = runBlocking {
+                Su.execSplit(fullCmd, timeoutSeconds = BRIDGE_TIMEOUT_SECONDS)
             }
-            Log.i(TAG, "exec3 done code=$code out='${out.take(120)}'")
-            val safeOut = JSONObject.quote(out)
-            webView.post {
-                webView.evaluateJavascript(
-                    "try{window['$callback']($code, $safeOut, '')}catch(e){}",
-                    null,
-                )
-            }
+            Log.i(TAG, "exec3 done code=${r.code} out='${r.stdout.take(120)}' err='${r.stderr.take(80)}'")
+            invokeCallback(callback, r.code, r.stdout, r.stderr)
         }.start()
+    }
+
+    /**
+     * Invokes an exec callback inside the page. Mirrors APatch's WebUI
+     * bridge: stdout/stderr are embedded via `JSONObject.quote` and the whole
+     * invocation is executed as a `javascript:` URL on the UI thread.
+     *
+     * - If [callback] is a plain identifier it is resolved as `window[cb]`
+     *   (backward compatible with the previous global-name-only protocol).
+     * - Otherwise the callback text is treated as inline JS (an anonymous
+     *   function expression passed directly by the page) and invoked as
+     *   `(cb)(code, stdout, stderr)`.
+     */
+    private fun invokeCallback(callback: String, code: Int, out: String, err: String) {
+        val callee = if (CALLBACK_IDENTIFIER.matches(callback)) "window['$callback']" else "($callback)"
+        val js = "javascript:(function(){try{$callee($code,${JSONObject.quote(out)},${JSONObject.quote(err)})}catch(e){console.error('[ZAMR] cb',e)}})()"
+        webView.post { runCatching { webView.loadUrl(js) } }
     }
 
     /**

@@ -45,7 +45,9 @@ object KsuWebUi {
         private val insets: Insets,
     ) : WebViewAssetLoader.PathHandler {
         override fun handle(path: String): WebResourceResponse {
-            var rel = path.trimStart('/').ifEmpty { "index.html" }
+            // Strip any cache-busting query (?zr=<versionCode>) before
+            // resolving the requested asset.
+            var rel = path.substringBefore('?').trimStart('/').ifEmpty { "index.html" }
 
             // Pages built for the old route-prefixed HTTP server may request
             // absolute paths like /<moduleId>/style.css. Drop that leading
@@ -154,6 +156,25 @@ object KsuWebUi {
                     "--fg:#0B1020;" +
                     "--text:#0B1020;" +
                     "--accent:#73A7FF;" +
+                    "--primaryContainer:#D7E6FF;" +
+                    "--onPrimaryContainer:#0A1B3A;" +
+                    "--secondaryContainer:#C8F5DF;" +
+                    "--onSecondaryContainer:#04241A;" +
+                    "--tertiaryContainer:#D9DDF8;" +
+                    "--onTertiaryContainer:#121A30;" +
+                    "--errorContainer:#F9DEDC;" +
+                    "--onErrorContainer:#410E0B;" +
+                    "--outlineVariant:#C4CFE0;" +
+                    "--surfaceVariant:#E3E9F4;" +
+                    "--onSurfaceVariant:#46536B;" +
+                    "--surfaceContainerLowest:#FFFFFF;" +
+                    "--surfaceContainerLow:#F0F3F8;" +
+                    "--surfaceContainer:#EAEEF5;" +
+                    "--surfaceContainerHigh:#E4E9F1;" +
+                    "--surfaceContainerHighest:#DEE4ED;" +
+                    "--inverseSurface:#0B1020;" +
+                    "--inverseOnSurface:#EDF3FF;" +
+                    "--inversePrimary:#B9D0FF;" +
                     "--surface-2:#DEE4ED;" +
                     "--surface-3:#C4CFE0;" +
                     "--n-body-color:#F2F5FC;" +
@@ -237,6 +258,25 @@ object KsuWebUi {
                     "--fg:#E6E6E6;" +
                     "--text:#E6E6E6;" +
                     "--accent:#73A7FF;" +
+                    "--primaryContainer:#2B3A5A;" +
+                    "--onPrimaryContainer:#B9D0FF;" +
+                    "--secondaryContainer:#1E3F33;" +
+                    "--onSecondaryContainer:#B9E8D2;" +
+                    "--tertiaryContainer:#34384F;" +
+                    "--onTertiaryContainer:#C8D0F8;" +
+                    "--errorContainer:#4A2025;" +
+                    "--onErrorContainer:#FFD9DF;" +
+                    "--outlineVariant:#46536B;" +
+                    "--surfaceVariant:#2B2E42;" +
+                    "--onSurfaceVariant:#AAB7D0;" +
+                    "--surfaceContainerLowest:#12141F;" +
+                    "--surfaceContainerLow:#1C1F2E;" +
+                    "--surfaceContainer:#1F2233;" +
+                    "--surfaceContainerHigh:#2B2E42;" +
+                    "--surfaceContainerHighest:#34384F;" +
+                    "--inverseSurface:#E6E9F2;" +
+                    "--inverseOnSurface:#171A28;" +
+                    "--inversePrimary:#0B1020;" +
                     "--surface-2:#2B2E42;" +
                     "--surface-3:#34384F;" +
                     "--n-body-color:#171A28;" +
@@ -303,11 +343,24 @@ object KsuWebUi {
         // Ensure a proper viewport meta tag: with useWideViewPort enabled and
         // no meta, Chromium uses a 980px layout viewport that gets scaled
         // down, making 100vh/dvh units refer to the wrong viewport.
-        if (!Regex("""<meta\s+name=["']viewport["']""", RegexOption.IGNORE_CASE).containsMatchIn(patched)) {
+        // Detect an existing viewport meta regardless of attribute order
+        // (e.g. <meta content="…" name="viewport"/>) so we never inject a
+        // duplicate.
+        // Tolerate unquoted viewport metas (`<meta name=viewport ...>`).
+        val viewportRegex = Regex("""<meta\s+name\s*=\s*["']?viewport["']?""", RegexOption.IGNORE_CASE)
+        if (!viewportRegex.containsMatchIn(patched)) {
+            val viewportMeta = "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">"
             patched = if ("<head" in patched) {
-                patched.replaceFirst("<head", "<head>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">")
+                patched.replaceFirst("<head", "<head>\n$viewportMeta")
             } else {
-                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\">\n" + patched
+                // No <head> (e.g. detach): keep standards mode by splicing
+                // after the doctype instead of prepending before it.
+                val dt = Regex("""(?i)<!doctype[^>]*>""").find(patched)
+                if (dt != null) {
+                    patched.replaceRange(dt.range.last + 1, dt.range.last + 1, "\n$viewportMeta\n")
+                } else {
+                    "$viewportMeta\n" + patched
+                }
             }
         }
         val withCss = if (cssLinks.isNotEmpty()) {

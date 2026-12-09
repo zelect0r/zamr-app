@@ -122,24 +122,52 @@ internal const val BRIDGE_SHIM = """
 
     window.__zrExec = function () {
       var a = arguments;
-      // Do not snapshot window.__zamr at parse time: the JavascriptInterface
-      // may only be bound once navigation commits, so probe it lazily on
-      // every call (prevents KSU pages hanging on their exec callback).
+      var __callCb = function (cb, code, out, err) {
+        try { if (cb && typeof window[cb] === "function") window[cb](code, out, err); } catch (e) {}
+      };
+      var __callAsync = function (z) {
+        try { z.exec3(String(a[0]), String(a[1] || "{}"), __zrNormalizeCb(a.length >= 3 ? a[2] : a[1])); }
+        catch (e) { __callCb(a.length >= 3 ? a[2] : a[1], -1, "", String(e)); }
+      };
+      // Probe lazily: the JavascriptInterface may only be bound once
+      // navigation commits, so never snapshot it at parse time.
       var zamr = window.__zamr;
-      if (!zamr || typeof zamr.exec3 !== "function") return "";
-      if (a.length >= 3) {
-        return zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
-      }
-      if (a.length === 2) {
-        return zamr.exec3(String(a[0]), "{}", String(a[1]));
-      }
-      return zamr.exec1(String(a[0]));
+      if (zamr && typeof zamr.exec3 === "function") return __callAsync(zamr);
+      // Bridge not bound yet: wait up to ~1s, then fail loudly instead of
+      // leaving the page's promise pending forever (permanent skeleton).
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        var z = window.__zamr;
+        if (z && typeof z.exec3 === "function") { clearInterval(timer); __callAsync(z); return; }
+        if (tries >= 20) {
+          clearInterval(timer);
+          var cb = a.length >= 3 ? a[2] : a[1];
+          __callCb(cb, -1, "", "[ZAMR] __zamr bridge unavailable");
+        }
+      }, 50);
+      return "";
     };
     var __zrShell = function (cmd) {
       try { return window.__zamr.exec1(String(cmd)) || ""; } catch (e) { return ""; }
     };
     var __zrSh = function (cmd) { return __zrShell(cmd).trim(); };
     var __zrQ = function (s) { return String(s).replace(/'/g, "'\\''"); };
+    // The native bridge only knows global callback names, but APatch allows
+    // passing anonymous functions directly. Register such functions under a
+    // unique global name (removed after first invocation) so both work.
+    var __zrCbSeq = 0;
+    var __zrNormalizeCb = function (cb) {
+      if (typeof cb === "function") {
+        var nm = "__zrCb_" + (++__zrCbSeq) + "_" + Date.now();
+        window[nm] = function () {
+          try { delete window[nm]; } catch (e) {}
+          return cb.apply(null, arguments);
+        };
+        return nm;
+      }
+      return cb;
+    };
     var __zrTest = function (flag, p) {
       return __zrSh("test " + flag + " '" + __zrQ(p) + "' && echo 1 || echo 0") === "1";
     };
@@ -236,14 +264,78 @@ internal const val BRIDGE_SHIM = """
           toString: function () { return p; }
         };
       };
-      var pmList = function (filter) {
-        var out = __zrSh("pm list packages 2>/dev/null");
+      var PM_FLAG = /^-(?:s|3|d|e|u|i|f|a)$/;
+      var pmList = function (args) {
+        // Accept an array of arguments (KernelSU style), a whitespace
+        // separated string, or a bare filter string. Supported flags are
+        // passed through to `pm list packages` (e.g. -s system, -3
+        // third-party, -d disabled, -e enabled); "user"/"system" are mapped
+        // to their -3/-s equivalents; anything else becomes the substring
+        // filter.
+        var tokens = [];
+        if (typeof args === "string") {
+          tokens = args.trim().split(/\s+/);
+        } else if (Array.isArray(args)) {
+          tokens = args.map(String);
+        }
+        var flags = [];
+        var filter = "";
+        for (var i = 0; i < tokens.length; i++) {
+          var t = tokens[i];
+          if (!t) continue;
+          if (PM_FLAG.test(t)) flags.push(t);
+          else if (t === "user" || t === "system") flags.push(t === "user" ? "-3" : "-s");
+          else if (t === "all") { /* no flag */ }
+          else if (!filter) filter = t;
+        }
+        var out = __zrSh("pm list packages " + flags.join(" ") + (filter ? " " + __zrQ(filter) : "") + " 2>/dev/null");
         var arr = out.split("\n").map(function (l) { return l.replace(/^package:/, "").trim(); }).filter(function (s) { return s.length > 0; });
         if (filter) {
-          var f = String(filter).toLowerCase();
+          var f = filter.toLowerCase();
           arr = arr.filter(function (s) { return s.toLowerCase().indexOf(f) !== -1; });
         }
         try { return JSON.stringify(arr); } catch (e) { return "[]"; }
+      };
+      var pkgInfo = function (pkg) {
+        var info = { packageName: pkg, name: pkg, appLabel: pkg, isSystem: null, uid: null, userId: null, versionName: "", versionCode: 0 };
+        var d = __zrSh("dumpsys package '" + __zrQ(pkg) + "' 2>/dev/null | grep -E \"versionName=|versionCode=|userId=|firstInstallTime=|lastUpdateTime=|flags=\" | head -16");
+        d.split("\n").forEach(function (l) {
+          var eq = l.indexOf("=");
+          if (eq <= 0) return;
+          var k = l.substring(0, eq).trim();
+          var v = l.substring(eq + 1).trim();
+          if (k === "versionName") info.versionName = v;
+          else if (k === "versionCode") { var vc = parseInt(v, 10); if (!isNaN(vc)) info.versionCode = vc; }
+          else if (k === "userId") { var u = parseInt(v, 10); if (!isNaN(u)) { info.uid = u; info.userId = Math.floor(u / 100000); } }
+          else if (k === "firstInstallTime") info.firstInstallTime = v;
+          else if (k === "lastUpdateTime") info.lastUpdateTime = v;
+          else if (k === "flags") {
+            if (v.indexOf("FLAG_SYSTEM") !== -1) info.isSystem = true;
+            else {
+              var m = v.match(/0x[0-9a-f]+/);
+              info.isSystem = m ? ((parseInt(m[0], 16) & 1) === 1) : false;
+            }
+          }
+        });
+        if (!info.versionName && info.uid === null) info.error = "Package not found or inaccessible";
+        return info;
+      };
+      var pkgInfoList = function (list) {
+        var names = [];
+        try { names = (typeof list === "string") ? JSON.parse(list) : list; } catch (e) { names = []; }
+        if (!Array.isArray(names)) names = [names];
+        var MAX = 50;
+        if (names.length > MAX) {
+          console.warn("[ZAMR] getPackagesInfo capped at " + MAX + " packages");
+          names = names.slice(0, MAX);
+        }
+        var out = [];
+        for (var i = 0; i < names.length; i++) {
+          var n = names[i];
+          var pkg = String(n && typeof n === "object" && n.name ? n.name : n);
+          if (pkg) out.push(pkgInfo(pkg));
+        }
+        try { return JSON.stringify(out); } catch (e) { return "[]"; }
       };
       return {
         exec: window.__zrExec,
@@ -261,28 +353,32 @@ internal const val BRIDGE_SHIM = """
           });
           try { return JSON.stringify(obj); } catch (e) { return "{}"; }
         },
-        listPackages: function (filter) { return pmList(filter); },
-        getPackagesInfo: function (list) {
-          var arr = [];
-          try { arr = JSON.parse(list); } catch (e) { arr = []; }
-          if (!Array.isArray(arr)) arr = [arr];
-          try { return JSON.stringify(arr.map(function (n) { return { name: String(n.name || n) }; })); } catch (e) { return "[]"; }
-        },
+        listPackages: function (args) { return pmList(args); },
+        getPackagesInfo: function (list) { return pkgInfoList(list); },
         pm: function () {
           var that = this;
-          return { version: function () { return "0"; }, listPackages: function (filter) { return pmList(filter); }, getPackagesInfo: function (list) { return that.getPackagesInfo(list); } };
+          return { version: function () { return "0"; }, listPackages: function (args) { return pmList(args); }, getPackagesInfo: function (list) { return that.getPackagesInfo(list); } };
         },
         spawn: function (cmd, args, options, cb) {
           var c = String(cmd);
-          if (args && Array.isArray(args)) {
-            for (var i = 0; i < args.length; i++) c += " '" + __zrQ(args[i]) + "'";
+          // APatch passes arguments as a JSON-array string; KernelSU passes a
+          // real array. Accept both.
+          var argArr = args;
+          if (typeof argArr === "string") {
+            try { argArr = JSON.parse(argArr); } catch (e) { argArr = null; }
           }
-          // Resolve (or create) the emitter object under window[cb] and make
-          // sure the stdout/stderr sub-emitters exist, like KernelSU/APatch.
-          var emitter = __zrEmitter(window[cb]);
+          if (argArr && Array.isArray(argArr)) {
+            for (var i = 0; i < argArr.length; i++) c += " '" + __zrQ(argArr[i]) + "'";
+          }
+          var origFn = (typeof cb === "function") ? cb : null;
+          var cbName = __zrNormalizeCb(cb);
+          // Resolve (or create) the emitter object under window[cbName] and
+          // make sure the stdout/stderr sub-emitters exist, like
+          // KernelSU/APatch.
+          var emitter = __zrEmitter(window[cbName]);
           if (!emitter.stdout || typeof emitter.stdout.on !== "function") emitter.stdout = __zrEmitter();
           if (!emitter.stderr || typeof emitter.stderr.on !== "function") emitter.stderr = __zrEmitter();
-          window[cb] = emitter;
+          window[cbName] = emitter;
           var ourCb = "__zrSpawnCb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
           window[ourCb] = function (code, out, err) {
             try { delete window[ourCb]; } catch (e) {}
@@ -291,6 +387,9 @@ internal const val BRIDGE_SHIM = """
             var er = String(err || "").split("\n");
             for (var j = 0; j < er.length; j++) { if (er[j]) { try { emitter.stderr.emit("data", er[j]); } catch (e) {} } }
             try { emitter.emit("exit", code); } catch (e) {}
+            // If the page passed an anonymous callback (not an emitter name),
+            // also deliver the standard exec-style completion tuple to it.
+            if (origFn) { try { origFn(code, out, err); } catch (e) {} }
             if (code !== 0) {
               try {
                 var errObj = new Error(er.join("\n") || ("exit code " + code));
@@ -331,12 +430,13 @@ internal const val BRIDGE_SHIM = """
     // Hide small top navigation bars (back chevron etc.) in every WebUI.
     try {
       var st = document.createElement("style");
-      // Only hide framing chrome (back chevrons / title strips injected by
-      // module templates). Do NOT hide generic .top-bar/.header/.toolbar:
-      // modules like Hybrid Mount use those classes for real page content.
-      st.textContent = ".home-topbar,#iframe-back-btn,.iframe-back-btn{display:none !important}";
+      // Only hide floating back-chevron chrome injected by module templates.
+      // Do NOT hide .home-topbar/.top-bar/.header/.toolbar: modules like
+      // Integrity Box and Hybrid Mount use those classes for real content
+      // and interactive controls (reset/expand buttons).
+      st.textContent = "#iframe-back-btn,.iframe-back-btn{display:none !important}";
       (document.head || document.documentElement).appendChild(st);
-      console.info("[ZAMR] hidden .home-topbar/#iframe-back-btn");
+      console.info("[ZAMR] hidden #iframe-back-btn");
     } catch (e) {
       console.warn("[ZAMR] hide-topbar error: " + e.message);
     }
@@ -345,6 +445,14 @@ internal const val BRIDGE_SHIM = """
         var els = document.querySelectorAll("body *");
         for (var i = 0; i < els.length; i++) {
           var el = els[i];
+          // Never hide elements inside #app: those belong to the module UI
+          // (e.g. small fixed badges/chips) and are content, not chrome.
+          var anc = el, inApp = false;
+          while (anc && anc !== document.body) {
+            if (anc.id === "app") { inApp = true; break; }
+            anc = anc.parentNode;
+          }
+          if (inApp) continue;
           var cs = getComputedStyle(el);
           // Only tiny floating chrome (e.g. back chevrons), never content
           // sections: sticky headers/search bars belong to the module UI.

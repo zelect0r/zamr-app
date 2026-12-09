@@ -28,6 +28,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,11 +50,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
+import androidx.webkit.ServiceWorkerControllerCompat
+import android.content.pm.PackageManager
 import dev.zelect0r.zamr.data.Insets
 import dev.zelect0r.zamr.data.KsuWebUi
 import dev.zelect0r.zamr.data.RootJsBridge
@@ -118,6 +122,10 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
     // Live on-screen DOM diagnostics so the user can report what the page
     // actually computed (text amount, backgrounds, bridge availability).
     var diag by remember { mutableStateOf<String?>(null) }
+    // Opaque WebView background from the user's selected theme surface so
+    // late-painting pages never show the Compose chrome through (KernelSU/
+    // MMRL WebUIs are edge-to-edge and paint their own background).
+    val surfaceColor = MaterialTheme.colorScheme.surface.toArgb()
 
     Scaffold(
         topBar = {},
@@ -143,18 +151,35 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         // Always fetch fresh from our local server: a stale cached
                         // page would lack the injected bridge shim.
                         settings.cacheMode = WebSettings.LOAD_NO_CACHE
-                        // Mirror KernelSU/APatch WebUI base settings.
-                        // Use the viewport width and scale content to fit the screen.
-                        settings.useWideViewPort = true
-                        settings.loadWithOverviewMode = true
-                        // Never force dark mode; respect the page's own styling.
-                        settings.forceDark = WebSettings.FORCE_DARK_OFF
+                        // Also neutralize service-worker caching (e.g. Integrity
+                        // Box registers a SW + Cache API that would otherwise
+                        // serve stale, un-patched pages).
+                        try {
+                            ServiceWorkerControllerCompat.getInstance()
+                                .serviceWorkerWebSettings.cacheMode = WebSettings.LOAD_NO_CACHE
+                        } catch (_: Exception) {}
+                        // Mirror KernelSU/APatch WebUI base settings. The
+                        // viewport meta is always injected, so the explicit
+                        // wide-viewport/overview flags are unnecessary and
+                        // would only shrink+re-scale overflowing pages
+                        // (e.g. Hybrid Mount's swipe carousel).
+                        settings.useWideViewPort = false
+                        settings.loadWithOverviewMode = false
+                        // targetSdk>=33 makes setForceDark a no-op; keep it
+                        // explicit for older WebViews and stay non-algorithmic.
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                            settings.forceDark = WebSettings.FORCE_DARK_OFF
+                        }
+                        settings.setAlgorithmicDarkeningAllowed(false)
                         // Keep the default text zoom.
                         settings.textZoom = 100
-                        // Do not allow mixed HTTP content inside HTTPS pages.
-                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-                        // Transparent background so the Compose theme shows through.
-                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                        // Allow passive http subresources (images/fonts/media)
+                        // inside the synthetic https origin; scripts/iframes/
+                        // XHR stay blocked.
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                        // Opaque background from the user's theme: no more
+                        // dark-through flash for late-painting pages.
+                        setBackgroundColor(surfaceColor)
                         addJavascriptInterface(RootJsBridge(this), "__zamr")
                         webChromeClient = object : WebChromeClient() {
                             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
@@ -320,7 +345,18 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 }
                             }
                         }
-                        loadUrl(KsuWebUi.START_URL)
+                        // Cache-busting token: bumping the app version changes
+                        // this URL, forcing a network fetch through the patching
+                        // asset loader even when a service worker cached the
+                        // previous top-level document.
+                        val versionCode = try {
+                            val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+                            @Suppress("DEPRECATION")
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) pi.longVersionCode.toInt() else pi.versionCode
+                        } catch (_: PackageManager.NameNotFoundException) {
+                            1
+                        }
+                        loadUrl("${KsuWebUi.START_URL}?zr=$versionCode")
                     }
                 },
                 modifier = Modifier.fillMaxSize(),
@@ -330,6 +366,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                     Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
+                        .clickable { diag = null }
                         .background(MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.85f), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
