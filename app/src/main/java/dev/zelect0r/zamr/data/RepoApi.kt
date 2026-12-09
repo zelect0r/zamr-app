@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Lädt den zamr-Modulindex (`json/modules.json`). */
+/** Loads the zamr module index (`json/modules.json`). */
 object RepoApi {
 
     private val json = Json {
@@ -29,10 +29,10 @@ object RepoApi {
                 val index = json.decodeFromString<RepoIndex>(body)
                 OpResult.Success(index)
             } else {
-                OpResult.Failure("HTTP $code von $indexUrl")
+                OpResult.Failure("HTTP $code from $indexUrl")
             }
         } catch (e: Exception) {
-            OpResult.Failure("Index konnte nicht geladen werden: ${e.message}")
+            OpResult.Failure("Could not load index: ${e.message}")
         }
     }
 }

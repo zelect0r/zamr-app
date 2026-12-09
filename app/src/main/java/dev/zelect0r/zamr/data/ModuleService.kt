@@ -5,12 +5,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.zip.ZipInputStream
 
-/** Modul-Operationen (Installieren, Deinstallieren, Aktivieren, Aktionen, Reboot). */
+/** Module operations (install, uninstall, enable, actions, reboot). */
 object ModuleService {
 
-    /** Installiert ein ZIP über `/data/adb/modules_update` (Standard-Mechanismus, Reboot nötig). */
+    /** Installs a ZIP via `/data/adb/modules_update` (standard mechanism, reboot required). */
     suspend fun installZipToModulesUpdate(zipFile: File, moduleId: String): OpResult<String> = withContext(Dispatchers.IO) {
-        if (!zipFile.exists()) return@withContext OpResult.Failure("ZIP-Datei nicht gefunden: ${zipFile.path}")
+        if (!zipFile.exists()) return@withContext OpResult.Failure("ZIP file not found: ${zipFile.path}")
         val target = "/data/adb/modules_update/$moduleId.zip"
         Su.exec(
             """
@@ -23,9 +23,9 @@ object ModuleService {
         )
     }
 
-    /** Direkte Installation ohne Reboot: entpackt das ZIP nach `/data/adb/modules/<id>`. */
+    /** Direct installation without reboot: extracts the ZIP to `/data/adb/modules/<id>`. */
     suspend fun installDirect(zipFile: File, moduleId: String): OpResult<String> = withContext(Dispatchers.IO) {
-        if (!zipFile.exists()) return@withContext OpResult.Failure("ZIP-Datei nicht gefunden: ${zipFile.path}")
+        if (!zipFile.exists()) return@withContext OpResult.Failure("ZIP file not found: ${zipFile.path}")
         Su.exec(
             """
             mkdir -p /data/adb/modules/$moduleId
@@ -42,7 +42,7 @@ object ModuleService {
             """
             rm -rf /data/adb/modules/$moduleId
             rm -f /data/adb/modules_update/$moduleId.zip
-            [ ! -e /data/adb/modules/$moduleId ] && echo "OK entfernt" || echo "WARNUNG: konnte nicht entfernt werden"
+            [ ! -e /data/adb/modules/$moduleId ] && echo "OK removed" || echo "WARNING: could not be removed"
             """.trimIndent(),
             timeoutSeconds = 60,
         )
@@ -57,12 +57,12 @@ object ModuleService {
         }
     }
 
-    /** Führt die Action-Skript des Moduls aus und liefert die Ausgabe. */
+    /** Runs the module's action script and returns its output. */
     suspend fun runAction(moduleId: String): OpResult<String> = withContext(Dispatchers.IO) {
         val script = "/data/adb/modules/$moduleId/action.sh"
         val exists = Su.exec("test -f $script && echo yes", timeoutSeconds = 10)
         if (exists !is OpResult.Success) {
-            return@withContext OpResult.Failure("Modul hat kein action.sh")
+            return@withContext OpResult.Failure("Module has no action.sh")
         }
         Su.exec("sh $script 2>&1", timeoutSeconds = 120)
     }
@@ -71,7 +71,7 @@ object ModuleService {
         Su.exec("reboot", timeoutSeconds = 10)
     }
 
-    /** Liest module.prop direkt aus einem ZIP (für die ZIP-Import-Ansicht). */
+    /** Reads module.prop directly from a ZIP (for the ZIP import view). */
     fun readModulePropFromZip(zipFile: File): Map<String, String> {
         val props = mutableMapOf<String, String>()
         try {

@@ -4,10 +4,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
-/** Führt Shell-Kommandos als root aus. */
+/** Executes shell commands as root. */
 object Su {
 
-    /** Führt `su -c command` aus. Liefert bei Timeout eine Fehler-Operation. */
+    /** Runs `su -c command`. Returns an error operation on timeout. */
     suspend fun exec(command: String, timeoutSeconds: Long = 60): OpResult<String> = withContext(Dispatchers.IO) {
         try {
             val process = ProcessBuilder("su", "-c", command)
@@ -29,11 +29,11 @@ object Su {
                 else OpResult.Failure("Exit-Code $exit", (out.toString() + "\n" + err.toString()).trim())
             }
         } catch (e: Exception) {
-            OpResult.Failure("su nicht verfügbar: ${e.message}")
+            OpResult.Failure("su not available: ${e.message}")
         }
     }
 
-    /** Prüft, ob root-Shell verfügbar ist. */
+    /** Checks whether a root shell is available. */
     suspend fun isRootAvailable(): Boolean {
         val r = exec("id", timeoutSeconds = 10)
         return r is OpResult.Success && r.output?.contains("uid=0") == true

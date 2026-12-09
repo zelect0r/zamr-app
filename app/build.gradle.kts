@@ -23,7 +23,7 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Debug-Signierung für die erste Verteilung; echten Keystore später in CI ersetzen.
+            // Debug signing for the initial release; replace with a real keystore in CI later.
             signingConfig = signingConfigs.getByName("debug")
         }
     }
