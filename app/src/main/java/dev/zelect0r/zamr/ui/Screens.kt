@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerOff
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -44,6 +45,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -209,6 +211,7 @@ private fun RepoList(
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun InstalledList(
     vm: MainViewModel,
     rows: List<ModuleRow>,
@@ -221,52 +224,58 @@ private fun InstalledList(
         EmptyState("No modules installed.")
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(onClick = onRefresh, modifier = Modifier.height(40.dp)) {
-                    Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Refresh")
-                }
-                Spacer(Modifier.width(12.dp))
-                OutlinedButton(onClick = onInstallZip, modifier = Modifier.height(40.dp)) {
-                    Icon(Icons.Default.Add, null, Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Install ZIP")
+    PullToRefreshBox(
+        isRefreshing = vm.state.value.busy != null,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedButton(onClick = onRefresh, modifier = Modifier.height(40.dp)) {
+                        Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Refresh")
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    OutlinedButton(onClick = onInstallZip, modifier = Modifier.height(40.dp)) {
+                        Icon(Icons.Default.Add, null, Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Install ZIP")
+                    }
                 }
             }
-        }
-        items(rows, key = { it.id }) { row ->
-            ModuleCard(
-                row = row,
-                onClick = { onOpenDetail(row.id) },
-                primaryAction = {
-                    if (row.hasWebUi) {
-                        OutlinedButton(onClick = { onOpenWebUi(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                            Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            items(rows, key = { it.id }) { row ->
+                ModuleCard(
+                    row = row,
+                    onClick = { onOpenDetail(row.id) },
+                    primaryAction = {
+                        if (row.hasWebUi) {
+                            OutlinedButton(onClick = { onOpenWebUi(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                                Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
-                    }
-                    if (row.hasAction) {
-                        OutlinedButton(onClick = { vm.runModuleAction(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                            Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (row.hasAction) {
+                            OutlinedButton(onClick = { vm.runModuleAction(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                                Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
-                    }
-                    if (row.isEnabled) {
-                        OutlinedButton(onClick = { vm.setModuleEnabled(row.deviceId, false) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                            Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (row.isEnabled) {
+                            OutlinedButton(onClick = { vm.setModuleEnabled(row.deviceId, false) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                                Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        } else {
+                            Button(onClick = { vm.setModuleEnabled(row.deviceId, true) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                                Text("Enable")
+                            }
                         }
-                    } else {
-                        Button(onClick = { vm.setModuleEnabled(row.deviceId, true) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                            Text("Enable")
-                        }
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
     }
 }
