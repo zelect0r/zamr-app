@@ -290,7 +290,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 super.onPageFinished(view, url)
                                 // Diagnostic: how did the document actually parse?
                                 view?.evaluateJavascript(
-                                    "(function(){var h=document.documentElement.outerHTML||'';return JSON.stringify({scripts:document.scripts.length,shim:typeof window.__zrExec,head:h.slice(0,300),bodyLen:document.body?document.body.innerHTML.length:-1});})()",
+                                    "(function(){var h=document.documentElement.outerHTML||'';var t=(document.body?document.body.innerText:'').replace(/\\s+/g,' ').slice(0,400);return JSON.stringify({scripts:document.scripts.length,shim:typeof window.__zrExec,head:h.slice(0,300),bodyLen:document.body?document.body.innerHTML.length:-1,innerText:t});})()",
                                 ) { value ->
                                     Log.i("ZAMR-WebUI", "parsed $value")
                                 }
