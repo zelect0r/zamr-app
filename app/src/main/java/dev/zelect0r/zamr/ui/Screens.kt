@@ -193,27 +193,16 @@ private fun RepoList(
         isRefreshing = state.loadingRepo,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
-        indicator = {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                CircularProgressIndicator(
-                    modifier = Modifier.padding(top = 12.dp).size(28.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = 3.dp,
-                )
-            }
-        },
     ) {
-        if (state.loadingRepo && rows.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            return@PullToRefreshBox
-        }
-        if (rows.isEmpty() && !state.loadingRepo) {
-            EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
-            return@PullToRefreshBox
-        }
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxSize()) {
+            if (state.loadingRepo && rows.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (rows.isEmpty()) {
+                EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
+            } else {
+                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${rows.size} modules in repo", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }
@@ -235,6 +224,20 @@ private fun RepoList(
                     }
                 },
             )
+            }
+            }
+        }
+        if (state.loadingRepo) {
+            Box(
+                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(64.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 5.dp,
+                )
+            }
         }
     }
 }
@@ -257,17 +260,9 @@ private fun InstalledList(
         isRefreshing = vm.state.value.loadingRepo,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
-        indicator = {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                CircularProgressIndicator(
-                    modifier = Modifier.padding(top = 12.dp).size(28.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = 3.dp,
-                )
-            }
-        },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(rows, key = { it.id }) { row ->
                 ModuleCard(
                     row = row,
@@ -293,6 +288,19 @@ private fun InstalledList(
                             }
                         }
                     },
+                )
+            }
+            }
+        }
+        if (vm.state.value.loadingRepo) {
+            Box(
+                Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(64.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 5.dp,
                 )
             }
         }
