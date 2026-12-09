@@ -12,11 +12,12 @@ import org.json.JSONObject
 /**
  * JavaScript bridge injected into the WebUI WebView.
  *
- * Exposes a synchronous `exec(cmd)` (used by e.g. rdes) as well as the
- * KernelSU-style asynchronous `exec(cmd, params, callback)` API used by
- * Integrity Box and similar WebUIs. The callback is invoked on the UI
- * thread as `window[callback](code, stdout, stderr)` where `code == 0`
- * means success.
+ * Exposes a synchronous [exec1] (used by e.g. rdes) and the KernelSU-style
+ * asynchronous [exec3] API used by Integrity Box and similar WebUIs. The
+ * methods intentionally use distinct names: Android's `addJavascriptInterface`
+ * does not resolve overloaded `@JavascriptInterface` methods reliably. A JS
+ * facade installed in the page (`window.ksu`, `window.kernelsu`, …) dispatches
+ * to [exec1]/[exec3] based on the argument count.
  */
 class RootJsBridge(private val webView: WebView) {
 
@@ -24,8 +25,9 @@ class RootJsBridge(private val webView: WebView) {
         private const val TAG = "ZAMR-WebUI"
     }
 
+    /** Synchronous execution: returns the command output as a string. */
     @JavascriptInterface
-    fun exec(cmd: String): String {
+    fun exec1(cmd: String): String {
         if (cmd.isBlank()) return ""
         val res = runBlocking { Su.exec(cmd, timeoutSeconds = 30) }
         return when (res) {
@@ -35,12 +37,12 @@ class RootJsBridge(private val webView: WebView) {
     }
 
     /**
-     * KernelSU-style call: `exec(cmd, paramsJson, callbackName)`.
+     * KernelSU-style call: `exec3(cmd, paramsJson, callbackName)`.
      * Runs the command on a background thread and reports the result via
      * `window[callbackName](code, stdout, stderr)` on the UI thread.
      */
     @JavascriptInterface
-    fun exec(cmd: String, params: String, callback: String) {
+    fun exec3(cmd: String, params: String, callback: String) {
         if (callback.isBlank()) return
         Thread {
             val (code, out) = runBlocking {

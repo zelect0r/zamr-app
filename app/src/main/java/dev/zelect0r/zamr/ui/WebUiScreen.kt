@@ -38,6 +38,31 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.zelect0r.zamr.data.RootJsBridge
+import java.io.File
+
+/**
+ * Shim injected into WebUI HTML documents: maps the KernelSU-style
+ * `exec(cmd, params, callback)` and the synchronous `exec(cmd)` calls onto
+ * the Java bridge methods [RootJsBridge.exec3]/[RootJsBridge.exec1] based on
+ * the argument count.
+ */
+private const val BRIDGE_SHIM = """
+<script>
+(function () {
+  window.__zrExec = function () {
+    var a = arguments;
+    if (a.length >= 3) {
+      return window.__zamr.exec3(String(a[0]), String(a[1]), String(a[2]));
+    }
+    return window.__zamr.exec1(String(a[0]));
+  };
+  if (!window.ksu) window.ksu = { exec: window.__zrExec };
+  if (!window.kernelsu) window.kernelsu = { exec: window.__zrExec };
+  if (!window.magisk) window.magisk = { exec: window.__zrExec };
+  if (!window.apatch) window.apatch = { exec: window.__zrExec };
+})();
+</script>
+"""
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("SetJavaScriptEnabled", "WebViewClientOnReceivedHttpError")
@@ -74,11 +99,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         settings.allowFileAccess = false
                         settings.allowContentAccess = false
                         settings.mediaPlaybackRequiresUserGesture = false
-                        val bridge = RootJsBridge(this)
-                        addJavascriptInterface(bridge, "magisk")
-                        addJavascriptInterface(bridge, "ksu")
-                        addJavascriptInterface(bridge, "apatch")
-                        addJavascriptInterface(bridge, "kernelsu")
+                        addJavascriptInterface(RootJsBridge(this), "__zamr")
                         webChromeClient = object : WebChromeClient() {
                             override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
                                 Log.w("ZAMR-WebUI", "console [${consoleMessage?.messageLevel()}] ${consoleMessage?.message()}")
@@ -91,6 +112,25 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 request: WebResourceRequest?,
                             ): WebResourceResponse? {
                                 Log.i("ZAMR-WebUI", "request ${request?.url}")
+                                val req = request
+                                if (req != null && req.isForMainFrame && req.url?.host == "127.0.0.1") {
+                                    val path = req.url?.path ?: ""
+                                    val m = Regex("^/([^/]+)(/.*)?$").matchEntire(path)
+                                    if (m != null) {
+                                        val id = m.groupValues[1]
+                                        val rel = m.groupValues[2].ifBlank { "/index.html" }.trimStart('/')
+                                        val f = File(ctx.cacheDir, "webui/$id/$rel")
+                                        if (f.isFile && rel.endsWith(".html")) {
+                                            val html = f.readText()
+                                            val patched = if ("<head" in html) {
+                                                html.replaceFirst("<head", "<head>\n$BRIDGE_SHIM")
+                                            } else {
+                                                BRIDGE_SHIM + "\n" + html
+                                            }
+                                            return WebResourceResponse("text/html", "UTF-8", patched.byteInputStream())
+                                        }
+                                    }
+                                }
                                 return super.shouldInterceptRequest(view, request)
                             }
 
