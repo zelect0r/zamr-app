@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import dev.zelect0r.zamr.data.KsuWebUi
 import dev.zelect0r.zamr.data.RootJsBridge
 import java.io.File
 
@@ -43,6 +44,9 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val state by vm.state.collectAsState()
     val url = state.webUiUrl
+    val assetLoader = remember(moduleId) {
+        KsuWebUi.loaderFor(File(context.cacheDir, "webui/$moduleId"))
+    }
     var loadError by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -88,10 +92,12 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 view: WebView?,
                                 request: WebResourceRequest?,
                             ): WebResourceResponse? {
-                                // Logging only – the bridge shim is injected server-side
-                                // (WebUiServer), so it survives reloads and subframes.
+                                // Serve all assets from the module webroot under the
+                                // synthetic kernelSU origin (WebViewAssetLoader); the
+                                // bridge shim is injected by the path handler.
                                 Log.i("ZAMR-WebUI", "request ${request?.url}")
-                                return null
+                                val reqUrl = request?.url ?: return null
+                                return assetLoader.shouldInterceptRequest(reqUrl)
                             }
 
                             override fun onReceivedError(
@@ -102,6 +108,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 // Ignore sub-resource errors (favicons, assets, …);
                                 // only fail the whole screen for main-frame failures.
                                 if (request?.isForMainFrame == true) {
+                                    Log.w("ZAMR-WebUI", "mainframe error: ${error?.description ?: "?"} code=${error?.errorCode ?: "?"}")
                                     loadError = "Network error: ${error?.description ?: "unknown"}"
                                 }
                             }
@@ -123,8 +130,18 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                             ) {
                                 loadError = "SSL error: ${error?.primaryError ?: "?"}"
                             }
+
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                super.onPageFinished(view, url)
+                                // Diagnostic: how did the document actually parse?
+                                view?.evaluateJavascript(
+                                    "(function(){var h=document.documentElement.outerHTML||'';return JSON.stringify({scripts:document.scripts.length,shim:typeof window.__zrExec,head:h.slice(0,300),bodyLen:document.body?document.body.innerHTML.length:-1});})()",
+                                ) { value ->
+                                    Log.i("ZAMR-WebUI", "parsed $value")
+                                }
+                            }
                         }
-                        loadUrl(url)
+                        loadUrl(KsuWebUi.START_URL)
                     }
                 },
                 modifier = Modifier.fillMaxSize(),

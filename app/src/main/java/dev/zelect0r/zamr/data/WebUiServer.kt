@@ -21,9 +21,9 @@ private const val TAG = "ZAMR-WebUI"
  * callback style is treated as `exec(cmd, callback)`).
  */
 /** Matches `crossorigin` inside link/script tags so it can be stripped. */
-private val CROSSORIGIN_TAG_REGEX = Regex("""(<(?:link|script)\b[^>]*?)\s+crossorigin""")
+internal val CROSSORIGIN_TAG_REGEX = Regex("""(<(?:link|script)\b[^>]*?)\s+crossorigin""")
 
-private const val BRIDGE_SHIM = """
+internal const val BRIDGE_SHIM = """
 
 <script>
 (function () {
@@ -361,20 +361,34 @@ private const val BRIDGE_SHIM = """
       try {
         var d = document.documentElement;
         var b = document.body;
-        var app = document.querySelector(".app");
-        var hv = document.querySelector(".home-view") || document.querySelector(".home-view-status");
+        var app = document.getElementById("app");
         var appStyle = app ? getComputedStyle(app) : null;
+        var cssr = 0, st;
+        if (document.styleSheets) {
+          for (var i = 0; i < document.styleSheets.length; i++) {
+            st = document.styleSheets[i];
+            if (st.ownerNode && st.ownerNode.getAttribute && st.ownerNode.getAttribute("cssr-id")) cssr++;
+          }
+        }
+        var vApp = document.querySelectorAll("[data-v-app]").length;
         console.log("[ZAMR] layout docH=" + (d ? d.scrollHeight : -1)
           + " bodyH=" + (b ? b.scrollHeight : -1)
-          + " app=" + ((app && appStyle) ? (appStyle.height + "/" + appStyle.visibility + "/" + appStyle.display) : "none")
-          + " homeView=" + (hv ? getComputedStyle(hv).height : "none")
+          + " app#=" + (app ? app.children.length : -1)
+          + " appInner=" + (app ? Math.max(0, app.innerHTML.length) : -1)
+          + " cssr=" + cssr
+          + " dataVApp=" + vApp
+          + " appStyle=" + (appStyle ? (appStyle.height + "/" + appStyle.display) : "none")
           + " htmlClass=" + (d ? d.className : "?"));
       } catch (err) {
         console.warn("[ZAMR] layout error: " + err.message);
       }
     }
     setTimeout(__zrReportLayout, 2500);
-    setTimeout(__zrReportLayout, 7000);
+    for (var __zrI = 0; __zrI < 5; __zrI++) {
+      (function (i) {
+        setTimeout(function () { __zrReportLayout(); }, 4000 + i * 2000);
+      })(__zrI);
+    }
     console.info("[ZAMR] shim ready; __zamr=" + hasZamr + "; ksu.exec=" + (typeof window.ksu.exec));
   } catch (e) {
     console.warn("[ZAMR] shim error: " + e.message);
