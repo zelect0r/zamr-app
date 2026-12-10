@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -147,7 +148,11 @@ fun MainTabs(
         }
     }
     LaunchedEffect(repoSearching) {
-        if (repoSearching) searchFocusRequester.requestFocus()
+        if (repoSearching) {
+            searchFocusRequester.requestFocus()
+            delay(150)
+            searchFocusRequester.requestFocus()
+        }
     }
 
     Scaffold(

@@ -107,10 +107,11 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val status = state.terminalStatus
+                val canReboot = state.terminalRebootNeeded
                 Text(
                     when (status) {
                         TerminalStatus.RUNNING -> "Running …"
-                        TerminalStatus.SUCCESS -> "Success – reboot required"
+                        TerminalStatus.SUCCESS -> if (canReboot) "Success – reboot required" else "Success"
                         TerminalStatus.FAILED -> "Failed"
                         null -> ""
                     },
@@ -129,7 +130,7 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
             onClick = onBack) {
                     Text("Close")
                 }
-                if (status == TerminalStatus.SUCCESS) {
+                if (status == TerminalStatus.SUCCESS && canReboot) {
                     Button(onClick = { confirmReboot = true }) {
                         Icon(Icons.Default.RestartAlt, null, Modifier.width(18.dp))
                         Spacer(Modifier.width(8.dp))
