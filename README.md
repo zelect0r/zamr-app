@@ -76,17 +76,25 @@ launches the system installer.
 > Captured on a OnePlus 8T (dark theme). New captures should follow the naming
 > and checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
-| Repo tab | Installed tab | Updates tab |
+| Repo tab | Repo multi-select | Detail with rendered readme |
 | --- | --- | --- |
-| ![Repo tab](screenshots/01-repo-tab.png) | ![Installed tab](screenshots/02-installed-tab.png) | ![Updates tab](screenshots/03-updates-tab.png) |
+| ![Repo tab](screenshots/01-repo.png) | ![Repo multi-select](screenshots/02-repo-multi_select.png) | ![Detail with rendered readme](screenshots/03-detail_card-rendered_readme.png) |
 
-| Settings tab | Logs | Settings updater |
+| Module detail | Category filter | Installed tab |
 | --- | --- | --- |
-| ![Settings tab](screenshots/04-settings-tab.png) | ![Logs](screenshots/05-logs.png) | ![Settings updater](screenshots/06-settings-updater.png) |
+| ![Module detail](screenshots/04-detail_card.png) | ![Category filter](screenshots/05-filter_by_category.png) | ![Installed tab](screenshots/06-installed.png) |
 
-| Module detail | Repo filter | Repo download progress |
+| Installed multi-select | Download progress (detail) | Download progress (installed) |
 | --- | --- | --- |
-| ![Module detail](screenshots/07-module-detail.png) | ![Repo filter](screenshots/08-repo-filter.png) | ![Repo download progress](screenshots/09-repo-download-progress.png) |
+| ![Installed multi-select](screenshots/07-installed-multi_select.png) | ![Download progress](screenshots/08-detail_card-download_progress.png) | ![Download progress](screenshots/09-installed-download_progress.png) |
+
+| Updates tab | Settings: themes & languages | Module logs |
+| --- | --- | --- |
+| ![Updates tab](screenshots/10-updates.png) | ![Settings](screenshots/11-settings-themes-languages.png) | ![Module logs](screenshots/12-module_log.png) |
+
+| Safe mode | App updates & about |
+| --- | --- |
+| ![Safe mode](screenshots/13-safe_mode.png) | ![App updates](screenshots/14-app_updates-about.png) |
 
 ## Support
 
