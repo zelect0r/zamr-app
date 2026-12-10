@@ -58,6 +58,15 @@ update itself: it checks the latest GitHub release (automatically at most every
 SHA-256 digest and signature, shows the changelog, downloads the APK and
 launches the system installer.
 
+## Screenshots
+
+> Screenshots live in [`docs/screenshots/`](docs/screenshots/README.md) — see
+> that folder's README for the exact capture list and naming rules.
+
+| Repo tab | Module details | Logs |
+| --- | --- | --- |
+| ![Repo tab](docs/screenshots/repo-tab-dark.png) | ![Module details](docs/screenshots/module-detail-dark.png) | ![Logs](docs/screenshots/logs-dark.png) |
+
 ## Support
 
 If you find the ZAMR app useful and want to support its development,

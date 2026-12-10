@@ -49,6 +49,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,6 +75,7 @@ import java.util.Locale
 @Composable
 fun SettingsScreen(vm: MainViewModel) {
     val state by vm.state.collectAsState()
+    LaunchedEffect(Unit) { vm.refreshSafeModeStatus() }
     val root = state.rootStatus
     var repoUrl by remember { mutableStateOf(state.repoBaseUrl) }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -245,6 +247,17 @@ fun SettingsScreen(vm: MainViewModel) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (state.safeModeBootCount > 0) {
+                Text(
+                    stringResource(
+                        R.string.settings_safe_mode_boots,
+                        state.safeModeBootCount,
+                        dev.zelect0r.zamr.data.SafeModeGuard.MAX_BOOTS,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             OutlinedButton(
                 onClick = { vm.restoreModules() },
                 modifier = Modifier.fillMaxWidth(),

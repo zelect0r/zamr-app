@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "zamr-app"
 include(":app")
+include(":macrobenchmark")

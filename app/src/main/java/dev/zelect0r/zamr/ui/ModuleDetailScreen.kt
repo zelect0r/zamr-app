@@ -271,27 +271,33 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                     MetaRow(stringResource(R.string.detail_meta_permissions), it.joinToString(", "))
                 }
 
-                repo.readme?.takeIf { it.isNotBlank() }?.let { readme ->
+                val homepage = repo.homepage?.takeIf { it.isNotBlank() }
+                val support = repo.support?.takeIf { it.isNotBlank() }
+                val readme = repo.readme?.takeIf { it.isNotBlank() }
+                val shots = repo.screenshots?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }
+                if (homepage != null || support != null || readme != null || shots != null) {
                     Spacer(Modifier.height(16.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     Spacer(Modifier.height(16.dp))
                     Text(stringResource(R.string.detail_links), fontWeight = FontWeight.SemiBold)
-                    repo.homepage?.takeIf { it.isNotBlank() }?.let {
+                    homepage?.let {
                         Spacer(Modifier.height(8.dp))
                         LinkRow(stringResource(R.string.detail_link_homepage), it)
                     }
-                    repo.support?.takeIf { it.isNotBlank() }?.let {
+                    support?.let {
                         Spacer(Modifier.height(8.dp))
                         LinkRow(stringResource(R.string.detail_link_support), it)
                     }
-                    Spacer(Modifier.height(8.dp))
-                    LinkRow(stringResource(R.string.detail_link_readme), readme)
-                    repo.screenshots?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { shots ->
+                    readme?.let {
+                        Spacer(Modifier.height(8.dp))
+                        LinkRow(stringResource(R.string.detail_link_readme), it)
+                    }
+                    shots?.let {
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.detail_screenshots), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            shots.forEachIndexed { index, url ->
+                            it.forEachIndexed { index, url ->
                                 FilterChip(
                                     selected = false,
                                     onClick = { openUrl(context, url) },

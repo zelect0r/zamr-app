@@ -286,6 +286,7 @@
     <string name="busy_rebooting">Rebooting …</string>
     <string name="dialog_reinstall_download">Download and re-install the latest version? %1$s</string>
     <string name="dialog_reinstall_choose">Choose a ZIP file to re-install. %1$s</string>
+    <string name="settings_safe_mode_boots">Boots since activation: %1$d of %2$d (auto-restore)</string>
     <string name="settings_root_unknown">unknown</string>
     <string name="app_name">ZAMR · Module Manager</string>
 </resources>

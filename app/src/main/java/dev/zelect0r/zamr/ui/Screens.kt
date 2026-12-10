@@ -142,7 +142,7 @@ fun MainTabs(
     val pagerState = rememberPagerState(initialPage = state.selectedTab.ordinal, pageCount = { MainTab.entries.size })
     val scope = rememberCoroutineScope()
 
-    val rows = remember(state) { state.rows }
+    val rows = remember(state.repoModules, state.installed) { state.rows }
     val allCategories = remember(rows) { rows.flatMap { it.categories }.distinct().sorted() }
     val repoRows = remember(rows, repoSearch, categoryFilter, sortMode) {
         val q = repoSearch.trim().lowercase()

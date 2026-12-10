@@ -23,11 +23,14 @@ import dev.zelect0r.zamr.data.ModuleLogs
 import dev.zelect0r.zamr.data.ModuleService
 import dev.zelect0r.zamr.data.OpResult
 import dev.zelect0r.zamr.data.RepoApi
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import dev.zelect0r.zamr.R
 import dev.zelect0r.zamr.data.RepoModule
 import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.RootStatus
+import dev.zelect0r.zamr.data.SafeModeGuard
 import dev.zelect0r.zamr.data.Su
 import dev.zelect0r.zamr.data.UpdateWorker
 import dev.zelect0r.zamr.data.WebUiServer
@@ -68,6 +71,7 @@ private fun normalizeModuleName(s: String): String =
     s.filter { it.isLetterOrDigit() }.lowercase()
 
 /** Combined view for the UI: repo module + installation status. */
+@Immutable
 data class ModuleRow(
     val repo: RepoModule?,
     val installed: InstalledModule?,
@@ -136,6 +140,8 @@ data class UiState(
     val moduleProgress: Map<String, Float> = emptyMap(),
     val installingModules: Set<String> = emptySet(),
     val rebootRequired: Boolean = false,
+    // Safe-mode guard boot counter (bootloop protection)
+    val safeModeBootCount: Int = 0,
     // Install confirmation (compatibility warnings)
     val pendingInstall: PendingInstall? = null,
     // Repo index cache
@@ -735,11 +741,13 @@ class MainViewModel : ViewModel() {
                 "touch \"${'$'}d/disable\"; done; echo done"
             when (val r = Su.exec(command, timeoutSeconds = 60)) {
                 is OpResult.Success -> {
+                    SafeModeGuard.activate()
                     loadInstalled()
                     _state.value = _state.value.copy(
                         busy = null,
                         snackbar = str(R.string.vm_safe_mode_on),
                         rebootRequired = true,
+                        safeModeBootCount = 0,
                     )
                 }
                 is OpResult.Failure -> _state.value = _state.value.copy(
@@ -758,17 +766,30 @@ class MainViewModel : ViewModel() {
                 "[ -f \"${'$'}d/disable\" ] && rm -f \"${'$'}d/disable\"; done; echo done"
             when (val r = Su.exec(command, timeoutSeconds = 60)) {
                 is OpResult.Success -> {
+                    SafeModeGuard.deactivate()
                     loadInstalled()
                     _state.value = _state.value.copy(
                         busy = null,
                         snackbar = str(R.string.vm_reenabled),
                         rebootRequired = true,
+                        safeModeBootCount = 0,
                     )
                 }
                 is OpResult.Failure -> _state.value = _state.value.copy(
                     busy = null,
                     snackbar = str(R.string.vm_reenable_failed, r.message),
                 )
+            }
+        }
+    }
+
+    /** Re-reads the safe-mode boot counter for display. */
+    fun refreshSafeModeStatus() {
+        viewModelScope.launch {
+            val active = SafeModeGuard.isActive()
+            val count = if (active) SafeModeGuard.currentBootCount() else 0
+            if (_state.value.safeModeBootCount != count) {
+                _state.value = _state.value.copy(safeModeBootCount = count)
             }
         }
     }
