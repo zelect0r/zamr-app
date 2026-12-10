@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Annulla</string>
     <string name="common_close">Chiudi</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Dopo</string>
     <string name="common_reboot_question">Riavviare ora?</string>
     <string name="common_reboot_text">È necessario riavviare. Riavviare ora?</string>
-
     <string name="tab_repo">Archivio</string>
     <string name="tab_installed">Installati</string>
     <string name="tab_updates">Aggiornamenti</string>
     <string name="tab_settings">Impostazioni</string>
-
     <string name="repo_exit_selection">Esci dalla selezione</string>
     <string name="repo_install_zip_cd">Installa ZIP</string>
     <string name="repo_select_modules_cd">Seleziona moduli</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Il modulo resta disattivato finché non viene riattivato.</string>
     <string name="dialog_uninstall_question">Disinstallare %1$s?</string>
     <string name="dialog_uninstall_text">Il modulo verrà rimosso dal dispositivo.</string>
-
     <string name="detail_title">Modulo</string>
     <string name="detail_not_found">Modulo non trovato</string>
     <string name="detail_installed_label">Installato</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Collegamenti</string>
     <string name="detail_readme_section">Leggimi</string>
     <string name="detail_reboot_after_uninstall_text">Il modulo è stato disinstallato. È necessario riavviare perché le modifiche abbiano effetto.</string>
-
     <string name="logs_title">Log dei moduli</string>
     <string name="logs_search_placeholder">Cerca nel log</string>
     <string name="logs_all">Tutti</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Ricarica i log</string>
     <string name="logs_empty_content">(il log è vuoto)</string>
     <string name="logs_read_failed">Impossibile leggere il log: %1$s</string>
-
     <string name="settings_appearance">Aspetto</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Usa colori derivati dal tuo sfondo.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Attivare la modalità provvisoria?</string>
     <string name="settings_safe_mode_text">Tutti i moduli installati verranno disattivati ed è necessario riavviare. Puoi riattivarli in seguito qui o nella scheda Installati.</string>
     <string name="settings_disable_all">Disattiva tutti</string>
-
     <string name="upd_update_available_title">Aggiornamento disponibile · v%1$s</string>
     <string name="upd_release_notes">Note di versione</string>
-
     <string name="zip_title">Installa ZIP</string>
     <string name="zip_choose">Installa ZIP: scegli il file ZIP</string>
-
     <string name="terminal_close">Chiudi</string>
-
     <string name="dialog_reboot_changes_text">Le modifiche hanno effetto dopo un riavvio. Riavviare ora?</string>
     <string name="dialog_install_question">Installare %1$s?</string>
     <string name="dialog_compat_checks">I controlli di compatibilità hanno segnalato:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Output dell\'azione</string>
     <string name="welcome_title">Benvenuto in ZAMR</string>
     <string name="welcome_skip">Salta per ora</string>
-
     <string name="vm_up_to_date">Tutto è aggiornato</string>
     <string name="vm_updates_available">%1$d aggiornamento/i disponibile/i</string>
     <string name="vm_offline_cache">Offline: visualizzazione dell\'indice dell\'archivio in cache.</string>
@@ -306,6 +296,7 @@
     <string name="term_session_failed">Impossibile avviare una shell root interattiva.</string>
     <string name="term_success_reboot">Installazione completata: è necessario riavviare perché il modulo abbia effetto.</string>
     <string name="term_failed">Installazione non riuscita.</string>
+    <string name="term_no_root">Nessun accesso root: autorizza ZAMR nelle impostazioni superutente del tuo gestore.</string>
     <string name="term_input_placeholder">Input…</string>
     <string name="common_send">Invia</string>
 </resources>

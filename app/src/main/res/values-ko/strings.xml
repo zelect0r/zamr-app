@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">취소</string>
     <string name="common_close">닫기</string>
@@ -294,6 +294,7 @@
     <string name="term_session_failed">대화형 루트 셸을 시작할 수 없습니다.</string>
     <string name="term_success_reboot">설치가 완료되었습니다. 모듈이 적용되려면 재부팅이 필요합니다.</string>
     <string name="term_failed">설치에 실패했습니다.</string>
+    <string name="term_no_root">루트 액세스가 없습니다. 관리자의 슈퍼유저 설정에서 ZAMR을 허용하세요.</string>
     <string name="term_input_placeholder">입력…</string>
     <string name="common_send">보내기</string>
 </resources>

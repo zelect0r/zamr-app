@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Peruuta</string>
     <string name="common_close">Sulje</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Myöhemmin</string>
     <string name="common_reboot_question">Käynnistetäänkö uudelleen nyt?</string>
     <string name="common_reboot_text">Uudelleenkäynnistys vaaditaan. Käynnistetäänkö uudelleen nyt?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Asennettuna</string>
     <string name="tab_updates">Päivitykset</string>
     <string name="tab_settings">Asetukset</string>
-
     <string name="repo_exit_selection">Poistu valinnasta</string>
     <string name="repo_install_zip_cd">Asenna ZIP</string>
     <string name="repo_select_modules_cd">Valitse moduulit</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Moduuli pysyy poissa käytöstä, kunnes se otetaan uudelleen käyttöön.</string>
     <string name="dialog_uninstall_question">Poistetaanko %1$s:n asennus?</string>
     <string name="dialog_uninstall_text">Moduuli poistetaan laitteesta.</string>
-
     <string name="detail_title">Moduuli</string>
     <string name="detail_not_found">Moduulia ei löytynyt</string>
     <string name="detail_installed_label">Asennettuna</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Linkit</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Moduulin asennus poistettiin. Muutosten voimaantulo vaatii uudelleenkäynnistyksen.</string>
-
     <string name="logs_title">Moduulilokit</string>
     <string name="logs_search_placeholder">Hae lokista</string>
     <string name="logs_all">Kaikki</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Lataa lokit uudelleen</string>
     <string name="logs_empty_content">(loki on tyhjä)</string>
     <string name="logs_read_failed">Lokia ei voitu lukea: %1$s</string>
-
     <string name="settings_appearance">Ulkoasu</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Käytä taustakuvastasi johdettuja värejä.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Otetaanko turvatila käyttöön?</string>
     <string name="settings_safe_mode_text">Kaikki asennetut moduulit poistetaan käytöstä, ja uudelleenkäynnistys vaaditaan. Voit ottaa ne myöhemmin uudelleen käyttöön täältä tai Asennettuna-välilehdeltä.</string>
     <string name="settings_disable_all">Poista kaikki käytöstä</string>
-
     <string name="upd_update_available_title">Päivitys saatavilla · v%1$s</string>
     <string name="upd_release_notes">Julkaisutiedot</string>
-
     <string name="zip_title">Asenna ZIP</string>
     <string name="zip_choose">Asenna ZIP — Valitse ZIP-tiedosto</string>
-
     <string name="terminal_close">Sulje</string>
-
     <string name="dialog_reboot_changes_text">Muutokset tulevat voimaan uudelleenkäynnistyksen jälkeen. Käynnistetäänkö uudelleen nyt?</string>
     <string name="dialog_install_question">Asennetaanko %1$s?</string>
     <string name="dialog_compat_checks">Yhteensopivuustarkistus ilmoitti:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Toiminnon tuloste</string>
     <string name="welcome_title">Tervetuloa ZAMR:iin</string>
     <string name="welcome_skip">Ohita toistaiseksi</string>
-
     <string name="vm_up_to_date">Kaikki on ajan tasalla</string>
     <string name="vm_updates_available">%1$d päivitys(et) saatavilla</string>
     <string name="vm_offline_cache">Offline: näytetään välimuistitettu repo-indeksi.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Interaktiivista root-kuorta ei voitu käynnistää.</string>
     <string name="term_success_reboot">Asennus valmis — laitteen uudelleenkäynnistys tarvitaan, jotta moduuli tulee voimaan.</string>
     <string name="term_failed">Asennus epäonnistui.</string>
+    <string name="term_no_root">Ei root-oikeuksia — salli ZAMR managerisi superkäyttäjäasetuksissa.</string>
     <string name="term_input_placeholder">Syöte…</string>
     <string name="common_send">Lähetä</string>
 </resources>

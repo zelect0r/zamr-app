@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Zrušit</string>
     <string name="common_close">Zavřít</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Později</string>
     <string name="common_reboot_question">Restartovat nyní?</string>
     <string name="common_reboot_text">Je vyžadován restart. Restartovat nyní?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Nainstalované</string>
     <string name="tab_updates">Aktualizace</string>
     <string name="tab_settings">Nastavení</string>
-
     <string name="repo_exit_selection">Ukončit výběr</string>
     <string name="repo_install_zip_cd">Nainstalovat ZIP</string>
     <string name="repo_select_modules_cd">Vybrat moduly</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Modul zůstane zakázaný, dokud nebude znovu povolen.</string>
     <string name="dialog_uninstall_question">Odinstalovat %1$s?</string>
     <string name="dialog_uninstall_text">Modul bude odebrán ze zařízení.</string>
-
     <string name="detail_title">Modul</string>
     <string name="detail_not_found">Modul nebyl nalezen</string>
     <string name="detail_installed_label">Nainstalováno</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Odkazy</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Modul byl odinstalován. Aby se změny projevily, je vyžadován restart.</string>
-
     <string name="logs_title">Protokoly modulů</string>
     <string name="logs_search_placeholder">Hledat v protokolu</string>
     <string name="logs_all">Vše</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Znovu načíst protokoly</string>
     <string name="logs_empty_content">(protokol je prázdný)</string>
     <string name="logs_read_failed">Nepodařilo se přečíst protokol: %1$s</string>
-
     <string name="settings_appearance">Vzhled</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Použít barvy odvozené z vaší tapety.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Povolit nouzový režim?</string>
     <string name="settings_safe_mode_text">Všechny nainstalované moduly budou zakázány a je vyžadován restart. Později je můžete znovu povolit zde nebo na kartě Nainstalované.</string>
     <string name="settings_disable_all">Zakázat vše</string>
-
     <string name="upd_update_available_title">Dostupná aktualizace · v%1$s</string>
     <string name="upd_release_notes">Poznámky k vydání</string>
-
     <string name="zip_title">Nainstalovat ZIP</string>
     <string name="zip_choose">Nainstalovat ZIP — vyberte soubor ZIP</string>
-
     <string name="terminal_close">Zavřít</string>
-
     <string name="dialog_reboot_changes_text">Změny se projeví po restartu. Restartovat nyní?</string>
     <string name="dialog_install_question">Nainstalovat %1$s?</string>
     <string name="dialog_compat_checks">Kontroly kompatibility hlásí:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Výstup akce</string>
     <string name="welcome_title">Vítejte v ZAMR</string>
     <string name="welcome_skip">Přeskočit zatím</string>
-
     <string name="vm_up_to_date">Vše je aktuální</string>
     <string name="vm_updates_available">Dostupných %1$d aktualizace(í)</string>
     <string name="vm_offline_cache">Offline: zobrazuje se uložený index repozitáře.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Nepodařilo se spustit interaktivní root shell.</string>
     <string name="term_success_reboot">Instalace dokončena — je vyžadován restart, aby modul začal platit.</string>
     <string name="term_failed">Instalace se nezdařila.</string>
+    <string name="term_no_root">Žádný přístup root — povolte ZAMR v nastavení superuživatele vašeho správce.</string>
     <string name="term_input_placeholder">Vstup…</string>
     <string name="common_send">Odeslat</string>
 </resources>

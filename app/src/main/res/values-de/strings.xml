@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Abbrechen</string>
     <string name="common_close">Schließen</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Später</string>
     <string name="common_reboot_question">Jetzt neu starten?</string>
     <string name="common_reboot_text">Ein Neustart ist erforderlich. Jetzt neu starten?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Installiert</string>
     <string name="tab_updates">Updates</string>
     <string name="tab_settings">Einstellungen</string>
-
     <string name="repo_exit_selection">Auswahl beenden</string>
     <string name="repo_install_zip_cd">ZIP installieren</string>
     <string name="repo_select_modules_cd">Module auswählen</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Das Modul bleibt deaktiviert, bis es wieder aktiviert wird.</string>
     <string name="dialog_uninstall_question">%1$s deinstallieren?</string>
     <string name="dialog_uninstall_text">Das Modul wird vom Gerät entfernt.</string>
-
     <string name="detail_title">Modul</string>
     <string name="detail_not_found">Modul nicht gefunden</string>
     <string name="detail_installed_label">Installiert</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Links</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Das Modul wurde deinstalliert. Damit die Änderungen wirksam werden, ist ein Neustart erforderlich.</string>
-
     <string name="logs_title">Modul-Logs</string>
     <string name="logs_search_placeholder">Im Log suchen</string>
     <string name="logs_all">Alle</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Logs neu laden</string>
     <string name="logs_empty_content">(Log ist leer)</string>
     <string name="logs_read_failed">Log konnte nicht gelesen werden: %1$s</string>
-
     <string name="settings_appearance">Darstellung</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Farben verwenden, die von deinem Hintergrundbild abgeleitet sind.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Sicherheitsmodus aktivieren?</string>
     <string name="settings_safe_mode_text">Alle installierten Module werden deaktiviert und ein Neustart ist erforderlich. Du kannst sie später hier oder im Tab „Installiert“ wieder aktivieren.</string>
     <string name="settings_disable_all">Alle deaktivieren</string>
-
     <string name="upd_update_available_title">Update verfügbar · v%1$s</string>
     <string name="upd_release_notes">Versionshinweise</string>
-
     <string name="zip_title">ZIP installieren</string>
     <string name="zip_choose">ZIP installieren – ZIP-Datei auswählen</string>
-
     <string name="terminal_close">Schließen</string>
-
     <string name="dialog_reboot_changes_text">Änderungen werden nach einem Neustart wirksam. Jetzt neu starten?</string>
     <string name="dialog_install_question">%1$s installieren?</string>
     <string name="dialog_compat_checks">Kompatibilitätsprüfungen haben Folgendes gemeldet:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Aktionsausgabe</string>
     <string name="welcome_title">Willkommen bei ZAMR</string>
     <string name="welcome_skip">Vorerst überspringen</string>
-
     <string name="vm_up_to_date">Alles ist aktuell</string>
     <string name="vm_updates_available">%1$d Update(s) verfügbar</string>
     <string name="vm_offline_cache">Offline: Der zwischengespeicherte Repo-Index wird angezeigt.</string>
@@ -306,6 +296,7 @@
     <string name="term_session_failed">Interaktive Root-Shell konnte nicht gestartet werden.</string>
     <string name="term_success_reboot">Installation abgeschlossen – für den Effekt ist ein Neustart erforderlich.</string>
     <string name="term_failed">Installation fehlgeschlagen.</string>
+    <string name="term_no_root">Kein Root-Zugriff — erlaube ZAMR in den Superuser-Einstellungen deines Managers.</string>
     <string name="term_input_placeholder">Eingabe…</string>
     <string name="common_send">Senden</string>
 </resources>

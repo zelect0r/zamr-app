@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">İptal</string>
     <string name="common_close">Kapat</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Sonra</string>
     <string name="common_reboot_question">Şimdi yeniden başlatılsın mı?</string>
     <string name="common_reboot_text">Yeniden başlatma gerekli. Şimdi yeniden başlatılsın mı?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Yüklü</string>
     <string name="tab_updates">Güncellemeler</string>
     <string name="tab_settings">Ayarlar</string>
-
     <string name="repo_exit_selection">Seçimden çık</string>
     <string name="repo_install_zip_cd">ZIP kur</string>
     <string name="repo_select_modules_cd">Modülleri seç</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Modül yeniden etkinleştirilene kadar devre dışı kalır.</string>
     <string name="dialog_uninstall_question">%1$s kaldırılsın mı?</string>
     <string name="dialog_uninstall_text">Modül cihazdan kaldırılacak.</string>
-
     <string name="detail_title">Modül</string>
     <string name="detail_not_found">Modül bulunamadı</string>
     <string name="detail_installed_label">Yüklü</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Bağlantılar</string>
     <string name="detail_readme_section">Benioku</string>
     <string name="detail_reboot_after_uninstall_text">Modül kaldırıldı. Değişikliklerin etkili olması için yeniden başlatma gerekli.</string>
-
     <string name="logs_title">Modül günlükleri</string>
     <string name="logs_search_placeholder">Günlükte ara</string>
     <string name="logs_all">Tümü</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Günlükleri yeniden yükle</string>
     <string name="logs_empty_content">(günlük boş)</string>
     <string name="logs_read_failed">Günlük okunamadı: %1$s</string>
-
     <string name="settings_appearance">Görünüm</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Duvar kağıdınızdan türetilen renkleri kullanın.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Güvenli mod etkinleştirilsin mi?</string>
     <string name="settings_safe_mode_text">Tüm yüklü modüller devre dışı bırakılacak ve yeniden başlatma gerekli. Bunları daha sonra buradan veya Yüklü sekmesinden yeniden etkinleştirebilirsiniz.</string>
     <string name="settings_disable_all">Tümünü devre dışı bırak</string>
-
     <string name="upd_update_available_title">Güncelleme mevcut · v%1$s</string>
     <string name="upd_release_notes">Sürüm notları</string>
-
     <string name="zip_title">ZIP kur</string>
     <string name="zip_choose">ZIP kur — ZIP dosyası seçin</string>
-
     <string name="terminal_close">Kapat</string>
-
     <string name="dialog_reboot_changes_text">Değişiklikler yeniden başlatmanın ardından etkili olur. Şimdi yeniden başlatılsın mı?</string>
     <string name="dialog_install_question">%1$s kurulsun mu?</string>
     <string name="dialog_compat_checks">Uyumluluk kontrolleri bildirdi:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Eylem çıktısı</string>
     <string name="welcome_title">ZAMR\'a hoş geldiniz</string>
     <string name="welcome_skip">Şimdilik atla</string>
-
     <string name="vm_up_to_date">Her şey güncel</string>
     <string name="vm_updates_available">%1$d güncelleme mevcut</string>
     <string name="vm_offline_cache">Çevrimdışı: önbelleğe alınmış repo dizini gösteriliyor.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Etkileşimli bir root kabuğu başlatılamadı.</string>
     <string name="term_success_reboot">Kurulum tamamlandı — modülün etkili olması için yeniden başlatma gerekli.</string>
     <string name="term_failed">Kurulum başarısız oldu.</string>
+    <string name="term_no_root">Root erişimi yok — ZAMR\'ı yöneticinizin süper kullanıcı ayarlarında etkinleştirin.</string>
     <string name="term_input_placeholder">Giriş…</string>
     <string name="common_send">Gönder</string>
 </resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Annuleren</string>
     <string name="common_close">Sluiten</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Later</string>
     <string name="common_reboot_question">Nu herstarten?</string>
     <string name="common_reboot_text">Een herstart is vereist. Nu herstarten?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Geïnstalleerd</string>
     <string name="tab_updates">Updates</string>
     <string name="tab_settings">Instellingen</string>
-
     <string name="repo_exit_selection">Selectie verlaten</string>
     <string name="repo_install_zip_cd">ZIP installeren</string>
     <string name="repo_select_modules_cd">Modules selecteren</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">De module blijft uitgeschakeld totdat deze weer wordt ingeschakeld.</string>
     <string name="dialog_uninstall_question">%1$s verwijderen?</string>
     <string name="dialog_uninstall_text">De module wordt van het apparaat verwijderd.</string>
-
     <string name="detail_title">Module</string>
     <string name="detail_not_found">Module niet gevonden</string>
     <string name="detail_installed_label">Geïnstalleerd</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Links</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">De module is verwijderd. Een herstart is vereist om de wijzigingen door te voeren.</string>
-
     <string name="logs_title">Module-logboeken</string>
     <string name="logs_search_placeholder">Zoeken in log</string>
     <string name="logs_all">Alle</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Logboeken herladen</string>
     <string name="logs_empty_content">(log is leeg)</string>
     <string name="logs_read_failed">Log kon niet worden gelezen: %1$s</string>
-
     <string name="settings_appearance">Weergave</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Gebruik kleuren afgeleid van je achtergrondafbeelding.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Veilige modus inschakelen?</string>
     <string name="settings_safe_mode_text">Alle geïnstalleerde modules worden uitgeschakeld en een herstart is vereist. Je kunt ze later hier of op het tabblad Geïnstalleerd weer inschakelen.</string>
     <string name="settings_disable_all">Alles uitschakelen</string>
-
     <string name="upd_update_available_title">Update beschikbaar · v%1$s</string>
     <string name="upd_release_notes">Releaseopmerkingen</string>
-
     <string name="zip_title">ZIP installeren</string>
     <string name="zip_choose">ZIP installeren — kies ZIP-bestand</string>
-
     <string name="terminal_close">Sluiten</string>
-
     <string name="dialog_reboot_changes_text">Wijzigingen gaan in na een herstart. Nu herstarten?</string>
     <string name="dialog_install_question">%1$s installeren?</string>
     <string name="dialog_compat_checks">Compatibiliteitscontroles melden:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Uitvoer van actie</string>
     <string name="welcome_title">Welkom bij ZAMR</string>
     <string name="welcome_skip">Later overslaan</string>
-
     <string name="vm_up_to_date">Alles is up-to-date</string>
     <string name="vm_updates_available">%1$d update(s) beschikbaar</string>
     <string name="vm_offline_cache">Offline: de gecachte repo-index wordt getoond.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Kan geen interactieve root-shell starten.</string>
     <string name="term_success_reboot">Installatie voltooid — een herstart is vereist om de module effect te laten hebben.</string>
     <string name="term_failed">Installatie mislukt.</string>
+    <string name="term_no_root">Geen root-toegang: sta ZAMR toe in de superuser-instellingen van je manager.</string>
     <string name="term_input_placeholder">Invoer…</string>
     <string name="common_send">Verzenden</string>
 </resources>

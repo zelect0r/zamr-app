@@ -1,6 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <!-- Common -->
     <string name="common_cancel">Cancel</string>
     <string name="common_send">Send</string>
     <string name="common_close">Close</string>
@@ -19,14 +18,10 @@
     <string name="common_later">Later</string>
     <string name="common_reboot_question">Reboot now?</string>
     <string name="common_reboot_text">A reboot is required. Reboot now?</string>
-
-    <!-- Tabs -->
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Installed</string>
     <string name="tab_updates">Updates</string>
     <string name="tab_settings">Settings</string>
-
-    <!-- Repo / Installed / Updates lists -->
     <string name="repo_exit_selection">Exit selection</string>
     <string name="repo_install_zip_cd">Install ZIP</string>
     <string name="repo_select_modules_cd">Select modules</string>
@@ -55,8 +50,6 @@
     <string name="dialog_disable_text">The module stays disabled until it is enabled again.</string>
     <string name="dialog_uninstall_question">Uninstall %1$s?</string>
     <string name="dialog_uninstall_text">The module will be removed from the device.</string>
-
-    <!-- Module detail -->
     <string name="detail_title">Module</string>
     <string name="detail_not_found">Module not found</string>
     <string name="detail_installed_label">Installed</string>
@@ -88,8 +81,6 @@
     <string name="detail_links">Links</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">The module was uninstalled. A reboot is required for the changes to take effect.</string>
-
-    <!-- Logs -->
     <string name="logs_title">Module logs</string>
     <string name="logs_search_placeholder">Search in log</string>
     <string name="logs_all">All</string>
@@ -103,8 +94,6 @@
     <string name="logs_reload_cd">Reload logs</string>
     <string name="logs_empty_content">(log is empty)</string>
     <string name="logs_read_failed">Could not read log: %1$s</string>
-
-    <!-- Settings -->
     <string name="settings_appearance">Appearance</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Use colors derived from your wallpaper.</string>
@@ -136,19 +125,11 @@
     <string name="settings_safe_mode_question">Enable safe mode?</string>
     <string name="settings_safe_mode_text">All installed modules will be disabled and a reboot is required. You can re-enable them later here or in the Installed tab.</string>
     <string name="settings_disable_all">Disable all</string>
-
-    <!-- App update dialog -->
     <string name="upd_update_available_title">Update available · v%1$s</string>
     <string name="upd_release_notes">Release notes</string>
-
-    <!-- Install ZIP -->
     <string name="zip_title">Install ZIP</string>
     <string name="zip_choose">Install ZIP — Choose ZIP file</string>
-
-    <!-- Terminal -->
     <string name="terminal_close">Close</string>
-
-    <!-- MainActivity dialogs -->
     <string name="dialog_reboot_changes_text">Changes take effect after a reboot. Reboot now?</string>
     <string name="dialog_install_question">Install %1$s?</string>
     <string name="dialog_compat_checks">Compatibility checks reported:</string>
@@ -156,8 +137,6 @@
     <string name="dialog_action_output">Action output</string>
     <string name="welcome_title">Welcome to ZAMR</string>
     <string name="welcome_skip">Skip for now</string>
-
-    <!-- ViewModel / snackbar messages -->
     <string name="vm_up_to_date">Everything is up to date</string>
     <string name="vm_updates_available">%1$d update(s) available</string>
     <string name="vm_offline_cache">Offline: showing the cached repo index.</string>
@@ -258,6 +237,7 @@
     <string name="term_session_failed">Failed to start an interactive root shell.</string>
     <string name="term_success_reboot">Installation finished — a reboot is required for the module to take effect.</string>
     <string name="term_failed">Installation failed.</string>
+    <string name="term_no_root">No root access — allow ZAMR in your manager\'s superuser settings.</string>
     <string name="term_input_placeholder">Input…</string>
     <string name="term_no_module_prop">No valid module.prop found in the ZIP.</string>
     <string name="term_module_id_line">Module: %1$s (id: %2$s)</string>

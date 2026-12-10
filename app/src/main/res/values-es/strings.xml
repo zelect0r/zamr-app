@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Cancelar</string>
     <string name="common_close">Cerrar</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Más tarde</string>
     <string name="common_reboot_question">¿Reiniciar ahora?</string>
     <string name="common_reboot_text">Es necesario reiniciar. ¿Reiniciar ahora?</string>
-
     <string name="tab_repo">Repositorio</string>
     <string name="tab_installed">Instalado</string>
     <string name="tab_updates">Actualizaciones</string>
     <string name="tab_settings">Ajustes</string>
-
     <string name="repo_exit_selection">Salir de la selección</string>
     <string name="repo_install_zip_cd">Instalar ZIP</string>
     <string name="repo_select_modules_cd">Seleccionar módulos</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">El módulo permanece desactivado hasta que se vuelva a activar.</string>
     <string name="dialog_uninstall_question">¿Desinstalar %1$s?</string>
     <string name="dialog_uninstall_text">El módulo se eliminará del dispositivo.</string>
-
     <string name="detail_title">Módulo</string>
     <string name="detail_not_found">Módulo no encontrado</string>
     <string name="detail_installed_label">Instalado</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Enlaces</string>
     <string name="detail_readme_section">Léeme</string>
     <string name="detail_reboot_after_uninstall_text">El módulo se desinstaló. Es necesario reiniciar para que los cambios surtan efecto.</string>
-
     <string name="logs_title">Registros de módulos</string>
     <string name="logs_search_placeholder">Buscar en el registro</string>
     <string name="logs_all">Todos</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Recargar registros</string>
     <string name="logs_empty_content">(el registro está vacío)</string>
     <string name="logs_read_failed">No se pudo leer el registro: %1$s</string>
-
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Usa colores derivados de tu fondo de pantalla.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">¿Activar el modo seguro?</string>
     <string name="settings_safe_mode_text">Todos los módulos instalados se desactivarán y será necesario reiniciar. Puedes reactivarlos más tarde aquí o en la pestaña Instalado.</string>
     <string name="settings_disable_all">Desactivar todos</string>
-
     <string name="upd_update_available_title">Actualización disponible · v%1$s</string>
     <string name="upd_release_notes">Notas de la versión</string>
-
     <string name="zip_title">Instalar ZIP</string>
     <string name="zip_choose">Instalar ZIP: elegir archivo ZIP</string>
-
     <string name="terminal_close">Cerrar</string>
-
     <string name="dialog_reboot_changes_text">Los cambios surten efecto después de reiniciar. ¿Reiniciar ahora?</string>
     <string name="dialog_install_question">¿Instalar %1$s?</string>
     <string name="dialog_compat_checks">Las comprobaciones de compatibilidad informaron:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Salida de la acción</string>
     <string name="welcome_title">Bienvenido a ZAMR</string>
     <string name="welcome_skip">Omitir por ahora</string>
-
     <string name="vm_up_to_date">Todo está al día</string>
     <string name="vm_updates_available">%1$d actualización(es) disponible(s)</string>
     <string name="vm_offline_cache">Sin conexión: se muestra el índice del repositorio en caché.</string>
@@ -306,6 +296,7 @@
     <string name="term_session_failed">No se pudo iniciar un shell raíz interactivo.</string>
     <string name="term_success_reboot">Instalación finalizada: es necesario reiniciar para que el módulo surta efecto.</string>
     <string name="term_failed">La instalación falló.</string>
+    <string name="term_no_root">Sin acceso root: permite ZAMR en los ajustes de superusuario de tu gestor.</string>
     <string name="term_input_placeholder">Entrada…</string>
     <string name="common_send">Enviar</string>
 </resources>

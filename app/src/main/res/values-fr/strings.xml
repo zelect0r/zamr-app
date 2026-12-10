@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Annuler</string>
     <string name="common_close">Fermer</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Plus tard</string>
     <string name="common_reboot_question">Redémarrer maintenant ?</string>
     <string name="common_reboot_text">Un redémarrage est requis. Redémarrer maintenant ?</string>
-
     <string name="tab_repo">Dépôt</string>
     <string name="tab_installed">Installé</string>
     <string name="tab_updates">Mises à jour</string>
     <string name="tab_settings">Paramètres</string>
-
     <string name="repo_exit_selection">Quitter la sélection</string>
     <string name="repo_install_zip_cd">Installer un ZIP</string>
     <string name="repo_select_modules_cd">Sélectionner les modules</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Le module reste désactivé jusqu\'à sa réactivation.</string>
     <string name="dialog_uninstall_question">Désinstaller %1$s ?</string>
     <string name="dialog_uninstall_text">Le module sera supprimé de l\'appareil.</string>
-
     <string name="detail_title">Module</string>
     <string name="detail_not_found">Module introuvable</string>
     <string name="detail_installed_label">Installé</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Liens</string>
     <string name="detail_readme_section">Lisez-moi</string>
     <string name="detail_reboot_after_uninstall_text">Le module a été désinstallé. Un redémarrage est nécessaire pour que les changements prennent effet.</string>
-
     <string name="logs_title">Journaux de modules</string>
     <string name="logs_search_placeholder">Rechercher dans le journal</string>
     <string name="logs_all">Tout</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Recharger les journaux</string>
     <string name="logs_empty_content">(le journal est vide)</string>
     <string name="logs_read_failed">Impossible de lire le journal : %1$s</string>
-
     <string name="settings_appearance">Apparence</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Utiliser des couleurs dérivées de votre fond d\'écran.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Activer le mode sans échec ?</string>
     <string name="settings_safe_mode_text">Tous les modules installés seront désactivés et un redémarrage est requis. Vous pourrez les réactiver plus tard ici ou dans l\'onglet Installé.</string>
     <string name="settings_disable_all">Tout désactiver</string>
-
     <string name="upd_update_available_title">Mise à jour disponible · v%1$s</string>
     <string name="upd_release_notes">Notes de version</string>
-
     <string name="zip_title">Installer un ZIP</string>
     <string name="zip_choose">Installer un ZIP — choisir le fichier ZIP</string>
-
     <string name="terminal_close">Fermer</string>
-
     <string name="dialog_reboot_changes_text">Les changements prendront effet après un redémarrage. Redémarrer maintenant ?</string>
     <string name="dialog_install_question">Installer %1$s ?</string>
     <string name="dialog_compat_checks">Les vérifications de compatibilité ont signalé :</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Sortie de l\'action</string>
     <string name="welcome_title">Bienvenue sur ZAMR</string>
     <string name="welcome_skip">Passer pour l\'instant</string>
-
     <string name="vm_up_to_date">Tout est à jour</string>
     <string name="vm_updates_available">%1$d mise(s) à jour disponible(s)</string>
     <string name="vm_offline_cache">Hors ligne : affichage de l\'index du dépôt en cache.</string>
@@ -306,6 +296,7 @@
     <string name="term_session_failed">Impossible de démarrer un shell racine interactif.</string>
     <string name="term_success_reboot">Installation terminée — un redémarrage est requis pour que le module prenne effet.</string>
     <string name="term_failed">L\'installation a échoué.</string>
+    <string name="term_no_root">Pas d\'accès root — autorisez ZAMR dans les paramètres superutilisateur de votre gestionnaire.</string>
     <string name="term_input_placeholder">Saisie…</string>
     <string name="common_send">Envoyer</string>
 </resources>

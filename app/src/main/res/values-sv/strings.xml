@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Avbryt</string>
     <string name="common_close">Stäng</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Senare</string>
     <string name="common_reboot_question">Starta om nu?</string>
     <string name="common_reboot_text">En omstart krävs. Starta om nu?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Installerat</string>
     <string name="tab_updates">Uppdateringar</string>
     <string name="tab_settings">Inställningar</string>
-
     <string name="repo_exit_selection">Avsluta markering</string>
     <string name="repo_install_zip_cd">Installera ZIP</string>
     <string name="repo_select_modules_cd">Välj moduler</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Modulen förblir inaktiverad tills den aktiveras igen.</string>
     <string name="dialog_uninstall_question">Avinstallera %1$s?</string>
     <string name="dialog_uninstall_text">Modulen kommer att tas bort från enheten.</string>
-
     <string name="detail_title">Modul</string>
     <string name="detail_not_found">Modulen hittades inte</string>
     <string name="detail_installed_label">Installerat</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Länkar</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Modulen avinstallerades. En omstart krävs för att ändringarna ska träda i kraft.</string>
-
     <string name="logs_title">Modulloggar</string>
     <string name="logs_search_placeholder">Sök i loggen</string>
     <string name="logs_all">Alla</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Ladda om loggar</string>
     <string name="logs_empty_content">(loggen är tom)</string>
     <string name="logs_read_failed">Kunde inte läsa loggen: %1$s</string>
-
     <string name="settings_appearance">Utseende</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Använd färger som härrör från din bakgrundsbild.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Aktivera säkert läge?</string>
     <string name="settings_safe_mode_text">Alla installerade moduler kommer att inaktiveras och en omstart krävs. Du kan återaktivera dem senare här eller under fliken Installerat.</string>
     <string name="settings_disable_all">Inaktivera alla</string>
-
     <string name="upd_update_available_title">Uppdatering tillgänglig · v%1$s</string>
     <string name="upd_release_notes">Versionsinformation</string>
-
     <string name="zip_title">Installera ZIP</string>
     <string name="zip_choose">Installera ZIP — Välj ZIP-fil</string>
-
     <string name="terminal_close">Stäng</string>
-
     <string name="dialog_reboot_changes_text">Ändringar träder i kraft efter en omstart. Starta om nu?</string>
     <string name="dialog_install_question">Installera %1$s?</string>
     <string name="dialog_compat_checks">Kompatibilitetskontrollen rapporterade:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Åtgärdens utdata</string>
     <string name="welcome_title">Välkommen till ZAMR</string>
     <string name="welcome_skip">Hoppa över för nu</string>
-
     <string name="vm_up_to_date">Allt är uppdaterat</string>
     <string name="vm_updates_available">%1$d uppdatering(ar) tillgänglig(a)</string>
     <string name="vm_offline_cache">Offline: visar cachad repo-index.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Kunde inte starta ett interaktivt root-skal.</string>
     <string name="term_success_reboot">Installationen slutförd — en omstart krävs för att modulen ska få effekt.</string>
     <string name="term_failed">Installationen misslyckades.</string>
+    <string name="term_no_root">Ingen root-åtkomst — tillåt ZAMR i din managers superanvändarinställningar.</string>
     <string name="term_input_placeholder">Indata…</string>
     <string name="common_send">Skicka</string>
 </resources>

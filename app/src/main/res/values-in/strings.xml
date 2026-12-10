@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Batal</string>
     <string name="common_close">Tutup</string>
@@ -294,6 +294,7 @@
     <string name="term_session_failed">Gagal memulai shell root interaktif.</string>
     <string name="term_success_reboot">Pemasangan selesai — diperlukan mulai ulang agar modul berlaku.</string>
     <string name="term_failed">Pemasangan gagal.</string>
+    <string name="term_no_root">Tidak ada akses root — izinkan ZAMR di setelan pengguna super manajer Anda.</string>
     <string name="term_input_placeholder">Masukan…</string>
     <string name="common_send">Kirim</string>
 </resources>

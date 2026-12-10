@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">取消</string>
     <string name="common_close">关闭</string>
@@ -294,6 +294,7 @@
     <string name="term_session_failed">无法启动交互式 root 终端。</string>
     <string name="term_success_reboot">安装已完成 — 模块生效需要重启。</string>
     <string name="term_failed">安装失败。</string>
+    <string name="term_no_root">没有 root 权限 — 请在管理器的超级用户设置中允许 ZAMR。</string>
     <string name="term_input_placeholder">输入…</string>
     <string name="common_send">发送</string>
 </resources>

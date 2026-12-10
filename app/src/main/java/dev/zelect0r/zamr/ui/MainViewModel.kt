@@ -625,14 +625,31 @@ class MainViewModel : ViewModel() {
                 // After the download (progress bar), the install runs visibly in the
                 // terminal screen with a live interactive shell (stdin open), so
                 // modules that prompt for input during installation can be answered.
+                // Verify root is actually available before handing over to the
+                // interactive shell; otherwise the copy will fail with a
+                // generic "Installation failed" error.
+                val rootCheck = Su.exec("id", timeoutSeconds = 10)
+                val rootOk = rootCheck is OpResult.Success && rootCheck.output?.contains("uid=0") == true
+
                 openTerminal("Installing · $moduleId", rebootNeeded = true)
                 terminalAppend(str(R.string.term_installing, moduleId))
+                if (!rootOk) {
+                    Log.w("ZAMR-Install", "$moduleId: root unavailable for install")
+                    terminalAppend(str(R.string.term_no_root))
+                    loadInstalled()
+                    setModuleProgress(moduleId, null, installing = false)
+                    terminalFinish(TerminalStatus.FAILED)
+                    return "no root access"
+                }
                 runInteractive(
                     """
+                    set -e
+                    echo ROOT_UID=$(id -u)
                     mkdir -p /data/adb/modules_update
+                    rm -f /data/adb/modules_update/$moduleId.zip
                     cat '${zip.path}' > /data/adb/modules_update/$moduleId.zip
                     chmod 644 /data/adb/modules_update/$moduleId.zip
-                    ls -l /data/adb/modules_update/$moduleId.zip
+                    [ -f /data/adb/modules_update/$moduleId.zip ] && echo INSTALL_OK || { echo INSTALL_FAILED; exit 1; }
                     """.trimIndent(),
                 ) { ok ->
                     loadInstalled()

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Annuller</string>
     <string name="common_close">Luk</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Senere</string>
     <string name="common_reboot_question">Genstart nu?</string>
     <string name="common_reboot_text">En genstart er nødvendig. Genstart nu?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Installeret</string>
     <string name="tab_updates">Opdateringer</string>
     <string name="tab_settings">Indstillinger</string>
-
     <string name="repo_exit_selection">Afslut markering</string>
     <string name="repo_install_zip_cd">Installér ZIP</string>
     <string name="repo_select_modules_cd">Vælg moduler</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Modulet forbliver deaktiveret, indtil det aktiveres igen.</string>
     <string name="dialog_uninstall_question">Afinstallér %1$s?</string>
     <string name="dialog_uninstall_text">Modulet fjernes fra enheden.</string>
-
     <string name="detail_title">Modul</string>
     <string name="detail_not_found">Modul ikke fundet</string>
     <string name="detail_installed_label">Installeret</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Links</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Modulet blev afinstalleret. En genstart er nødvendig, for at ændringerne træder i kraft.</string>
-
     <string name="logs_title">Modullogs</string>
     <string name="logs_search_placeholder">Søg i log</string>
     <string name="logs_all">Alle</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Genindlæs logs</string>
     <string name="logs_empty_content">(loggen er tom)</string>
     <string name="logs_read_failed">Kunne ikke læse log: %1$s</string>
-
     <string name="settings_appearance">Udseende</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Brug farver afledt af din baggrund.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Aktivér sikker tilstand?</string>
     <string name="settings_safe_mode_text">Alle installerede moduler vil blive deaktiveret, og en genstart er nødvendig. Du kan genaktivere dem senere her eller under fanen Installeret.</string>
     <string name="settings_disable_all">Deaktivér alle</string>
-
     <string name="upd_update_available_title">Opdatering tilgængelig · v%1$s</string>
     <string name="upd_release_notes">Udgivelsesnoter</string>
-
     <string name="zip_title">Installér ZIP</string>
     <string name="zip_choose">Installér ZIP — Vælg ZIP-fil</string>
-
     <string name="terminal_close">Luk</string>
-
     <string name="dialog_reboot_changes_text">Ændringer træder i kraft efter en genstart. Genstart nu?</string>
     <string name="dialog_install_question">Installér %1$s?</string>
     <string name="dialog_compat_checks">Kompatibilitetskontrollen rapporterede:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Handlingens output</string>
     <string name="welcome_title">Velkommen til ZAMR</string>
     <string name="welcome_skip">Spring over for nu</string>
-
     <string name="vm_up_to_date">Alt er opdateret</string>
     <string name="vm_updates_available">%1$d opdatering(er) tilgængelig(e)</string>
     <string name="vm_offline_cache">Offline: viser cachelagret repo-indeks.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Kunne ikke starte en interaktiv root-shell.</string>
     <string name="term_success_reboot">Installation fuldført — en genstart er nødvendig for at modulet får virkning.</string>
     <string name="term_failed">Installation mislykkedes.</string>
+    <string name="term_no_root">Ingen root-adgang — tillad ZAMR i din managers superbruger-indstillinger.</string>
     <string name="term_input_placeholder">Input…</string>
     <string name="common_send">Send</string>
 </resources>

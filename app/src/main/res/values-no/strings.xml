@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Avbryt</string>
     <string name="common_close">Lukk</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Senere</string>
     <string name="common_reboot_question">Start på nytt nå?</string>
     <string name="common_reboot_text">En omstart er nødvendig. Start på nytt nå?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Installert</string>
     <string name="tab_updates">Oppdateringer</string>
     <string name="tab_settings">Innstillinger</string>
-
     <string name="repo_exit_selection">Avslutt valg</string>
     <string name="repo_install_zip_cd">Installer ZIP</string>
     <string name="repo_select_modules_cd">Velg moduler</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Modulen forblir deaktivert til den aktiveres igjen.</string>
     <string name="dialog_uninstall_question">Avinstaller %1$s?</string>
     <string name="dialog_uninstall_text">Modulen vil bli fjernet fra enheten.</string>
-
     <string name="detail_title">Modul</string>
     <string name="detail_not_found">Modul ikke funnet</string>
     <string name="detail_installed_label">Installert</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Lenker</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Modulen ble avinstallert. En omstart er nødvendig for at endringene skal tre i kraft.</string>
-
     <string name="logs_title">Modullogger</string>
     <string name="logs_search_placeholder">Søk i loggen</string>
     <string name="logs_all">Alle</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Last inn logger på nytt</string>
     <string name="logs_empty_content">(loggen er tom)</string>
     <string name="logs_read_failed">Kunne ikke lese loggen: %1$s</string>
-
     <string name="settings_appearance">Utseende</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Bruk farger utledet fra bakgrunnsbildet ditt.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Aktiver sikker modus?</string>
     <string name="settings_safe_mode_text">Alle installerte moduler vil bli deaktivert, og en omstart er nødvendig. Du kan reaktivere dem senere her eller i fanen Installert.</string>
     <string name="settings_disable_all">Deaktiver alle</string>
-
     <string name="upd_update_available_title">Oppdatering tilgjengelig · v%1$s</string>
     <string name="upd_release_notes">Utgivelsesnotater</string>
-
     <string name="zip_title">Installer ZIP</string>
     <string name="zip_choose">Installer ZIP — Velg ZIP-fil</string>
-
     <string name="terminal_close">Lukk</string>
-
     <string name="dialog_reboot_changes_text">Endringer trer i kraft etter en omstart. Start på nytt nå?</string>
     <string name="dialog_install_question">Installer %1$s?</string>
     <string name="dialog_compat_checks">Kompatibilitetssjekken rapporterte:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Handlingens utdata</string>
     <string name="welcome_title">Velkommen til ZAMR</string>
     <string name="welcome_skip">Hopp over for nå</string>
-
     <string name="vm_up_to_date">Alt er oppdatert</string>
     <string name="vm_updates_available">%1$d oppdatering(er) tilgjengelig(e)</string>
     <string name="vm_offline_cache">Offline: viser mellomlagret repo-indeks.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Kunne ikke starte et interaktivt root-skall.</string>
     <string name="term_success_reboot">Installasjon fullført — omstart kreves for at modulen skal tre i kraft.</string>
     <string name="term_failed">Installasjonen mislyktes.</string>
+    <string name="term_no_root">Ingen root-tilgang — tillat ZAMR i din managers superbrukerinnstillinger.</string>
     <string name="term_input_placeholder">Inndata…</string>
     <string name="common_send">Send</string>
 </resources>

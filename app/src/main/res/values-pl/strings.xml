@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Anuluj</string>
     <string name="common_close">Zamknij</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Później</string>
     <string name="common_reboot_question">Uruchomić teraz?</string>
     <string name="common_reboot_text">Wymagany jest restart. Uruchomić teraz?</string>
-
     <string name="tab_repo">Repo</string>
     <string name="tab_installed">Zainstalowane</string>
     <string name="tab_updates">Aktualizacje</string>
     <string name="tab_settings">Ustawienia</string>
-
     <string name="repo_exit_selection">Wyjdź z zaznaczenia</string>
     <string name="repo_install_zip_cd">Zainstaluj ZIP</string>
     <string name="repo_select_modules_cd">Wybierz moduły</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Moduł pozostanie wyłączony, dopóki nie zostanie ponownie włączony.</string>
     <string name="dialog_uninstall_question">Odinstalować %1$s?</string>
     <string name="dialog_uninstall_text">Moduł zostanie usunięty z urządzenia.</string>
-
     <string name="detail_title">Moduł</string>
     <string name="detail_not_found">Nie znaleziono modułu</string>
     <string name="detail_installed_label">Zainstalowano</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Linki</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Moduł został odinstalowany. Aby zmiany zaczęły obowiązywać, wymagany jest restart.</string>
-
     <string name="logs_title">Logi modułów</string>
     <string name="logs_search_placeholder">Szukaj w logu</string>
     <string name="logs_all">Wszystkie</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Wczytaj logi ponownie</string>
     <string name="logs_empty_content">(log jest pusty)</string>
     <string name="logs_read_failed">Nie udało się odczytać logu: %1$s</string>
-
     <string name="settings_appearance">Wygląd</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Użyj kolorów pochodzących z Twojej tapety.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Włączyć tryb bezpieczeństwa?</string>
     <string name="settings_safe_mode_text">Wszystkie zainstalowane moduły zostaną wyłączone i wymagany będzie restart. Możesz je później ponownie włączyć tutaj lub w zakładce Zainstalowane.</string>
     <string name="settings_disable_all">Wyłącz wszystko</string>
-
     <string name="upd_update_available_title">Dostępna aktualizacja · v%1$s</string>
     <string name="upd_release_notes">Notatki wydania</string>
-
     <string name="zip_title">Zainstaluj ZIP</string>
     <string name="zip_choose">Zainstaluj ZIP — wybierz plik ZIP</string>
-
     <string name="terminal_close">Zamknij</string>
-
     <string name="dialog_reboot_changes_text">Zmiany zaczną obowiązywać po restarcie. Uruchomić teraz?</string>
     <string name="dialog_install_question">Zainstaluj %1$s?</string>
     <string name="dialog_compat_checks">Kontrole zgodności zgłosiły:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Wynik działania</string>
     <string name="welcome_title">Witaj w ZAMR</string>
     <string name="welcome_skip">Pomiń na razie</string>
-
     <string name="vm_up_to_date">Wszystko jest aktualne</string>
     <string name="vm_updates_available">Dostępne %1$d aktualizacja(e/acje)</string>
     <string name="vm_offline_cache">Offline: wyświetlany jest zapisany indeks repozytorium.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Nie udało się uruchomić interaktywnej powłoki root.</string>
     <string name="term_success_reboot">Instalacja zakończona — wymagany jest restart, aby moduł zadziałał.</string>
     <string name="term_failed">Instalacja nie powiodła się.</string>
+    <string name="term_no_root">Brak dostępu root — zezwól ZAMR w ustawieniach superużytkownika w menedżerze.</string>
     <string name="term_input_placeholder">Wprowadź…</string>
     <string name="common_send">Wyślij</string>
 </resources>

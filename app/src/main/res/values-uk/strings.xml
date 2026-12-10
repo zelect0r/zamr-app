@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Скасувати</string>
     <string name="common_close">Закрити</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Пізніше</string>
     <string name="common_reboot_question">Перезавантажити зараз?</string>
     <string name="common_reboot_text">Потрібне перезавантаження. Перезавантажити зараз?</string>
-
     <string name="tab_repo">Репозиторій</string>
     <string name="tab_installed">Встановлені</string>
     <string name="tab_updates">Оновлення</string>
     <string name="tab_settings">Налаштування</string>
-
     <string name="repo_exit_selection">Вийти з вибору</string>
     <string name="repo_install_zip_cd">Встановити ZIP</string>
     <string name="repo_select_modules_cd">Вибрати модулі</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Модуль залишиться вимкненим, поки його знову не ввімкнуть.</string>
     <string name="dialog_uninstall_question">Видалити %1$s?</string>
     <string name="dialog_uninstall_text">Модуль буде видалено з пристрою.</string>
-
     <string name="detail_title">Модуль</string>
     <string name="detail_not_found">Модуль не знайдено</string>
     <string name="detail_installed_label">Встановлено</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Посилання</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Модуль видалено. Щоб зміни набрали чинності, потрібне перезавантаження.</string>
-
     <string name="logs_title">Журнали модулів</string>
     <string name="logs_search_placeholder">Пошук у журналі</string>
     <string name="logs_all">Усі</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Перезавантажити журнали</string>
     <string name="logs_empty_content">(журнал порожній)</string>
     <string name="logs_read_failed">Не вдалося прочитати журнал: %1$s</string>
-
     <string name="settings_appearance">Зовнішній вигляд</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Використовувати кольори, отримані з ваших шпалер.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Увімкнути безпечний режим?</string>
     <string name="settings_safe_mode_text">Усі встановлені модулі будуть вимкнені, і знадобиться перезавантаження. Ви зможете знову ввімкнути їх пізніше тут або на вкладці «Встановлені».</string>
     <string name="settings_disable_all">Вимкнути все</string>
-
     <string name="upd_update_available_title">Доступне оновлення · v%1$s</string>
     <string name="upd_release_notes">Примітки до випуску</string>
-
     <string name="zip_title">Встановити ZIP</string>
     <string name="zip_choose">Встановити ZIP — виберіть файл ZIP</string>
-
     <string name="terminal_close">Закрити</string>
-
     <string name="dialog_reboot_changes_text">Зміни наберуть чинності після перезавантаження. Перезавантажити зараз?</string>
     <string name="dialog_install_question">Встановити %1$s?</string>
     <string name="dialog_compat_checks">Перевірки сумісності повідомили:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Результат виконання дії</string>
     <string name="welcome_title">Ласкаво просимо до ZAMR</string>
     <string name="welcome_skip">Пропустити поки що</string>
-
     <string name="vm_up_to_date">Усе актуально</string>
     <string name="vm_updates_available">Доступно %1$d оновлення</string>
     <string name="vm_offline_cache">Офлайн: показано кешований індекс репозиторію.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Не вдалося запустити інтерактивний root-шелл.</string>
     <string name="term_success_reboot">Установлення завершено — для застосування модуля потрібне перезавантаження.</string>
     <string name="term_failed">Помилка встановлення.</string>
+    <string name="term_no_root">Немає root-доступу — дозвольте ZAMR у налаштуваннях суперкористувача вашого менеджера.</string>
     <string name="term_input_placeholder">Введення…</string>
     <string name="common_send">Надіслати</string>
 </resources>

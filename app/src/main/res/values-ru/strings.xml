@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="common_cancel">Отмена</string>
     <string name="common_close">Закрыть</string>
@@ -17,12 +17,10 @@
     <string name="common_later">Позже</string>
     <string name="common_reboot_question">Перезагрузить сейчас?</string>
     <string name="common_reboot_text">Требуется перезагрузка. Перезагрузить сейчас?</string>
-
     <string name="tab_repo">Репозиторий</string>
     <string name="tab_installed">Установленные</string>
     <string name="tab_updates">Обновления</string>
     <string name="tab_settings">Настройки</string>
-
     <string name="repo_exit_selection">Выйти из выбора</string>
     <string name="repo_install_zip_cd">Установить ZIP</string>
     <string name="repo_select_modules_cd">Выбрать модули</string>
@@ -51,7 +49,6 @@
     <string name="dialog_disable_text">Модуль останется выключенным, пока его снова не включат.</string>
     <string name="dialog_uninstall_question">Удалить %1$s?</string>
     <string name="dialog_uninstall_text">Модуль будет удалён с устройства.</string>
-
     <string name="detail_title">Модуль</string>
     <string name="detail_not_found">Модуль не найден</string>
     <string name="detail_installed_label">Установлено</string>
@@ -83,7 +80,6 @@
     <string name="detail_links">Ссылки</string>
     <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">Модуль удалён. Чтобы изменения вступили в силу, требуется перезагрузка.</string>
-
     <string name="logs_title">Журналы модулей</string>
     <string name="logs_search_placeholder">Поиск в журнале</string>
     <string name="logs_all">Все</string>
@@ -97,7 +93,6 @@
     <string name="logs_reload_cd">Перезагрузить журналы</string>
     <string name="logs_empty_content">(журнал пуст)</string>
     <string name="logs_read_failed">Не удалось прочитать журнал: %1$s</string>
-
     <string name="settings_appearance">Внешний вид</string>
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Использовать цвета, полученные из ваших обоев.</string>
@@ -129,15 +124,11 @@
     <string name="settings_safe_mode_question">Включить безопасный режим?</string>
     <string name="settings_safe_mode_text">Все установленные модули будут отключены, и потребуется перезагрузка. Вы сможете снова включить их позже здесь или на вкладке «Установленные»</string>
     <string name="settings_disable_all">Отключить все</string>
-
     <string name="upd_update_available_title">Доступно обновление · v%1$s</string>
     <string name="upd_release_notes">Примечания к выпуску</string>
-
     <string name="zip_title">Установить ZIP</string>
     <string name="zip_choose">Установить ZIP — выберите файл ZIP</string>
-
     <string name="terminal_close">Закрыть</string>
-
     <string name="dialog_reboot_changes_text">Изменения вступят в силу после перезагрузки. Перезагрузить сейчас?</string>
     <string name="dialog_install_question">Установить %1$s?</string>
     <string name="dialog_compat_checks">Проверки совместимости сообщили:</string>
@@ -145,7 +136,6 @@
     <string name="dialog_action_output">Результат выполнения действия</string>
     <string name="welcome_title">Добро пожаловать в ZAMR</string>
     <string name="welcome_skip">Пропустить пока</string>
-
     <string name="vm_up_to_date">Всё актуально</string>
     <string name="vm_updates_available">Доступно %1$d обновление(я/й)</string>
     <string name="vm_offline_cache">Офлайн: показан кэшированный индекс репозитория.</string>
@@ -304,6 +294,7 @@
     <string name="term_session_failed">Не удалось запустить интерактивный root-шелл.</string>
     <string name="term_success_reboot">Установка завершена — для применения модуля требуется перезагрузка.</string>
     <string name="term_failed">Сбой установки.</string>
+    <string name="term_no_root">Нет root-доступа — разрешите ZAMR в настройках суперпользователя вашего менеджера.</string>
     <string name="term_input_placeholder">Ввод…</string>
     <string name="common_send">Отправить</string>
 </resources>
