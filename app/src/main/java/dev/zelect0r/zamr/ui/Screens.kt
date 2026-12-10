@@ -161,10 +161,12 @@ fun MainTabs(
     }
     val installedRows = remember(repoRows) { repoRows.filter { it.isInstalled } }
     val updatesRows = remember(rows) { rows.filter { it.updateAvailable } }
-    val selectableRows = when (tab) {
-        MainTab.REPO -> repoRows.filter { it.repo != null }
-        MainTab.INSTALLED -> installedRows
-        else -> emptyList()
+    val selectableRows = remember(tab, repoRows, installedRows) {
+        when (tab) {
+            MainTab.REPO -> repoRows.filter { it.repo != null }
+            MainTab.INSTALLED -> installedRows
+            else -> emptyList()
+        }
     }
 
     fun exitSelection() {
@@ -436,6 +438,7 @@ fun MainTabs(
                         onStartSelection = { id -> selecting = true; selectedIds = setOf(id) },
                         moduleProgress = state.moduleProgress,
                         installingModules = state.installingModules,
+                        safeModeActive = state.installed.isNotEmpty() && state.installed.all { !it.enabled },
                         onOpenDetail = onOpenDetail,
                         onOpenWebUi = onOpenWebUi,
                         onRefresh = { vm.refreshAndNotify() },
@@ -673,6 +676,7 @@ private fun InstalledList(
     onStartSelection: (String) -> Unit,
     moduleProgress: Map<String, Float>,
     installingModules: Set<String>,
+    safeModeActive: Boolean,
     onOpenDetail: (String) -> Unit,
     onOpenWebUi: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -707,6 +711,30 @@ private fun InstalledList(
     ) {
         Box(Modifier.fillMaxSize()) {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (safeModeActive) {
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "Safe mode active — all modules are disabled.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = { vm.restoreModules() }) {
+                                Text("Re-enable all", color = MaterialTheme.colorScheme.onErrorContainer)
+                            }
+                        }
+                    }
+                }
+            }
             items(rows, key = { it.id }) { row ->
                 ModuleCard(
                     row = row,

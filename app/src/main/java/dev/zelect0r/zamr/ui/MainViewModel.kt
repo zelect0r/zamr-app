@@ -749,6 +749,29 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Inverse of safe mode: removes the `disable` flag from every module. */
+    fun restoreModules() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(busy = "Re-enabling modules…")
+            val command = "for d in /data/adb/modules/*/; do " +
+                "[ -f \"${'$'}d/disable\" ] && rm -f \"${'$'}d/disable\"; done; echo done"
+            when (val r = Su.exec(command, timeoutSeconds = 60)) {
+                is OpResult.Success -> {
+                    loadInstalled()
+                    _state.value = _state.value.copy(
+                        busy = null,
+                        snackbar = "Modules re-enabled. A reboot is required.",
+                        rebootRequired = true,
+                    )
+                }
+                is OpResult.Failure -> _state.value = _state.value.copy(
+                    busy = null,
+                    snackbar = "Re-enable failed: ${r.message}",
+                )
+            }
+        }
+    }
+
     fun consumeRebootRequired() {
         if (!_state.value.rebootRequired) return
         _state.value = _state.value.copy(rebootRequired = false)

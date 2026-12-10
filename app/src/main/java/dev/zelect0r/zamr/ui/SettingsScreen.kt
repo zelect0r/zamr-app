@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
@@ -237,6 +238,21 @@ fun SettingsScreen(vm: MainViewModel) {
             Spacer(Modifier.width(8.dp))
             Text("Safe mode · disable all modules")
         }
+        if (state.installed.isNotEmpty() && state.installed.all { !it.enabled }) {
+            Text(
+                "Safe mode is active — all modules are disabled.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(
+                onClick = { vm.restoreModules() },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Default.Check, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Re-enable all modules")
+            }
+        }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
@@ -436,7 +452,7 @@ fun SettingsScreen(vm: MainViewModel) {
             text = {
                 Text(
                     "All installed modules will be disabled and a reboot is required. " +
-                        "You can enable them again in the Installed tab.",
+                        "You can re-enable them later here or in the Installed tab.",
                 )
             },
             confirmButton = {
