@@ -11,6 +11,10 @@ android {
     namespace = "dev.zelect0r.zamr.macrobenchmark"
     compileSdk = 35
 
+    // Self-instrumenting test module: the benchmarks run inside the app
+    // under test (default would require a separate instrumentation target).
+    experimentalProperties["android.experimental.self-instrumenting"] = true
+
     // The app under test for macrobenchmarks.
     targetProjectPath = ":app"
 

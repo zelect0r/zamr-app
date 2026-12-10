@@ -54,7 +54,16 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("zamr")
+            // With CI secrets present (benchmark runs) build a non-debuggable
+            // debug APK so measurements reflect release-like performance.
+            isDebuggable = System.getenv("ZAMR_KEYSTORE_B64") == null
+            signingConfig = if (signingConfigs.findByName("zamrRelease") != null) {
+                // Use the private key when CI secrets are present (benchmark
+                // instrumentation must match the installed app's signature).
+                signingConfigs.getByName("zamrRelease")
+            } else {
+                signingConfigs.getByName("zamr")
+            }
         }
         release {
             isMinifyEnabled = true
