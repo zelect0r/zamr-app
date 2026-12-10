@@ -629,17 +629,25 @@ class MainViewModel : ViewModel() {
                 // interactive shell; otherwise the copy will fail with a
                 // generic "Installation failed" error.
                 val rootCheck = Su.exec("id", timeoutSeconds = 10)
-                val rootOk = rootCheck is OpResult.Success && rootCheck.output?.contains("uid=0") == true
+                val rootOutput = (rootCheck as? OpResult.Success)?.output.orEmpty()
+                // Accept both `uid=0(root) …` and space-separated variants.
+                val rootOk = rootCheck is OpResult.Success &&
+                    (rootOutput.contains("uid=0") || rootOutput.contains("uid 0") || rootOutput.contains("(root)"))
 
                 openTerminal("Installing · $moduleId", rebootNeeded = true)
                 terminalAppend(str(R.string.term_installing, moduleId))
                 if (!rootOk) {
-                    Log.w("ZAMR-Install", "$moduleId: root unavailable for install")
-                    terminalAppend(str(R.string.term_no_root))
-                    loadInstalled()
-                    setModuleProgress(moduleId, null, installing = false)
-                    terminalFinish(TerminalStatus.FAILED)
-                    return "no root access"
+                    // Do not hard-block on a possibly misparsed pre-check; the
+                    // hardened shell below prints ROOT_UID and fails loudly if
+                    // root is actually unavailable.
+                    Log.w("ZAMR-Install", "$moduleId: root pre-check not confirmed, continuing")
+                    val detail = when (rootCheck) {
+                        is OpResult.Failure ->
+                            listOfNotNull(rootCheck.output?.takeIf { it.isNotBlank() }, rootCheck.message)
+                                .joinToString(" | ")
+                        else -> rootCheck.toString()
+                    }
+                    terminalAppend("ROOT_CHECK: ${detail.take(300)}")
                 }
                 runInteractive(
                     """
