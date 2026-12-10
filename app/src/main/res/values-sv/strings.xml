@@ -300,4 +300,10 @@
     <string name="detail_installing_percent">Installerar… %1$d%%</string>
     <string name="settings_root_unknown">okänd</string>
     <string name="app_name">ZAMR · Module Manager</string>
+    <string name="term_installing">Installerar %1$s…</string>
+    <string name="term_session_failed">Kunde inte starta ett interaktivt root-skal.</string>
+    <string name="term_success_reboot">Installationen slutförd — en omstart krävs för att modulen ska få effekt.</string>
+    <string name="term_failed">Installationen misslyckades.</string>
+    <string name="term_input_placeholder">Indata…</string>
+    <string name="common_send">Skicka</string>
 </resources>

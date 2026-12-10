@@ -300,4 +300,10 @@
     <string name="detail_installing_percent">Installerer… %1$d%%</string>
     <string name="settings_root_unknown">ukendt</string>
     <string name="app_name">ZAMR · Module Manager</string>
+    <string name="term_installing">Installerer %1$s…</string>
+    <string name="term_session_failed">Kunne ikke starte en interaktiv root-shell.</string>
+    <string name="term_success_reboot">Installation fuldført — en genstart er nødvendig for at modulet får virkning.</string>
+    <string name="term_failed">Installation mislykkedes.</string>
+    <string name="term_input_placeholder">Input…</string>
+    <string name="common_send">Send</string>
 </resources>

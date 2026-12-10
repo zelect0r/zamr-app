@@ -302,4 +302,10 @@
 </string>
     <string name="settings_root_unknown">inconnu</string>
     <string name="app_name">ZAMR · Module Manager</string>
+    <string name="term_installing">Installation de %1$s…</string>
+    <string name="term_session_failed">Impossible de démarrer un shell racine interactif.</string>
+    <string name="term_success_reboot">Installation terminée — un redémarrage est requis pour que le module prenne effet.</string>
+    <string name="term_failed">L\'installation a échoué.</string>
+    <string name="term_input_placeholder">Saisie…</string>
+    <string name="common_send">Envoyer</string>
 </resources>

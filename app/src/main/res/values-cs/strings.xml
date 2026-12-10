@@ -300,4 +300,10 @@
     <string name="detail_installing_percent">Instalace… %1$d%%</string>
     <string name="settings_root_unknown">neznámý</string>
     <string name="app_name">ZAMR · Správce modulů</string>
+    <string name="term_installing">Instaluji se %1$s…</string>
+    <string name="term_session_failed">Nepodařilo se spustit interaktivní root shell.</string>
+    <string name="term_success_reboot">Instalace dokončena — je vyžadován restart, aby modul začal platit.</string>
+    <string name="term_failed">Instalace se nezdařila.</string>
+    <string name="term_input_placeholder">Vstup…</string>
+    <string name="common_send">Odeslat</string>
 </resources>

@@ -300,4 +300,10 @@
     <string name="detail_installing_percent">Установлення… %1$d%%</string>
     <string name="settings_root_unknown">невідомо</string>
     <string name="app_name">ZAMR · Менеджер модулів</string>
+    <string name="term_installing">Встановлення %1$s…</string>
+    <string name="term_session_failed">Не вдалося запустити інтерактивний root-шелл.</string>
+    <string name="term_success_reboot">Установлення завершено — для застосування модуля потрібне перезавантаження.</string>
+    <string name="term_failed">Помилка встановлення.</string>
+    <string name="term_input_placeholder">Введення…</string>
+    <string name="common_send">Надіслати</string>
 </resources>

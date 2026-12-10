@@ -15,6 +15,7 @@ import dev.zelect0r.zamr.data.ApkVerifier
 import dev.zelect0r.zamr.data.AppRelease
 import dev.zelect0r.zamr.data.AppUpdateChecker
 import dev.zelect0r.zamr.data.Hashes
+import dev.zelect0r.zamr.data.InteractiveSession
 import dev.zelect0r.zamr.data.InstalledModule
 import dev.zelect0r.zamr.data.InstalledModules
 import dev.zelect0r.zamr.data.LogSource
@@ -124,6 +125,7 @@ data class UiState(
     val terminalLines: List<String> = emptyList(),
     val terminalStatus: TerminalStatus? = null,
     val terminalRebootNeeded: Boolean = false,
+    val terminalInteractive: Boolean = false,
     val selectedTab: MainTab = MainTab.REPO,
     val webUiUrl: String? = null,
     // In-app updater
@@ -620,17 +622,30 @@ class MainViewModel : ViewModel() {
                 if (report.warnings.isNotEmpty()) {
                     Log.w("ZAMR-Install", "$moduleId: ${report.warnings.joinToString(" ")}")
                 }
-                when (val inst = ModuleService.installZipToModulesUpdate(zip, moduleId)) {
-                    is OpResult.Success -> {
-                        loadInstalled()
-                        setModuleProgress(moduleId, null, installing = false)
-                        null
-                    }
-                    is OpResult.Failure -> {
-                        setModuleProgress(moduleId, null, installing = false)
-                        inst.message
+                // After the download (progress bar), the install runs visibly in the
+                // terminal screen with a live interactive shell (stdin open), so
+                // modules that prompt for input during installation can be answered.
+                openTerminal("Installing · $moduleId", rebootNeeded = true)
+                terminalAppend(str(R.string.term_installing, moduleId))
+                runInteractive(
+                    """
+                    mkdir -p /data/adb/modules_update
+                    cat '${zip.path}' > /data/adb/modules_update/$moduleId.zip
+                    chmod 644 /data/adb/modules_update/$moduleId.zip
+                    ls -l /data/adb/modules_update/$moduleId.zip
+                    """.trimIndent(),
+                ) { ok ->
+                    loadInstalled()
+                    setModuleProgress(moduleId, null, installing = false)
+                    if (ok) {
+                        terminalAppend(str(R.string.term_success_reboot))
+                        terminalFinish(TerminalStatus.SUCCESS)
+                    } else {
+                        terminalAppend(str(R.string.term_failed))
+                        terminalFinish(TerminalStatus.FAILED)
                     }
                 }
+                null
             }
             is OpResult.Failure -> {
                 setModuleProgress(moduleId, null, installing = false)
@@ -1444,6 +1459,7 @@ class MainViewModel : ViewModel() {
             terminalLines = emptyList(),
             terminalStatus = TerminalStatus.RUNNING,
             terminalRebootNeeded = rebootNeeded,
+            terminalInteractive = false,
         )
     }
 
@@ -1453,6 +1469,41 @@ class MainViewModel : ViewModel() {
 
     private fun terminalFinish(status: TerminalStatus) {
         _state.value = _state.value.copy(terminalStatus = status)
+    }
+
+    private var activeSession: InteractiveSession? = null
+
+    /** Sends one line to the active interactive install shell (if any). */
+    fun terminalSend(input: String) {
+        val text = input.trimEnd()
+        if (text.isEmpty()) return
+        activeSession?.let { session ->
+            if (session.isAlive) {
+                terminalAppend("> $text")
+                session.write(text)
+            }
+        }
+    }
+
+    /**
+     * Runs [command] in an interactive root shell streaming its output into the
+     * terminal; [onExit] is called with true when the process exited with code 0.
+     */
+    private suspend fun runInteractive(command: String, onExit: suspend (Boolean) -> Unit) {
+        val session = InteractiveSession.launch(command)
+        if (session == null) {
+            terminalAppend(str(R.string.term_session_failed))
+            terminalFinish(TerminalStatus.FAILED)
+            _state.value = _state.value.copy(terminalInteractive = false)
+            onExit(false)
+            return
+        }
+        activeSession = session
+        _state.value = _state.value.copy(terminalInteractive = true)
+        val exit = InteractiveSession.streamLines(session) { line -> terminalAppend(line) }
+        activeSession = null
+        _state.value = _state.value.copy(terminalInteractive = false)
+        onExit(exit == 0)
     }
 
     companion object {

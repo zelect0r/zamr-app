@@ -300,4 +300,10 @@
     <string name="detail_installing_percent">Asennetaan… %1$d%%</string>
     <string name="settings_root_unknown">tuntematon</string>
     <string name="app_name">ZAMR · Module Manager</string>
+    <string name="term_installing">Asennetaan %1$s…</string>
+    <string name="term_session_failed">Interaktiivista root-kuorta ei voitu käynnistää.</string>
+    <string name="term_success_reboot">Asennus valmis — laitteen uudelleenkäynnistys tarvitaan, jotta moduuli tulee voimaan.</string>
+    <string name="term_failed">Asennus epäonnistui.</string>
+    <string name="term_input_placeholder">Syöte…</string>
+    <string name="common_send">Lähetä</string>
 </resources>

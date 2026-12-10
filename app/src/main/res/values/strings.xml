@@ -2,6 +2,7 @@
 <resources>
     <!-- Common -->
     <string name="common_cancel">Cancel</string>
+    <string name="common_send">Send</string>
     <string name="common_close">Close</string>
     <string name="common_back">Back</string>
     <string name="common_refresh">Refresh</string>
@@ -253,6 +254,11 @@
     <string name="term_status_success_reboot">Success – reboot required</string>
     <string name="term_status_success">Success</string>
     <string name="term_status_failed">Failed</string>
+    <string name="term_installing">Installing %1$s…</string>
+    <string name="term_session_failed">Failed to start an interactive root shell.</string>
+    <string name="term_success_reboot">Installation finished — a reboot is required for the module to take effect.</string>
+    <string name="term_failed">Installation failed.</string>
+    <string name="term_input_placeholder">Input…</string>
     <string name="term_no_module_prop">No valid module.prop found in the ZIP.</string>
     <string name="term_module_id_line">Module: %1$s (id: %2$s)</string>
     <string name="zip_body_text">Select a Magisk/KernelSU/APatch module ZIP file. The module will be installed via /data/adb/modules_update – a reboot is required afterwards.</string>

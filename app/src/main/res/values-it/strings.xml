@@ -302,4 +302,10 @@
 </string>
     <string name="settings_root_unknown">sconosciuto</string>
     <string name="app_name">ZAMR · Module Manager</string>
+    <string name="term_installing">Installazione di %1$s…</string>
+    <string name="term_session_failed">Impossibile avviare una shell root interattiva.</string>
+    <string name="term_success_reboot">Installazione completata: è necessario riavviare perché il modulo abbia effetto.</string>
+    <string name="term_failed">Installazione non riuscita.</string>
+    <string name="term_input_placeholder">Input…</string>
+    <string name="common_send">Invia</string>
 </resources>

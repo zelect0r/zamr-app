@@ -290,4 +290,10 @@
     <string name="detail_installing_percent">इंस्टॉल हो रहा है… %1$d%%</string>
     <string name="settings_root_unknown">अज्ञात</string>
     <string name="app_name">ZAMR · Module Manager</string>
+    <string name="term_installing">%1$s इंस्टॉल हो रहा है…</string>
+    <string name="term_session_failed">इंटरैक्टिव रूट शेल प्रारंभ नहीं किया जा सका।</string>
+    <string name="term_success_reboot">इंस्टॉलेशन पूर्ण हुआ — मॉड्यूल प्रभावी होने के लिए रिबूट आवश्यक है।</string>
+    <string name="term_failed">इंस्टॉलेशन विफल रहा।</string>
+    <string name="term_input_placeholder">इनपुट…</string>
+    <string name="common_send">भेजें</string>
 </resources>

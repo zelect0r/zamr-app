@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -25,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +54,7 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
     val state by vm.state.collectAsState()
     val scrollState = rememberScrollState()
     var confirmReboot by remember { mutableStateOf(false) }
+    var input by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
@@ -88,6 +91,30 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
+                    }
+                }
+            }
+
+            if (state.terminalInteractive && state.terminalStatus == TerminalStatus.RUNNING) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = input,
+                        onValueChange = { input = it },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text(stringResource(R.string.term_input_placeholder)) },
+                        singleLine = true,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    IconButton(onClick = {
+                        vm.terminalSend(input)
+                        input = ""
+                    }) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(R.string.common_send))
                     }
                 }
             }

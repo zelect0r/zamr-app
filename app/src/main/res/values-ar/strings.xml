@@ -290,4 +290,10 @@
     <string name="detail_installing_percent">جارٍ التثبيت… %1$d%%</string>
     <string name="settings_root_unknown">غير معروف</string>
     <string name="app_name">ZAMR · Module Manager</string>
+    <string name="term_installing">جارٍ تثبيت %1$s…</string>
+    <string name="term_session_failed">تعذّر تشغيل غلاف جذر تفاعلي.</string>
+    <string name="term_success_reboot">اكتمل التثبيت — مطلوب إعادة تشغيل حتى يسري مفعول الوحدة.</string>
+    <string name="term_failed">فشل التثبيت.</string>
+    <string name="term_input_placeholder">إدخال…</string>
+    <string name="common_send">إرسال</string>
 </resources>
