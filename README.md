@@ -65,9 +65,17 @@ launches the system installer.
 > Captured on a OnePlus 8T (dark theme). New captures should follow the naming
 > and checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
-| Repo tab | Module details | Logs |
+| Repo tab | Installed tab | Updates tab |
 | --- | --- | --- |
-| ![Repo tab](screenshots/Screenshot_20261210-052046_ZAMR%20%C2%B7%20Module%20Manager.png) | ![Module details](screenshots/Screenshot_20261210-052124_ZAMR%20%C2%B7%20Module%20Manager.png) | ![Logs](screenshots/Screenshot_20261210-052834_ZAMR%20%C2%B7%20Module%20Manager.png) |
+| ![Repo tab](screenshots/01-repo-tab.png) | ![Installed tab](screenshots/02-installed-tab.png) | ![Updates tab](screenshots/03-updates-tab.png) |
+
+| Settings tab | Logs | Settings updater |
+| --- | --- | --- |
+| ![Settings tab](screenshots/04-settings-tab.png) | ![Logs](screenshots/05-logs.png) | ![Settings updater](screenshots/06-settings-updater.png) |
+
+| Module detail | Repo filter | Repo download progress |
+| --- | --- | --- |
+| ![Module detail](screenshots/07-module-detail.png) | ![Repo filter](screenshots/08-repo-filter.png) | ![Repo download progress](screenshots/09-repo-download-progress.png) |
 
 ## Support
 
