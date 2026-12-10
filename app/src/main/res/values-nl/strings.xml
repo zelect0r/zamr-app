@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Gebruik kleuren afgeleid van je achtergrondafbeelding.</string>
     <string name="settings_material_you_requires12">Vereist Android 12 of nieuwer.</string>
+    <string name="settings_language">Taal</string>
+    <string name="settings_language_system">Systeemstandaard</string>
     <string name="settings_tools">Hulpmiddelen</string>
     <string name="settings_module_logs">Module-logboeken</string>
     <string name="settings_export_list">Lijst exporteren</string>
     <string name="settings_backup_modules">Back-up maken van modules</string>
+    <string name="settings_export_settings">Instellingen exporteren</string>
+    <string name="settings_import_settings">Instellingen importeren</string>
     <string name="settings_safe_mode_btn">Veilige modus · alle modules uitschakelen</string>
     <string name="settings_safe_mode_active">Veilige modus is actief — alle modules zijn uitgeschakeld.</string>
     <string name="settings_reenable_btn">Alle modules weer inschakelen</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Back-up mislukt: %1$s</string>
     <string name="vm_backup_saved">Back-up opgeslagen (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Kon het back-upbestand niet schrijven.</string>
+    <string name="vm_settings_exported">Instellingen geëxporteerd.</string>
+    <string name="vm_settings_export_failed">Kon instellingen niet exporteren: %1$s</string>
+    <string name="vm_settings_imported">Instellingen geïmporteerd.</string>
+    <string name="vm_settings_import_failed">Kon instellingen niet importeren: %1$s</string>
     <string name="vm_latest_ver">Je gebruikt de nieuwste versie (v%1$s).</string>
     <string name="vm_apk_sha_failed">Update-APK doorstond de SHA-256-verificatie niet.</string>
     <string name="vm_apk_signer_failed">Het update-APK is niet ondertekend door de geïnstalleerde ZAMR-build.</string>

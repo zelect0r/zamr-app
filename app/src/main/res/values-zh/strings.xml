@@ -97,10 +97,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">使用从您的壁纸提取的颜色。</string>
     <string name="settings_material_you_requires12">需要 Android 12 或更高版本。</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_language_system">系统默认</string>
     <string name="settings_tools">工具</string>
     <string name="settings_module_logs">模块日志</string>
     <string name="settings_export_list">导出列表</string>
     <string name="settings_backup_modules">备份模块</string>
+    <string name="settings_export_settings">导出设置</string>
+    <string name="settings_import_settings">导入设置</string>
     <string name="settings_safe_mode_btn">安全模式 · 停用所有模块</string>
     <string name="settings_safe_mode_active">安全模式已启用 — 所有模块均已停用。</string>
     <string name="settings_reenable_btn">重新启用所有模块</string>
@@ -154,6 +158,10 @@
     <string name="vm_backup_failed">备份失败：%1$s</string>
     <string name="vm_backup_saved">备份已保存（%1$.1f MB）。</string>
     <string name="vm_backup_write_failed">无法写入备份文件。</string>
+    <string name="vm_settings_exported">设置已导出。</string>
+    <string name="vm_settings_export_failed">无法导出设置：%1$s</string>
+    <string name="vm_settings_imported">设置已导入。</string>
+    <string name="vm_settings_import_failed">无法导入设置：%1$s</string>
     <string name="vm_latest_ver">您已是最新版本（v%1$s）。</string>
     <string name="vm_apk_sha_failed">更新 APK 未通过 SHA-256 验证。</string>
     <string name="vm_apk_signer_failed">更新 APK 未经已安装的 ZAMR 版本签名。</string>

@@ -964,6 +964,77 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Writes current settings to a JSON document picked by the user. */
+    fun exportSettings(uri: Uri) {
+        val ctx = appContext ?: return
+        viewModelScope.launch {
+            val payload = withContext(Dispatchers.IO) {
+                val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                JSONObject()
+                    .put("repoBaseUrl", prefs.getString(KEY_REPO_URL, null) ?: DEFAULT_REPO_URL)
+                    .put("themeIndex", prefs.getInt(KEY_THEME, 0))
+                    .put("themeMode", prefs.getString(KEY_THEME_MODE, null) ?: ThemeMode.SYSTEM.name)
+                    .put("dynamicColor", prefs.getBoolean(KEY_DYNAMIC_COLOR, false))
+                    .put("language", prefs.getString(KEY_LANGUAGE, null) ?: "system")
+                    .put("moduleUpdateNotifications", prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true))
+                    .toString(2)
+            }
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(payload.toByteArray())
+                        true
+                    } ?: false
+                }.getOrDefault(false)
+            }
+            _state.value = _state.value.copy(
+                snackbar = if (ok) str(R.string.vm_settings_exported) else str(R.string.vm_settings_export_failed, ""),
+            )
+        }
+    }
+
+    /** Restores settings from a JSON document picked by the user. */
+    fun importSettings(uri: Uri) {
+        val ctx = appContext ?: return
+        viewModelScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                }.getOrNull()
+            }
+            if (text.isNullOrBlank()) {
+                _state.value = _state.value.copy(snackbar = str(R.string.vm_settings_import_failed, "empty"))
+                return@launch
+            }
+            try {
+                val obj = JSONObject(text)
+                val editor = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                obj.optString("repoBaseUrl").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_REPO_URL, it) }
+                if (obj.has("themeIndex")) editor.putInt(KEY_THEME, obj.optInt("themeIndex", 0))
+                obj.optString("themeMode").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_THEME_MODE, it) }
+                if (obj.has("dynamicColor")) editor.putBoolean(KEY_DYNAMIC_COLOR, obj.optBoolean("dynamicColor"))
+                obj.optString("language").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_LANGUAGE, it) }
+                if (obj.has("moduleUpdateNotifications")) editor.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, obj.optBoolean("moduleUpdateNotifications"))
+                editor.apply()
+
+                val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val savedMode = prefs.getString(KEY_THEME_MODE, null)
+                    ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM
+                _state.value = _state.value.copy(
+                    repoBaseUrl = prefs.getString(KEY_REPO_URL, null) ?: DEFAULT_REPO_URL,
+                    themeIndex = prefs.getInt(KEY_THEME, 0),
+                    themeMode = savedMode,
+                    dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, false),
+                    language = prefs.getString(KEY_LANGUAGE, null) ?: "system",
+                    moduleUpdateNotifications = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true),
+                    snackbar = str(R.string.vm_settings_imported),
+                )
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(snackbar = str(R.string.vm_settings_import_failed, e.message ?: ""))
+            }
+        }
+    }
+
     fun runModuleAction(moduleId: String) {
         if (moduleId in BUILTIN_WEBUI_MODULES) {
             // Built-in WebUI modules: open the built-in WebUI instead of
@@ -1361,8 +1432,7 @@ class MainViewModel : ViewModel() {
     }
 
     
-    @androidx.annotation.StringRes
-    private fun str(res: Int, vararg args: Any?): String =
+    private fun str(@androidx.annotation.StringRes res: Int, vararg args: Any?): String =
         appContext?.getString(res, *args) ?: ""
 
     private fun repoCacheFile(): File? = appContext?.let { File(it.cacheDir, "repo_index.json") }

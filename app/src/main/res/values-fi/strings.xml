@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Käytä taustakuvastasi johdettuja värejä.</string>
     <string name="settings_material_you_requires12">Vaatii Android 12:n tai uudemman.</string>
+    <string name="settings_language">Kieli</string>
+    <string name="settings_language_system">Järjestelmän oletus</string>
     <string name="settings_tools">Työkalut</string>
     <string name="settings_module_logs">Moduulilokit</string>
     <string name="settings_export_list">Vie lista</string>
     <string name="settings_backup_modules">Varmuuskopioi moduulit</string>
+    <string name="settings_export_settings">Vie asetukset</string>
+    <string name="settings_import_settings">Tuo asetukset</string>
     <string name="settings_safe_mode_btn">Turvatila · poista kaikki moduulit käytöstä</string>
     <string name="settings_safe_mode_active">Turvatila on aktiivinen — kaikki moduulit on poistettu käytöstä.</string>
     <string name="settings_reenable_btn">Ota kaikki moduulit takaisin käyttöön</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Varmuuskopiointi epäonnistui: %1$s</string>
     <string name="vm_backup_saved">Varmuuskopio tallennettu (%1$.1f Mt).</string>
     <string name="vm_backup_write_failed">Varmuuskopiotiedostoa ei voitu kirjoittaa.</string>
+    <string name="vm_settings_exported">Asetukset viety.</string>
+    <string name="vm_settings_export_failed">Asetuksia ei voitu viedä: %1$s</string>
+    <string name="vm_settings_imported">Asetukset tuotu.</string>
+    <string name="vm_settings_import_failed">Asetuksia ei voitu tuoda: %1$s</string>
     <string name="vm_latest_ver">Käytössäsi on uusin versio (v%1$s).</string>
     <string name="vm_apk_sha_failed">Päivitys-APK ei läpäissyt SHA-256-vahvistusta.</string>
     <string name="vm_apk_signer_failed">Päivitys-APK:ta ei ole allekirjoittanut asennettu ZAMR-build.</string>

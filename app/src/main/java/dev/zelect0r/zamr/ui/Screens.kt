@@ -547,6 +547,22 @@ private fun UpdatesList(
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.updates_update_all_count, rows.size))
                         }
+                        if (installingModules.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Column(Modifier.fillMaxWidth()) {
+                                val overall = installingModules.mapNotNull { moduleProgress[it] }.average().toFloat()
+                                LinearProgressIndicator(
+                                    progress = { overall },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    stringResource(R.string.detail_installing_percent, (overall * 100).toInt()),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                     items(rows, key = { it.id }) { row ->
                         ModuleCard(

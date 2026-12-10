@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Використовувати кольори, отримані з ваших шпалер.</string>
     <string name="settings_material_you_requires12">Потрібен Android 12 або новіший.</string>
+    <string name="settings_language">Мова</string>
+    <string name="settings_language_system">Системна за замовчуванням</string>
     <string name="settings_tools">Інструменти</string>
     <string name="settings_module_logs">Журнали модулів</string>
     <string name="settings_export_list">Експортувати список</string>
     <string name="settings_backup_modules">Створити резервну копію модулів</string>
+    <string name="settings_export_settings">Експортувати налаштування</string>
+    <string name="settings_import_settings">Імпортувати налаштування</string>
     <string name="settings_safe_mode_btn">Безпечний режим · вимкнути всі модулі</string>
     <string name="settings_safe_mode_active">Безпечний режим активний — усі модулі вимкнені.</string>
     <string name="settings_reenable_btn">Увімкнути всі модулі знову</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Резервне копіювання не вдалося: %1$s</string>
     <string name="vm_backup_saved">Резервну копію збережено (%1$.1f МБ).</string>
     <string name="vm_backup_write_failed">Не вдалося записати файл резервної копії.</string>
+    <string name="vm_settings_exported">Налаштування експортовано.</string>
+    <string name="vm_settings_export_failed">Не вдалося експортувати налаштування: %1$s</string>
+    <string name="vm_settings_imported">Налаштування імпортовано.</string>
+    <string name="vm_settings_import_failed">Не вдалося імпортувати налаштування: %1$s</string>
     <string name="vm_latest_ver">У вас встановлена остання версія (v%1$s).</string>
     <string name="vm_apk_sha_failed">APK оновлення не пройшло перевірку SHA-256.</string>
     <string name="vm_apk_signer_failed">APK оновлення не підписаний встановленою збіркою ZAMR.</string>

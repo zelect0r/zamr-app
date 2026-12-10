@@ -97,10 +97,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">استخدم ألوانًا مشتقة من خلفية جهازك.</string>
     <string name="settings_material_you_requires12">يتطلب Android 12 أو أحدث.</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_system">الإعداد الافتراضي للنظام</string>
     <string name="settings_tools">الأدوات</string>
     <string name="settings_module_logs">سجلات الوحدات</string>
     <string name="settings_export_list">تصدير القائمة</string>
     <string name="settings_backup_modules">نسخ احتياطي للوحدات</string>
+    <string name="settings_export_settings">تصدير الإعدادات</string>
+    <string name="settings_import_settings">استيراد الإعدادات</string>
     <string name="settings_safe_mode_btn">الوضع الآمن · تعطيل جميع الوحدات</string>
     <string name="settings_safe_mode_active">الوضع الآمن نشط — جميع الوحدات معطلة.</string>
     <string name="settings_reenable_btn">إعادة تفعيل جميع الوحدات</string>
@@ -154,6 +158,10 @@
     <string name="vm_backup_failed">فشل النسخ الاحتياطي: %1$s</string>
     <string name="vm_backup_saved">تم حفظ النسخ الاحتياطي (%1$.1f م.ب).</string>
     <string name="vm_backup_write_failed">تعذر كتابة ملف النسخ الاحتياطي.</string>
+    <string name="vm_settings_exported">تم تصدير الإعدادات.</string>
+    <string name="vm_settings_export_failed">تعذر تصدير الإعدادات: %1$s</string>
+    <string name="vm_settings_imported">تم استيراد الإعدادات.</string>
+    <string name="vm_settings_import_failed">تعذر استيراد الإعدادات: %1$s</string>
     <string name="vm_latest_ver">أنت على أحدث إصدار (v%1$s).</string>
     <string name="vm_apk_sha_failed">فشل APK التحديث في التحقق من SHA-256.</string>
     <string name="vm_apk_signer_failed">APK التحديث غير موقّع بإصدار ZAMR المثبت.</string>

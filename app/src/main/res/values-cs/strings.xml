@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Použít barvy odvozené z vaší tapety.</string>
     <string name="settings_material_you_requires12">Vyžaduje Android 12 nebo novější.</string>
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_language_system">Výchozí systém</string>
     <string name="settings_tools">Nástroje</string>
     <string name="settings_module_logs">Protokoly modulů</string>
     <string name="settings_export_list">Exportovat seznam</string>
     <string name="settings_backup_modules">Zálohovat moduly</string>
+    <string name="settings_export_settings">Exportovat nastavení</string>
+    <string name="settings_import_settings">Importovat nastavení</string>
     <string name="settings_safe_mode_btn">Nouzový režim · zakázat všechny moduly</string>
     <string name="settings_safe_mode_active">Nouzový režim je aktivní — všechny moduly jsou zakázané.</string>
     <string name="settings_reenable_btn">Znovu povolit všechny moduly</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Záloha selhala: %1$s</string>
     <string name="vm_backup_saved">Záloha uložena (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Nepodařilo se zapsat soubor zálohy.</string>
+    <string name="vm_settings_exported">Nastavení exportována.</string>
+    <string name="vm_settings_export_failed">Nepodařilo se exportovat nastavení: %1$s</string>
+    <string name="vm_settings_imported">Nastavení importována.</string>
+    <string name="vm_settings_import_failed">Nepodařilo se importovat nastavení: %1$s</string>
     <string name="vm_latest_ver">Máte nejnovější verzi (v%1$s).</string>
     <string name="vm_apk_sha_failed">Aktualizační APK neprošlo ověřením SHA-256.</string>
     <string name="vm_apk_signer_failed">Aktualizační APK není podepsáno nainstalovaným sestavením ZAMR.</string>

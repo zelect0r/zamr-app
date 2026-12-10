@@ -97,10 +97,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">壁紙から派生した色を使用します。</string>
     <string name="settings_material_you_requires12">Android 12以降が必要です。</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_language_system">システムのデフォルト</string>
     <string name="settings_tools">ツール</string>
     <string name="settings_module_logs">モジュールログ</string>
     <string name="settings_export_list">リストをエクスポート</string>
     <string name="settings_backup_modules">モジュールをバックアップ</string>
+    <string name="settings_export_settings">設定をエクスポート</string>
+    <string name="settings_import_settings">設定をインポート</string>
     <string name="settings_safe_mode_btn">セーフモード · 全モジュールを無効化</string>
     <string name="settings_safe_mode_active">セーフモードが有効です — すべてのモジュールが無効化されています。</string>
     <string name="settings_reenable_btn">すべてのモジュールを再有効化</string>
@@ -154,6 +158,10 @@
     <string name="vm_backup_failed">バックアップに失敗しました: %1$s</string>
     <string name="vm_backup_saved">バックアップを保存しました (%1$.1f MB)。</string>
     <string name="vm_backup_write_failed">バックアップファイルを書き込めませんでした。</string>
+    <string name="vm_settings_exported">設定をエクスポートしました。</string>
+    <string name="vm_settings_export_failed">設定をエクスポートできませんでした: %1$s</string>
+    <string name="vm_settings_imported">設定をインポートしました。</string>
+    <string name="vm_settings_import_failed">設定をインポートできませんでした: %1$s</string>
     <string name="vm_latest_ver">最新バージョンを使用しています (v%1$s)。</string>
     <string name="vm_apk_sha_failed">アップデートAPKのSHA-256検証に失敗しました。</string>
     <string name="vm_apk_signer_failed">アップデートAPKはインストール済みのZAMRビルドによって署名されていません。</string>

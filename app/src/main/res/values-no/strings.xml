@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Bruk farger utledet fra bakgrunnsbildet ditt.</string>
     <string name="settings_material_you_requires12">Krever Android 12 eller nyere.</string>
+    <string name="settings_language">Språk</string>
+    <string name="settings_language_system">Systemstandard</string>
     <string name="settings_tools">Verktøy</string>
     <string name="settings_module_logs">Modullogger</string>
     <string name="settings_export_list">Eksporter liste</string>
     <string name="settings_backup_modules">Sikkerhetskopier moduler</string>
+    <string name="settings_export_settings">Eksporter innstillinger</string>
+    <string name="settings_import_settings">Importer innstillinger</string>
     <string name="settings_safe_mode_btn">Sikker modus · deaktiver alle moduler</string>
     <string name="settings_safe_mode_active">Sikker modus er aktiv — alle moduler er deaktivert.</string>
     <string name="settings_reenable_btn">Reaktiver alle moduler</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Sikkerhetskopiering mislyktes: %1$s</string>
     <string name="vm_backup_saved">Sikkerhetskopi lagret (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Kunne ikke skrive sikkerhetskopifilen.</string>
+    <string name="vm_settings_exported">Innstillinger eksportert.</string>
+    <string name="vm_settings_export_failed">Kunne ikke eksportere innstillinger: %1$s</string>
+    <string name="vm_settings_imported">Innstillinger importert.</string>
+    <string name="vm_settings_import_failed">Kunne ikke importere innstillinger: %1$s</string>
     <string name="vm_latest_ver">Du er på den nyeste versjonen (v%1$s).</string>
     <string name="vm_apk_sha_failed">Oppdaterings-APK-en bestod ikke SHA-256-verifiseringen.</string>
     <string name="vm_apk_signer_failed">Oppdaterings-APK-en er ikke signert av den installerte ZAMR-bygget.</string>

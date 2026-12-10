@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Utiliser des couleurs dérivées de votre fond d\'écran.</string>
     <string name="settings_material_you_requires12">Nécessite Android 12 ou version ultérieure.</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Par défaut du système</string>
     <string name="settings_tools">Outils</string>
     <string name="settings_module_logs">Journaux de modules</string>
     <string name="settings_export_list">Exporter la liste</string>
     <string name="settings_backup_modules">Sauvegarder les modules</string>
+    <string name="settings_export_settings">Exporter les paramètres</string>
+    <string name="settings_import_settings">Importer les paramètres</string>
     <string name="settings_safe_mode_btn">Mode sans échec · désactiver tous les modules</string>
     <string name="settings_safe_mode_active">Le mode sans échec est actif — tous les modules sont désactivés.</string>
     <string name="settings_reenable_btn">Réactiver tous les modules</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Échec de la sauvegarde : %1$s</string>
     <string name="vm_backup_saved">Sauvegarde enregistrée (%1$.1f Mo).</string>
     <string name="vm_backup_write_failed">Impossible d\'écrire le fichier de sauvegarde.</string>
+    <string name="vm_settings_exported">Paramètres exportés.</string>
+    <string name="vm_settings_export_failed">Impossible d\'exporter les paramètres : %1$s</string>
+    <string name="vm_settings_imported">Paramètres importés.</string>
+    <string name="vm_settings_import_failed">Impossible d\'importer les paramètres : %1$s</string>
     <string name="vm_latest_ver">Vous êtes à la dernière version (v%1$s).</string>
     <string name="vm_apk_sha_failed">L\'APK de mise à jour a échoué à la vérification SHA-256.</string>
     <string name="vm_apk_signer_failed">L\'APK de mise à jour n\'est pas signé par la version ZAMR installée.</string>

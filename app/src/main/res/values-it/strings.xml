@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Usa colori derivati dal tuo sfondo.</string>
     <string name="settings_material_you_requires12">Richiede Android 12 o versioni successive.</string>
+    <string name="settings_language">Lingua</string>
+    <string name="settings_language_system">Impostazione di sistema</string>
     <string name="settings_tools">Strumenti</string>
     <string name="settings_module_logs">Log dei moduli</string>
     <string name="settings_export_list">Esporta elenco</string>
     <string name="settings_backup_modules">Backup dei moduli</string>
+    <string name="settings_export_settings">Esporta impostazioni</string>
+    <string name="settings_import_settings">Importa impostazioni</string>
     <string name="settings_safe_mode_btn">Modalità provvisoria · disattiva tutti i moduli</string>
     <string name="settings_safe_mode_active">La modalità provvisoria è attiva: tutti i moduli sono disattivati.</string>
     <string name="settings_reenable_btn">Riattiva tutti i moduli</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Backup non riuscito: %1$s</string>
     <string name="vm_backup_saved">Backup salvato (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Impossibile scrivere il file di backup.</string>
+    <string name="vm_settings_exported">Impostazioni esportate.</string>
+    <string name="vm_settings_export_failed">Impossibile esportare le impostazioni: %1$s</string>
+    <string name="vm_settings_imported">Impostazioni importate.</string>
+    <string name="vm_settings_import_failed">Impossibile importare le impostazioni: %1$s</string>
     <string name="vm_latest_ver">Hai l\'ultima versione (v%1$s).</string>
     <string name="vm_apk_sha_failed">L\'APK di aggiornamento ha fallito la verifica SHA-256.</string>
     <string name="vm_apk_signer_failed">L\'APK di aggiornamento non è firmato con la build ZAMR installata.</string>

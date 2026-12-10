@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Użyj kolorów pochodzących z Twojej tapety.</string>
     <string name="settings_material_you_requires12">Wymaga Androida 12 lub nowszego.</string>
+    <string name="settings_language">Język</string>
+    <string name="settings_language_system">Domyślny systemowy</string>
     <string name="settings_tools">Narzędzia</string>
     <string name="settings_module_logs">Logi modułów</string>
     <string name="settings_export_list">Eksportuj listę</string>
     <string name="settings_backup_modules">Utwórz kopię zapasową modułów</string>
+    <string name="settings_export_settings">Eksportuj ustawienia</string>
+    <string name="settings_import_settings">Importuj ustawienia</string>
     <string name="settings_safe_mode_btn">Tryb bezpieczeństwa · wyłącz wszystkie moduły</string>
     <string name="settings_safe_mode_active">Tryb bezpieczeństwa jest aktywny — wszystkie moduły są wyłączone.</string>
     <string name="settings_reenable_btn">Włącz wszystkie moduły ponownie</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Kopia zapasowa nie powiodła się: %1$s</string>
     <string name="vm_backup_saved">Kopia zapasowa zapisana (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Nie udało się zapisać pliku kopii zapasowej.</string>
+    <string name="vm_settings_exported">Ustawienia wyeksportowano.</string>
+    <string name="vm_settings_export_failed">Nie udało się wyeksportować ustawień: %1$s</string>
+    <string name="vm_settings_imported">Ustawienia zaimportowano.</string>
+    <string name="vm_settings_import_failed">Nie udało się zaimportować ustawień: %1$s</string>
     <string name="vm_latest_ver">Masz najnowszą wersję (v%1$s).</string>
     <string name="vm_apk_sha_failed">Plik APK aktualizacji nie przeszedł weryfikacji SHA-256.</string>
     <string name="vm_apk_signer_failed">Plik APK aktualizacji nie jest podpisany przez zainstalowaną kompilację ZAMR.</string>

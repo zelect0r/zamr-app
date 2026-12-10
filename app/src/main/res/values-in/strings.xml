@@ -97,10 +97,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Gunakan warna yang diturunkan dari wallpaper Anda.</string>
     <string name="settings_material_you_requires12">Memerlukan Android 12 atau lebih baru.</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_language_system">Default sistem</string>
     <string name="settings_tools">Alat</string>
     <string name="settings_module_logs">Log modul</string>
     <string name="settings_export_list">Ekspor daftar</string>
     <string name="settings_backup_modules">Cadangkan modul</string>
+    <string name="settings_export_settings">Ekspor pengaturan</string>
+    <string name="settings_import_settings">Impor pengaturan</string>
     <string name="settings_safe_mode_btn">Mode aman · nonaktifkan semua modul</string>
     <string name="settings_safe_mode_active">Mode aman aktif — semua modul dinonaktifkan.</string>
     <string name="settings_reenable_btn">Aktifkan ulang semua modul</string>
@@ -154,6 +158,10 @@
     <string name="vm_backup_failed">Pencadangan gagal: %1$s</string>
     <string name="vm_backup_saved">Cadangan disimpan (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Tidak dapat menulis berkas cadangan.</string>
+    <string name="vm_settings_exported">Pengaturan diekspor.</string>
+    <string name="vm_settings_export_failed">Tidak dapat mengekspor pengaturan: %1$s</string>
+    <string name="vm_settings_imported">Pengaturan diimpor.</string>
+    <string name="vm_settings_import_failed">Tidak dapat mengimpor pengaturan: %1$s</string>
     <string name="vm_latest_ver">Anda menggunakan versi terbaru (v%1$s).</string>
     <string name="vm_apk_sha_failed">APK pembaruan gagal verifikasi SHA-256.</string>
     <string name="vm_apk_signer_failed">APK pembaruan tidak ditandatangani oleh build ZAMR yang terpasang.</string>

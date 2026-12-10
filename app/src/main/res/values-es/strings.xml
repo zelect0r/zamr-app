@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Usa colores derivados de tu fondo de pantalla.</string>
     <string name="settings_material_you_requires12">Requiere Android 12 o superior.</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_system">Predeterminado del sistema</string>
     <string name="settings_tools">Herramientas</string>
     <string name="settings_module_logs">Registros de módulos</string>
     <string name="settings_export_list">Exportar lista</string>
     <string name="settings_backup_modules">Respaldar módulos</string>
+    <string name="settings_export_settings">Exportar configuración</string>
+    <string name="settings_import_settings">Importar configuración</string>
     <string name="settings_safe_mode_btn">Modo seguro · desactivar todos los módulos</string>
     <string name="settings_safe_mode_active">El modo seguro está activo: todos los módulos están desactivados.</string>
     <string name="settings_reenable_btn">Reactivar todos los módulos</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Falló el respaldo: %1$s</string>
     <string name="vm_backup_saved">Respaldo guardado (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">No se pudo escribir el archivo de respaldo.</string>
+    <string name="vm_settings_exported">Configuración exportada.</string>
+    <string name="vm_settings_export_failed">No se pudo exportar la configuración: %1$s</string>
+    <string name="vm_settings_imported">Configuración importada.</string>
+    <string name="vm_settings_import_failed">No se pudo importar la configuración: %1$s</string>
     <string name="vm_latest_ver">Tienes la última versión (v%1$s).</string>
     <string name="vm_apk_sha_failed">El APK de actualización falló la verificación SHA-256.</string>
     <string name="vm_apk_signer_failed">El APK de actualización no está firmado por la compilación de ZAMR instalada.</string>

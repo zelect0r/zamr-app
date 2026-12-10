@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.pm.SigningInfo
 import android.os.Build
+import androidx.annotation.RequiresApi
 
 /**
  * Verifies that a downloaded APK is signed with the same certificate as the
@@ -62,6 +63,7 @@ object ApkVerifier {
         return legacy.signatures?.firstOrNull()?.toByteArray()
     }
 
+    @RequiresApi(Build.VERSION_CODES.P)
     private fun signingBytes(info: SigningInfo?): ByteArray? =
         info?.apkContentsSigners?.firstOrNull()?.toByteArray()
 }

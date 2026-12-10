@@ -97,10 +97,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">अपनी वॉलपेपर से व्युत्पन्न रंग उपयोग करें।</string>
     <string name="settings_material_you_requires12">Android 12 या नया आवश्यक है।</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="settings_tools">उपकरण</string>
     <string name="settings_module_logs">मॉड्यूल लॉग</string>
     <string name="settings_export_list">सूची निर्यात करें</string>
     <string name="settings_backup_modules">मॉड्यूल बैकअप</string>
+    <string name="settings_export_settings">सेटिंग्स निर्यात करें</string>
+    <string name="settings_import_settings">सेटिंग्स आयात करें</string>
     <string name="settings_safe_mode_btn">सेफ़ मोड · सभी मॉड्यूल अक्षम करें</string>
     <string name="settings_safe_mode_active">सेफ़ मोड सक्रिय है — सभी मॉड्यूल अक्षम हैं।</string>
     <string name="settings_reenable_btn">सभी मॉड्यूल फिर से सक्षम करें</string>
@@ -154,6 +158,10 @@
     <string name="vm_backup_failed">बैकअप विफल: %1$s</string>
     <string name="vm_backup_saved">बैकअप सहेजा गया (%1$.1f MB)।</string>
     <string name="vm_backup_write_failed">बैकअप फ़ाइल लिखी नहीं जा सकी।</string>
+    <string name="vm_settings_exported">सेटिंग्स निर्यात की गईं।</string>
+    <string name="vm_settings_export_failed">सेटिंग्स निर्यात नहीं की जा सकीं: %1$s</string>
+    <string name="vm_settings_imported">सेटिंग्स आयात की गईं।</string>
+    <string name="vm_settings_import_failed">सेटिंग्स आयात नहीं की जा सकीं: %1$s</string>
     <string name="vm_latest_ver">आप नवीनतम संस्करण पर हैं (v%1$s)।</string>
     <string name="vm_apk_sha_failed">अपडेट APK SHA-256 सत्यापन में विफल रहा।</string>
     <string name="vm_apk_signer_failed">अपडेट APK इंस्टॉल किए गए ZAMR बिल्ड द्वारा हस्ताक्षरित नहीं है।</string>

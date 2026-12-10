@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Duvar kağıdınızdan türetilen renkleri kullanın.</string>
     <string name="settings_material_you_requires12">Android 12 veya daha yenisini gerektirir.</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_language_system">Sistem varsayılanı</string>
     <string name="settings_tools">Araçlar</string>
     <string name="settings_module_logs">Modül günlükleri</string>
     <string name="settings_export_list">Listeyi dışa aktar</string>
     <string name="settings_backup_modules">Modülleri yedekle</string>
+    <string name="settings_export_settings">Ayarları dışa aktar</string>
+    <string name="settings_import_settings">Ayarları içe aktar</string>
     <string name="settings_safe_mode_btn">Güvenli mod · tüm modülleri devre dışı bırak</string>
     <string name="settings_safe_mode_active">Güvenli mod etkin — tüm modüller devre dışı.</string>
     <string name="settings_reenable_btn">Tüm modülleri yeniden etkinleştir</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Yedekleme başarısız oldu: %1$s</string>
     <string name="vm_backup_saved">Yedek kaydedildi (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Yedek dosyası yazılamadı.</string>
+    <string name="vm_settings_exported">Ayarlar dışa aktarıldı.</string>
+    <string name="vm_settings_export_failed">Ayarlar dışa aktarılamadı: %1$s</string>
+    <string name="vm_settings_imported">Ayarlar içe aktarıldı.</string>
+    <string name="vm_settings_import_failed">Ayarlar içe aktarılamadı: %1$s</string>
     <string name="vm_latest_ver">En son sürümdesiniz (v%1$s).</string>
     <string name="vm_apk_sha_failed">Güncelleme APK\'sı SHA-256 doğrulamasından geçemedi.</string>
     <string name="vm_apk_signer_failed">Güncelleme APK\'sı yüklü ZAMR sürümü tarafından imzalanmamış.</string>

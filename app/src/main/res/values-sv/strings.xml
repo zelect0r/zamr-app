@@ -102,10 +102,14 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Använd färger som härrör från din bakgrundsbild.</string>
     <string name="settings_material_you_requires12">Kräver Android 12 eller nyare.</string>
+    <string name="settings_language">Språk</string>
+    <string name="settings_language_system">Systemstandard</string>
     <string name="settings_tools">Verktyg</string>
     <string name="settings_module_logs">Modulloggar</string>
     <string name="settings_export_list">Exportera lista</string>
     <string name="settings_backup_modules">Säkerhetskopiera moduler</string>
+    <string name="settings_export_settings">Exportera inställningar</string>
+    <string name="settings_import_settings">Importera inställningar</string>
     <string name="settings_safe_mode_btn">Säkert läge · inaktivera alla moduler</string>
     <string name="settings_safe_mode_active">Säkert läge är aktivt — alla moduler är inaktiverade.</string>
     <string name="settings_reenable_btn">Återaktivera alla moduler</string>
@@ -164,6 +168,10 @@
     <string name="vm_backup_failed">Säkerhetskopiering misslyckades: %1$s</string>
     <string name="vm_backup_saved">Säkerhetskopia sparad (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Kunde inte skriva säkerhetskopiefilen.</string>
+    <string name="vm_settings_exported">Inställningar exporterade.</string>
+    <string name="vm_settings_export_failed">Det gick inte att exportera inställningar: %1$s</string>
+    <string name="vm_settings_imported">Inställningar importerade.</string>
+    <string name="vm_settings_import_failed">Det gick inte att importera inställningar: %1$s</string>
     <string name="vm_latest_ver">Du kör den senaste versionen (v%1$s).</string>
     <string name="vm_apk_sha_failed">Uppdaterings-APK:n klarade inte SHA-256-verifieringen.</string>
     <string name="vm_apk_signer_failed">Uppdaterings-APK:n är inte signerad av den installerade ZAMR-bygget.</string>

@@ -114,6 +114,8 @@
     <string name="settings_module_logs">Module logs</string>
     <string name="settings_export_list">Export list</string>
     <string name="settings_backup_modules">Backup modules</string>
+    <string name="settings_export_settings">Export settings</string>
+    <string name="settings_import_settings">Import settings</string>
     <string name="settings_safe_mode_btn">Safe mode · disable all modules</string>
     <string name="settings_safe_mode_active">Safe mode is active — all modules are disabled.</string>
     <string name="settings_reenable_btn">Re-enable all modules</string>
@@ -177,6 +179,10 @@
     <string name="vm_backup_failed">Backup failed: %1$s</string>
     <string name="vm_backup_saved">Backup saved (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Could not write the backup file.</string>
+    <string name="vm_settings_exported">Settings exported.</string>
+    <string name="vm_settings_export_failed">Could not export settings: %1$s</string>
+    <string name="vm_settings_imported">Settings imported.</string>
+    <string name="vm_settings_import_failed">Could not import settings: %1$s</string>
     <string name="vm_latest_ver">You\'re on the latest version (v%1$s).</string>
     <string name="vm_apk_sha_failed">Update APK failed SHA-256 verification.</string>
     <string name="vm_apk_signer_failed">Update APK is not signed by the installed ZAMR build.</string>
