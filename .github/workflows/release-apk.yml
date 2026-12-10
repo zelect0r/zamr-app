@@ -27,6 +27,10 @@ jobs:
           packages: platforms;android-35 build-tools;34.0.0
 
       - name: Build release APK
+        env:
+          ZAMR_KEYSTORE_B64: ${{ secrets.ZAMR_KEYSTORE_B64 }}
+          ZAMR_KEYSTORE_PASSWORD: ${{ secrets.ZAMR_KEYSTORE_PASSWORD }}
+          ZAMR_KEY_ALIAS: ${{ secrets.ZAMR_KEY_ALIAS }}
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK artifact

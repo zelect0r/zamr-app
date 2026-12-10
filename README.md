@@ -84,11 +84,17 @@ JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon assembleRelease
 # Output: app/build/outputs/apk/release/app-release.apk
 ```
 
-Both debug and release builds are signed with a fixed placeholder keystore
-committed at `keystore/zamr-debug.jks` (alias `zamr`, password `zamrdebug`).
-Because local builds and CI releases therefore share the same signature, the
-in-app updater can install downloaded releases. Replace this keystore with a
-private one (CI secret) before real distribution.
+Signing:
+
+- **Debug builds** use the placeholder keystore `keystore/zamr-debug.jks`
+  (alias `zamr`, password `zamrdebug`), committed for reproducible local builds.
+- **Release builds** in CI are signed with a private keystore supplied through
+  GitHub secrets: `ZAMR_KEYSTORE_B64` (base64 of the `.jks`), `ZAMR_KEYSTORE_PASSWORD`,
+  and optional `ZAMR_KEY_ALIAS`. Locally without those secrets, `assembleRelease`
+  falls back to the placeholder keystore.
+- The in-app updater installs downloaded releases only when the signature matches
+  the installed app. Releases signed with the private keystore cannot be installed
+  over older placeholder-signed builds — those need a one-time manual install.
 
 ## Project structure
 

@@ -83,18 +83,27 @@ KDoc, README, and commit messages.
 - In-app updater: auto-checks GitHub at most every 6 h (prefs key `update_check_ts`), plus a
   manual "Check for updates" in Settings. The APK is downloaded to `cacheDir/updates/` and
   installed via `FileProvider` (`<applicationId>.fileprovider`, `res/xml/file_paths.xml`),
-  which needs `REQUEST_INSTALL_PACKAGES`. Debug and release builds share the fixed keystore
-  `keystore/zamr-debug.jks`, so the updater can install CI releases over local builds.
+  which needs `REQUEST_INSTALL_PACKAGES`. Debug builds use the placeholder keystore
+  `keystore/zamr-debug.jks`; CI releases are signed with the private keystore from GitHub
+  secrets (`ZAMR_KEYSTORE_B64`, `ZAMR_KEYSTORE_PASSWORD`, `ZAMR_KEY_ALIAS`).
+- The in-app updater verifies the downloaded APK: its SHA-256 must match the release asset
+  digest and its signing certificate must equal the installed app's certificate.
 
 ## Release process
 - GitHub Actions workflow `.github/workflows/release-apk.yml` builds the release APK
   and creates a GitHub release when a tag `v*` is pushed.
 - The job needs `permissions: contents: write` for the release step.
 - Bump `versionCode` + `versionName` in `app/build.gradle.kts` before tagging.
-- Releases and local builds are both signed with the fixed placeholder keystore
+- CI release builds are signed with a private keystore stored in GitHub secrets:
+  `ZAMR_KEYSTORE_B64` (base64 of the `.jks`), `ZAMR_KEYSTORE_PASSWORD`, and optional
+  `ZAMR_KEY_ALIAS` (default `zamr`). The keystore itself never enters the repository;
+  a local copy with its passwords is kept outside the repo (`~/.keystores/`).
+- Debug builds (and local release builds without secrets) use the placeholder keystore
   `keystore/zamr-debug.jks` (`signingConfigs.create("zamr")`, alias `zamr`,
-  password `zamrdebug`). Do not remove it: the in-app updater relies on the
-  identical signature. Replace it with a private keystore in CI secrets later.
+  password `zamrdebug`). Do not remove it — local builds depend on it.
+- Existing installs of v0.1.3 and earlier are signed with the placeholder keystore.
+  The in-app updater only installs releases with the same signature, so the first
+  private-key-signed release needs a manual (re)install on those devices.
 - Latest release: `v0.1.3` (asset `zamr-app-v0.1.3.apk`), published by the workflow.
 
 ## Notes
