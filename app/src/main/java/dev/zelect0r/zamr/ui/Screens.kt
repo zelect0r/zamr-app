@@ -265,6 +265,7 @@ fun MainTabs(
                         vm = vm,
                         rows = installedRows,
                         listState = installedListState,
+                        isRefreshing = state.loadingRepo,
                         onOpenDetail = onOpenDetail,
                         onOpenWebUi = onOpenWebUi,
                         onRefresh = { vm.refreshAndNotify() },
@@ -434,6 +435,7 @@ private fun InstalledList(
     vm: MainViewModel,
     rows: List<ModuleRow>,
     listState: LazyListState,
+    isRefreshing: Boolean,
     onOpenDetail: (String) -> Unit,
     onOpenWebUi: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -449,18 +451,17 @@ private fun InstalledList(
     var disableTarget by remember { mutableStateOf<ModuleRow?>(null) }
     var uninstallTarget by remember { mutableStateOf<ModuleRow?>(null) }
     var askRebootAfterUninstall by remember { mutableStateOf(false) }
-    val loadingRepo = vm.state.value.loadingRepo
     val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
-        isRefreshing = loadingRepo,
+        isRefreshing = isRefreshing,
         onRefresh = onRefresh,
         state = pullState,
         modifier = Modifier.fillMaxSize(),
         indicator = {
-            if (loadingRepo || pullState.distanceFraction > 0.001f) {
+            if (isRefreshing || pullState.distanceFraction > 0.001f) {
                 PullToRefreshDefaults.Indicator(
                     state = pullState,
-                    isRefreshing = loadingRepo,
+                    isRefreshing = isRefreshing,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
@@ -525,7 +526,7 @@ private fun InstalledList(
             }
             FadingAccentScrollbar(listState, Modifier.align(Alignment.CenterEnd))
         }
-        if (vm.state.value.loadingRepo) {
+        if (isRefreshing) {
             Box(
                 Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f)),
                 contentAlignment = Alignment.Center,
