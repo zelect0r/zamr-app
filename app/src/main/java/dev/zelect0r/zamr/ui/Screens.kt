@@ -147,13 +147,6 @@ fun MainTabs(
             }
         }
     }
-    LaunchedEffect(repoSearching) {
-        if (repoSearching) {
-            searchFocusRequester.requestFocus()
-            delay(150)
-            searchFocusRequester.requestFocus()
-        }
-    }
 
     Scaffold(
         topBar = {
@@ -216,14 +209,21 @@ fun MainTabs(
                 )
             }
             if ((tab == MainTab.REPO || tab == MainTab.INSTALLED) && repoSearching) {
+                // Request focus only once the field is actually composed; the
+                // keyboard then opens reliably. The search closes via the
+                // scroll listeners or the X icon, not on focus loss.
+                LaunchedEffect(Unit) {
+                    searchFocusRequester.requestFocus()
+                    delay(100)
+                    searchFocusRequester.requestFocus()
+                }
                 OutlinedTextField(
                     value = repoSearch,
                     onValueChange = { repoSearch = it },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)
-                        .focusRequester(searchFocusRequester)
-                        .onFocusChanged { if (!it.isFocused) { repoSearching = false; repoSearch = "" } },
+                        .focusRequester(searchFocusRequester),
                     placeholder = { Text("Search…") },
                     singleLine = true,
                     trailingIcon = {
@@ -240,11 +240,13 @@ fun MainTabs(
             // rebuilding the O(n·m) pairing on every recomposition.
             val rows = remember(state) { state.rows }
             val repoRows = remember(rows, repoSearch) {
-                if (repoSearch.isBlank()) rows else rows.filter { r ->
+                val filtered = if (repoSearch.isBlank()) rows else rows.filter { r ->
                     val q = repoSearch.trim().lowercase()
                     r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
                         r.author.lowercase().contains(q) || r.id.lowercase().contains(q)
                 }
+                // Installed modules first, then the remaining ones — each group alphabetical.
+                filtered.sortedWith(compareBy<ModuleRow> { !it.isInstalled }.thenBy { it.name.lowercase() })
             }
             val installedRows = remember(repoRows) { repoRows.filter { it.isInstalled } }
             val updatesRows = remember(rows) { rows.filter { it.updateAvailable } }
