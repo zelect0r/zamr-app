@@ -57,6 +57,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
 import androidx.webkit.ServiceWorkerControllerCompat
 import android.content.pm.PackageManager
+import dev.zelect0r.zamr.BuildConfig
 import dev.zelect0r.zamr.data.Insets
 import dev.zelect0r.zamr.data.KsuBridge
 import dev.zelect0r.zamr.data.KsuWebUi
@@ -145,17 +146,23 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                 factory = { ctx ->
                     WebView(ctx).apply {
                         // Allow attaching Chrome DevTools for live diagnosis of
-                        // module WebUIs (read-only; no on-device interaction).
-                        WebView.setWebContentsDebuggingEnabled(true)
-                        // Mirror APatch's WebUIActivity WebView configuration
-                        // exactly (reference: bmax121/APatch
-                        // WebUIActivity.kt / WebViewInterface.kt). Nothing more
-                        // is set by APatch — cacheMode, service worker, forceDark,
-                        // algorithmic darkening, wide-viewport/overview and mixed
-                        // content all stay at their platform defaults.
+                        // module WebUIs in debug builds only.
+                        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        @Suppress("DEPRECATION")
+                        settings.allowFileAccessFromFileURLs = false
+                        @Suppress("DEPRECATION")
+                        settings.allowUniversalAccessFromFileURLs = false
+                        settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                        settings.setSupportMultipleWindows(false)
+                        settings.javaScriptCanOpenWindowsAutomatically = false
+                        settings.setGeolocationEnabled(false)
+                        settings.setSaveFormData(false)
+                        settings.setSafeBrowsingEnabled(true)
+                        settings.mediaPlaybackRequiresUserGesture = true
                         settings.textZoom = (resources.configuration.fontScale * 100).toInt()
                         // Transparent background, exactly like APatch.
                         setBackgroundColor(0)
@@ -239,14 +246,33 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         // Mirror KernelSU/APatch: open download links in the
                         // system browser instead of trying to download in-app.
                         setDownloadListener { dlUrl, _, _, _, _ ->
-                            val uri = dlUrl ?: return@setDownloadListener
-                            try {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
-                            } catch (_: ActivityNotFoundException) {
-                                Toast.makeText(context, "No app can open %s".replace("%s", uri), Toast.LENGTH_SHORT).show()
-                            }
+                            val uri = dlUrl?.let(Uri::parse) ?: return@setDownloadListener
+                            openExternal(context, uri)
                         }
                         webViewClient = object : WebViewClient() {
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView?,
+                                request: WebResourceRequest?,
+                            ): Boolean {
+                                val uri = request?.url ?: return true
+                                return when (uri.scheme?.lowercase()) {
+                                    "https" -> {
+                                        if (uri.host.equals(KsuWebUi.DOMAIN, ignoreCase = true)) {
+                                            false
+                                        } else {
+                                            openExternal(context, uri)
+                                            true
+                                        }
+                                    }
+                                    "http" -> {
+                                        openExternal(context, uri)
+                                        true
+                                    }
+                                    // ksu://icon/... is loaded as a subresource.
+                                    "ksu" -> uri.host.equals("icon", ignoreCase = true)
+                                    else -> true
+                                }
+                            }
                             override fun shouldInterceptRequest(
                                 view: WebView?,
                                 request: WebResourceRequest?,
@@ -315,6 +341,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 handler: SslErrorHandler?,
                                 error: SslError?,
                             ) {
+                                handler?.cancel()
                                 loadError = "SSL error: ${error?.primaryError ?: "?"}"
                             }
 
@@ -439,6 +466,18 @@ private val ONE_PX_PNG: ByteArray by lazy {
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
         android.util.Base64.DEFAULT,
     )
+}
+
+/** Opens an http(s) URL in the system browser; ignores other schemes. */
+private fun openExternal(context: Context, uri: Uri) {
+    if (uri.scheme?.lowercase() !in setOf("http", "https")) return
+    try {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, "No app can open $uri", Toast.LENGTH_SHORT).show()
+    }
 }
 
 /** Resolves an installed app's icon as a PNG byte array, or null. */

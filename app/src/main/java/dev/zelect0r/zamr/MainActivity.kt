@@ -181,6 +181,32 @@ private fun AppRoot(vm: MainViewModel) {
         )
     }
 
+    // Compatibility preflight produced warnings: confirm before installing.
+    state.pendingInstall?.let { pending ->
+        AlertDialog(
+            onDismissRequest = { vm.dismissPendingInstall() },
+            title = { Text("Install ${pending.moduleName}?") },
+            text = {
+                Column {
+                    Text("Compatibility checks reported:")
+                    Spacer(Modifier.height(8.dp))
+                    pending.warnings.forEach { warning ->
+                        Text(
+                            "• $warning",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.confirmPendingInstall() }) { Text("Install anyway") }
+            },
+            dismissButton = {
+                TextButton(onClick = { vm.dismissPendingInstall() }) { Text("Cancel") }
+            },
+        )
+    }
+
     // Show output of module actions
     state.actionOutput?.let { output ->
         AlertDialog(

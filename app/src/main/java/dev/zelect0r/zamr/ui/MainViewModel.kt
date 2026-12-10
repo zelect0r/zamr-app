@@ -2,6 +2,7 @@ package dev.zelect0r.zamr.ui
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import android.widget.Toast
 import android.net.Uri
@@ -10,11 +11,14 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zelect0r.zamr.BuildConfig
+import dev.zelect0r.zamr.data.ApkVerifier
 import dev.zelect0r.zamr.data.AppRelease
 import dev.zelect0r.zamr.data.AppUpdateChecker
+import dev.zelect0r.zamr.data.Hashes
 import dev.zelect0r.zamr.data.InstalledModule
 import dev.zelect0r.zamr.data.InstalledModules
 import dev.zelect0r.zamr.data.LogSource
+import dev.zelect0r.zamr.data.ModuleCompatibility
 import dev.zelect0r.zamr.data.ModuleLogs
 import dev.zelect0r.zamr.data.ModuleService
 import dev.zelect0r.zamr.data.OpResult
@@ -90,6 +94,13 @@ data class ModuleRow(
         get() = isInstalled && repo != null && latestVersionCode > 0 && (installed?.versionCode ?: 0) < latestVersionCode
 }
 
+/** A single-module install paused until the user accepts compatibility warnings. */
+data class PendingInstall(
+    val moduleId: String,
+    val moduleName: String,
+    val warnings: List<String>,
+)
+
 data class UiState(
     val rootStatus: RootStatus? = null,
     val loadingRepo: Boolean = false,
@@ -117,12 +128,15 @@ data class UiState(
     val updateProgress: Float = 0f,
     val updateDownloadedFile: File? = null,
     val updateDownloadedVersion: String = "",
+    val updateDownloadedSha256: String? = null,
     // Appearance
     val dynamicColor: Boolean = false,
     // Module install / download progress
     val moduleProgress: Map<String, Float> = emptyMap(),
     val installingModules: Set<String> = emptySet(),
     val rebootRequired: Boolean = false,
+    // Install confirmation (compatibility warnings)
+    val pendingInstall: PendingInstall? = null,
     // Repo index cache
     val repoFromCache: Boolean = false,
     val repoCacheTimestamp: Long = 0L,
@@ -439,6 +453,34 @@ class MainViewModel : ViewModel() {
 
     /** Installs (or updates) a repo module, showing progress on the module card. */
     fun installModule(moduleId: String) {
+        val module = _state.value.repoModules.firstOrNull { it.id == moduleId }
+        val warnings = if (module != null) {
+            ModuleCompatibility.preflight(module, Build.VERSION.SDK_INT)
+        } else {
+            emptyList()
+        }
+        if (warnings.isNotEmpty() && module != null) {
+            _state.value = _state.value.copy(
+                pendingInstall = PendingInstall(moduleId, module.name ?: moduleId, warnings),
+            )
+            return
+        }
+        startInstall(moduleId)
+    }
+
+    /** Continues a single install after the user accepted the compatibility warnings. */
+    fun confirmPendingInstall() {
+        val pending = _state.value.pendingInstall ?: return
+        _state.value = _state.value.copy(pendingInstall = null)
+        startInstall(pending.moduleId)
+    }
+
+    fun dismissPendingInstall() {
+        if (_state.value.pendingInstall == null) return
+        _state.value = _state.value.copy(pendingInstall = null)
+    }
+
+    private fun startInstall(moduleId: String) {
         viewModelScope.launch {
             val error = installOne(moduleId)
             if (error != null) {
@@ -486,7 +528,31 @@ class MainViewModel : ViewModel() {
         return when (dl) {
             is OpResult.Success -> {
                 setModuleProgress(moduleId, 1f, installing = true)
-                when (val inst = ModuleService.installZipToModulesUpdate(dl.value, moduleId)) {
+                val zip = dl.value
+                val expectedSha = version.sha256
+                if (expectedSha != null && !Hashes.matches(zip, expectedSha)) {
+                    zip.delete()
+                    setModuleProgress(moduleId, null, installing = false)
+                    return "SHA-256 verification failed for $moduleId."
+                }
+                val report = ModuleCompatibility.check(
+                    module = module,
+                    zipInfo = ModuleCompatibility.inspectZip(zip),
+                    sdkInt = Build.VERSION.SDK_INT,
+                    abis = Build.SUPPORTED_ABIS.toList(),
+                    installedIds = _state.value.installed.map { it.id }.toSet(),
+                    manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN,
+                    managerVersion = _state.value.rootStatus?.managerVersion,
+                )
+                if (!report.ok) {
+                    zip.delete()
+                    setModuleProgress(moduleId, null, installing = false)
+                    return report.errors.joinToString(" ")
+                }
+                if (report.warnings.isNotEmpty()) {
+                    Log.w("ZAMR-Install", "$moduleId: ${report.warnings.joinToString(" ")}")
+                }
+                when (val inst = ModuleService.installZipToModulesUpdate(zip, moduleId)) {
                     is OpResult.Success -> {
                         loadInstalled()
                         setModuleProgress(moduleId, null, installing = false)
@@ -930,6 +996,7 @@ class MainViewModel : ViewModel() {
                             updateChecking = false,
                             appUpdate = release,
                             updateDownloadedFile = if (keepCached) cached else null,
+                            updateDownloadedSha256 = if (keepCached) _state.value.updateDownloadedSha256 else null,
                         )
                     } else {
                         _state.value = _state.value.copy(
@@ -974,12 +1041,33 @@ class MainViewModel : ViewModel() {
                 }
             }
             when (result) {
-                is OpResult.Success -> _state.value = _state.value.copy(
-                    updateDownloading = false,
-                    updateProgress = 1f,
-                    updateDownloadedFile = result.value,
-                    updateDownloadedVersion = release.version,
-                )
+                is OpResult.Success -> {
+                    val apk = result.value
+                    val hashOk = release.sha256 == null || Hashes.matches(apk, release.sha256)
+                    val signerOk = hashOk && ApkVerifier.hasSameSigner(ctx, apk.path)
+                    if (!hashOk || !signerOk) {
+                        apk.delete()
+                        _state.value = _state.value.copy(
+                            updateDownloading = false,
+                            updateProgress = 0f,
+                            updateDownloadedFile = null,
+                            updateDownloadedSha256 = null,
+                            snackbar = if (!hashOk) {
+                                "Update APK failed SHA-256 verification."
+                            } else {
+                                "Update APK is not signed by the installed ZAMR build."
+                            },
+                        )
+                    } else {
+                        _state.value = _state.value.copy(
+                            updateDownloading = false,
+                            updateProgress = 1f,
+                            updateDownloadedFile = apk,
+                            updateDownloadedVersion = release.version,
+                            updateDownloadedSha256 = Hashes.sha256(apk),
+                        )
+                    }
+                }
                 is OpResult.Failure -> _state.value = _state.value.copy(
                     updateDownloading = false,
                     updateProgress = 0f,
@@ -993,6 +1081,19 @@ class MainViewModel : ViewModel() {
     fun installAppUpdate() {
         val ctx = appContext ?: return
         val file = _state.value.updateDownloadedFile?.takeIf { it.exists() } ?: return
+        // Re-check the cached APK: guards against tampering and truncated files.
+        val expectedSha = _state.value.updateDownloadedSha256
+        if ((expectedSha != null && !Hashes.matches(file, expectedSha)) ||
+            !ApkVerifier.hasSameSigner(ctx, file.path)
+        ) {
+            file.delete()
+            _state.value = _state.value.copy(
+                updateDownloadedFile = null,
+                updateDownloadedSha256 = null,
+                snackbar = "The downloaded update failed verification. Please download it again.",
+            )
+            return
+        }
         try {
             if (!ctx.packageManager.canRequestPackageInstalls()) {
                 ctx.startActivity(

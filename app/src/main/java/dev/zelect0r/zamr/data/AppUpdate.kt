@@ -15,6 +15,8 @@ data class AppRelease(
     val apkUrl: String,
     val sizeBytes: Long,
     val htmlUrl: String,
+    /** SHA-256 of the APK from the GitHub asset digest, if published. */
+    val sha256: String? = null,
 )
 
 /**
@@ -45,6 +47,7 @@ object AppUpdateChecker {
         val name: String? = null,
         val browser_download_url: String? = null,
         val size: Long? = null,
+        val digest: String? = null,
     )
 
     suspend fun fetchLatest(): OpResult<AppRelease> = withContext(Dispatchers.IO) {
@@ -76,6 +79,7 @@ object AppUpdateChecker {
                     apkUrl = apk.browser_download_url!!,
                     sizeBytes = apk.size ?: 0L,
                     htmlUrl = dto.html_url?.takeIf { it.isNotBlank() } ?: "$RELEASES_PAGE/tag/$tag",
+                    sha256 = Hashes.parse(apk.digest),
                 ),
             )
         } catch (e: Exception) {

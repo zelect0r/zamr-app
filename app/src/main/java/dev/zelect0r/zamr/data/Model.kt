@@ -73,6 +73,8 @@ data class ModuleVersion(
     val zipUrl: String? = null,
     val changelog: String? = null,
     val size: Long? = null,
+    /** Optional SHA-256 of the ZIP (`sha256:<hex>` or bare hex). */
+    val sha256: String? = null,
 )
 
 /** A module installed on the device (read from `/data/adb/modules`). */
