@@ -1,6 +1,6 @@
 package dev.zelect0r.zamr.macrobenchmark
 
-import androidx.benchmark.macro.BaselineProfileRule
+import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.benchmark.macro.CompilationMode
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
@@ -25,7 +25,7 @@ import org.junit.runner.RunWith
  * app/src/main/res/baseline-prof.txt and rebuild.
  */
 @RunWith(AndroidJUnit4::class)
-class StartupBenchmark {
+class StartupBenchmarkTest {
 
     @get:Rule
     val rule = MacrobenchmarkRule()

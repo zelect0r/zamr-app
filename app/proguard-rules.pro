@@ -24,3 +24,21 @@
     *;
 }
 -dontwarn fi.iki.elonen.**
+
+# Macrobenchmark instrumentation runs androidx.test inside the app process;
+# R8 cannot see the test classpath, so keep the Kotlin stdlib internals it
+# references (e.g. kotlin.jvm.internal.Intrinsics) and the tracing classes
+# androidx.test uses (androidx.tracing.Trace). The androidx.test/org.junit
+# rules are inert on release (classes not present in the app).
+-keep class kotlin.** {
+    *;
+}
+-keep class androidx.tracing.** {
+    *;
+}
+-keep class androidx.test.** {
+    *;
+}
+-keep class org.junit.** {
+    *;
+}

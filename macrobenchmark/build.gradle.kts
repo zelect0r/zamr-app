@@ -5,6 +5,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+import java.util.Base64
+
 android {
     namespace = "dev.zelect0r.zamr.macrobenchmark"
     compileSdk = 35
@@ -18,6 +20,38 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The instrumentation APK must be signed like the app under test
+    // (private release key in CI, placeholder locally), otherwise Android
+    // denies the instrumentation (signature mismatch).
+    signingConfigs {
+        val releaseB64 = System.getenv("ZAMR_KEYSTORE_B64")
+        if (!releaseB64.isNullOrBlank()) {
+            create("zamr") {
+                val ksFile = layout.buildDirectory.get().asFile.resolve("keystore/zamr-release.jks")
+                ksFile.parentFile.mkdirs()
+                ksFile.writeBytes(Base64.getDecoder().decode(releaseB64))
+                storeFile = ksFile
+                storePassword = System.getenv("ZAMR_KEYSTORE_PASSWORD")
+                    ?: error("ZAMR_KEYSTORE_PASSWORD is not set")
+                keyAlias = System.getenv("ZAMR_KEY_ALIAS") ?: "zamr"
+                keyPassword = System.getenv("ZAMR_KEYSTORE_PASSWORD")
+                    ?: error("ZAMR_KEYSTORE_PASSWORD is not set")
+            }
+        } else {
+            create("zamr") {
+                storeFile = rootProject.file("keystore/zamr-debug.jks")
+                storePassword = "zamrdebug"
+                keyAlias = "zamr"
+                keyPassword = "zamrdebug"
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("zamr")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -28,6 +62,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.benchmark.macro)
     implementation(libs.androidx.benchmark.macro.junit4)
     implementation(libs.androidx.test.ext.junit)
     implementation(libs.androidx.test.uiautomator)
