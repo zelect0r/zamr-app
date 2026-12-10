@@ -230,12 +230,19 @@ fun MainTabs(
                     },
                 )
             }
-            val repoRows = if (repoSearch.isBlank()) state.rows else state.rows.filter { r ->
-                val q = repoSearch.trim().lowercase()
-                r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
-                    r.author.lowercase().contains(q) || r.id.lowercase().contains(q)
+            // Compute the merged module rows once per state change; the search
+            // filter and per-tab slices reuse the cached list instead of
+            // rebuilding the O(n·m) pairing on every recomposition.
+            val rows = remember(state) { state.rows }
+            val repoRows = remember(rows, repoSearch) {
+                if (repoSearch.isBlank()) rows else rows.filter { r ->
+                    val q = repoSearch.trim().lowercase()
+                    r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
+                        r.author.lowercase().contains(q) || r.id.lowercase().contains(q)
+                }
             }
-            val installedRows = repoRows.filter { it.isInstalled }
+            val installedRows = remember(repoRows) { repoRows.filter { it.isInstalled } }
+            val updatesRows = remember(rows) { rows.filter { it.updateAvailable } }
             HorizontalPager(state = pagerState) { page ->
                 val tab = MainTab.entries[page]
                 when (tab) {
@@ -256,7 +263,7 @@ fun MainTabs(
                         onRefresh = { vm.refreshAndNotify() },
                     )
                     MainTab.UPDATES -> UpdatesList(
-                        rows = state.rows.filter { it.updateAvailable },
+                        rows = updatesRows,
                         listState = updatesListState,
                         isRefreshing = state.loadingRepo,
                         onRefresh = { vm.refreshAndNotify() },

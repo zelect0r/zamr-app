@@ -18,6 +18,8 @@ import dev.zelect0r.zamr.data.RootStatus
 import dev.zelect0r.zamr.data.Su
 import dev.zelect0r.zamr.data.WebUiServer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -202,37 +204,42 @@ class MainViewModel : ViewModel() {
 
     private suspend fun doRefresh() {
         _state.value = _state.value.copy(loadingRepo = true)
-        // Blocking work (su calls, filesystem, HTTP) must not run on the main
-        // dispatcher; state updates happen back on main after each step.
-        val detectedRoot = withContext(Dispatchers.IO) { RootEnv.detect() }
-        val root = if (_state.value.rootMethod.isBlank()) {
-            detectedRoot
-        } else {
-            val mgr = when (_state.value.rootMethod) {
-                "magisk" -> RootManager.MAGISK
-                "kernelsu" -> RootManager.KERNELSU
-                "apatch" -> RootManager.APATCH
-                else -> detectedRoot.manager
+        // The three independent blocking operations (root detection, installed
+        // modules, repo index) run in parallel on IO and are joined below.
+        coroutineScope {
+            val detectedRootDeferred = async(Dispatchers.IO) { RootEnv.detect() }
+            val installedDeferred = async(Dispatchers.IO) { InstalledModules.list() }
+            val repoResultDeferred = async(Dispatchers.IO) {
+                RepoApi.fetchIndex(_state.value.repoBaseUrl)
             }
-            detectedRoot.copy(manager = mgr)
-        }
-        webUiServer.setBridgeManager(_state.value.rootMethod.ifBlank { null })
-        val installed = withContext(Dispatchers.IO) { InstalledModules.list() }
-        val repoResult = withContext(Dispatchers.IO) {
-            RepoApi.fetchIndex(_state.value.repoBaseUrl)
-        }
-        _state.value = _state.value.copy(rootStatus = root, installed = installed)
-        when (repoResult) {
-            is OpResult.Success -> {
-                _state.value = _state.value.copy(
-                    repoModules = repoResult.value.modules.sortedBy { (it.name ?: it.id).lowercase() },
-                )
+            val detectedRoot = detectedRootDeferred.await()
+            val root = if (_state.value.rootMethod.isBlank()) {
+                detectedRoot
+            } else {
+                val mgr = when (_state.value.rootMethod) {
+                    "magisk" -> RootManager.MAGISK
+                    "kernelsu" -> RootManager.KERNELSU
+                    "apatch" -> RootManager.APATCH
+                    else -> detectedRoot.manager
+                }
+                detectedRoot.copy(manager = mgr)
             }
-            is OpResult.Failure -> {
-                _state.value = _state.value.copy(snackbar = repoResult.message)
+            webUiServer.setBridgeManager(_state.value.rootMethod.ifBlank { null })
+            val installed = installedDeferred.await()
+            val repoResult = repoResultDeferred.await()
+            _state.value = _state.value.copy(rootStatus = root, installed = installed)
+            when (repoResult) {
+                is OpResult.Success -> {
+                    _state.value = _state.value.copy(
+                        repoModules = repoResult.value.modules.sortedBy { (it.name ?: it.id).lowercase() },
+                    )
+                }
+                is OpResult.Failure -> {
+                    _state.value = _state.value.copy(snackbar = repoResult.message)
+                }
             }
+            _state.value = _state.value.copy(loadingRepo = false)
         }
-        _state.value = _state.value.copy(loadingRepo = false)
     }
 
     private suspend fun loadInstalled() {
