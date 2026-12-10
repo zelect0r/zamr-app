@@ -301,10 +301,10 @@ private fun UpdatesList(
         state = pullState,
         modifier = Modifier.fillMaxSize(),
         indicator = {
-            if (!isRefreshing) {
+            if (isRefreshing || pullState.distanceFraction > 0.001f) {
                 PullToRefreshDefaults.Indicator(
                     state = pullState,
-                    isRefreshing = false,
+                    isRefreshing = isRefreshing,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
@@ -327,18 +327,21 @@ private fun UpdatesList(
                 }
             }
         } else {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(rows, key = { it.id }) { row ->
-                    ModuleCard(
-                        row = row,
-                        onClick = { onOpenDetail(row.id) },
-                        primaryAction = {
-                            Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                                Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        },
-                    )
+            Box(Modifier.fillMaxSize()) {
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(rows, key = { it.id }) { row ->
+                        ModuleCard(
+                            row = row,
+                            onClick = { onOpenDetail(row.id) },
+                            primaryAction = {
+                                Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
+                                    Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            },
+                        )
+                    }
                 }
+                FadingAccentScrollbar(listState, Modifier.align(Alignment.CenterEnd))
             }
         }
     }
@@ -362,10 +365,10 @@ private fun RepoList(
         state = pullState,
         modifier = Modifier.fillMaxSize(),
         indicator = {
-            if (!state.loadingRepo) {
+            if (state.loadingRepo || pullState.distanceFraction > 0.001f) {
                 PullToRefreshDefaults.Indicator(
                     state = pullState,
-                    isRefreshing = false,
+                    isRefreshing = state.loadingRepo,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
@@ -407,6 +410,8 @@ private fun RepoList(
             )
         }
         }
+        FadingAccentScrollbar(listState, Modifier.align(Alignment.CenterEnd))
+        }
         }
         if (state.loadingRepo) {
             Box(
@@ -421,7 +426,6 @@ private fun RepoList(
             }
         }
     }
-}
 }
 
 @Composable
@@ -445,17 +449,18 @@ private fun InstalledList(
     var disableTarget by remember { mutableStateOf<ModuleRow?>(null) }
     var uninstallTarget by remember { mutableStateOf<ModuleRow?>(null) }
     var askRebootAfterUninstall by remember { mutableStateOf(false) }
+    val loadingRepo = vm.state.value.loadingRepo
     val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
-        isRefreshing = vm.state.value.loadingRepo,
+        isRefreshing = loadingRepo,
         onRefresh = onRefresh,
         state = pullState,
         modifier = Modifier.fillMaxSize(),
         indicator = {
-            if (!vm.state.value.loadingRepo) {
+            if (loadingRepo || pullState.distanceFraction > 0.001f) {
                 PullToRefreshDefaults.Indicator(
                     state = pullState,
-                    isRefreshing = false,
+                    isRefreshing = loadingRepo,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
@@ -518,6 +523,7 @@ private fun InstalledList(
                 )
             }
             }
+            FadingAccentScrollbar(listState, Modifier.align(Alignment.CenterEnd))
         }
         if (vm.state.value.loadingRepo) {
             Box(
