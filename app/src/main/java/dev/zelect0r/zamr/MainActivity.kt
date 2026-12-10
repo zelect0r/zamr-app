@@ -4,10 +4,13 @@ import androidx.compose.ui.res.stringResource
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.Toast
+import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -55,6 +58,18 @@ import dev.zelect0r.zamr.data.UpdateWorker
 class MainActivity : ComponentActivity() {
 
     private val vm: MainViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = newBase.getSharedPreferences("zamr_prefs", Context.MODE_PRIVATE)
+            .getString("language", "system") ?: "system"
+        if (lang != "system") {
+            val config = Configuration(newBase.resources.configuration)
+            config.setLocale(Locale.forLanguageTag(lang))
+            super.attachBaseContext(newBase.createConfigurationContext(config))
+        } else {
+            super.attachBaseContext(newBase)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

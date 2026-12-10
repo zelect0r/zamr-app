@@ -141,6 +141,7 @@ data class UiState(
     val whatsNewNotes: String = "",
     // Appearance
     val dynamicColor: Boolean = false,
+    val language: String = "system",
     // Module install / download progress
     val moduleProgress: Map<String, Float> = emptyMap(),
     val installingModules: Set<String> = emptySet(),
@@ -245,6 +246,10 @@ class MainViewModel : ViewModel() {
             val savedDynamic = prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
             if (savedDynamic != _state.value.dynamicColor) {
                 _state.value = _state.value.copy(dynamicColor = savedDynamic)
+            }
+            val savedLanguage = prefs.getString(KEY_LANGUAGE, "system") ?: "system"
+            if (savedLanguage != _state.value.language) {
+                _state.value = _state.value.copy(language = savedLanguage)
             }
             val savedModuleNotifs = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true)
             if (savedModuleNotifs != _state.value.moduleUpdateNotifications) {
@@ -1021,6 +1026,18 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Sets the app language ("system" or a BCP-47 tag) and persists it. */
+    fun setLanguage(code: String) {
+        if (code == _state.value.language) return
+        _state.value = _state.value.copy(language = code)
+        try {
+            appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()?.putString(KEY_LANGUAGE, code)?.apply()
+        } catch (_: Exception) {
+            // Persisting is optional
+        }
+    }
+
     /** Sets and persists the user-selected root manager ("" = auto-detect). */
     fun setRootMethod(method: String) {
         _state.value = _state.value.copy(rootMethod = method, rootSelectionDismissed = true)
@@ -1382,6 +1399,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_PENDING_CHANGELOG_VERSION = "pending_changelog_version"
         private const val KEY_PENDING_CHANGELOG_NOTES = "pending_changelog_notes"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        private const val KEY_LANGUAGE = "language"
         private const val AUTO_UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
     }
 }

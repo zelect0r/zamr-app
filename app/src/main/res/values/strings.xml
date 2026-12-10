@@ -108,6 +108,8 @@
     <string name="settings_material_you">Material You</string>
     <string name="settings_material_you_sub">Use colors derived from your wallpaper.</string>
     <string name="settings_material_you_requires12">Requires Android 12 or newer.</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
     <string name="settings_tools">Tools</string>
     <string name="settings_module_logs">Module logs</string>
     <string name="settings_export_list">Export list</string>

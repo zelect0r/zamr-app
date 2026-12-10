@@ -1,6 +1,7 @@
 package dev.zelect0r.zamr.ui
 import androidx.compose.ui.res.stringResource
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -77,6 +78,7 @@ fun SettingsScreen(vm: MainViewModel) {
     val state by vm.state.collectAsState()
     LaunchedEffect(Unit) { vm.refreshSafeModeStatus() }
     val root = state.rootStatus
+    val appContext = LocalContext.current
     var repoUrl by remember { mutableStateOf(state.repoBaseUrl) }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val exportLauncher = rememberLauncherForActivityResult(
@@ -200,6 +202,53 @@ fun SettingsScreen(vm: MainViewModel) {
                 onCheckedChange = { vm.setDynamicColor(it) },
                 enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
             )
+        }
+
+        // Language selection
+        var languageMenuOpen by remember { mutableStateOf(false) }
+        val languageLabel = if (state.language == "system") {
+            stringResource(R.string.settings_language_system)
+        } else {
+            Locale.forLanguageTag(state.language).getDisplayName(Locale.forLanguageTag(state.language))
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_language), fontWeight = FontWeight.SemiBold)
+                Text(
+                    languageLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Box {
+                OutlinedButton(onClick = { languageMenuOpen = true }) {
+                    Text(languageLabel)
+                }
+                DropdownMenu(expanded = languageMenuOpen, onDismissRequest = { languageMenuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings_language_system)) },
+                        onClick = {
+                            languageMenuOpen = false
+                            vm.setLanguage("system")
+                            (appContext as? Activity)?.recreate()
+                        },
+                    )
+                    listOf(
+                        "de", "fr", "es", "it", "pt", "nl", "pl", "cs", "tr", "ru", "uk",
+                        "da", "no", "fi", "sv", "el", "ar", "hi", "ja", "ko", "zh", "in",
+                    ).forEach { code ->
+                        val displayName = Locale.forLanguageTag(code).getDisplayName(Locale.forLanguageTag(code))
+                        DropdownMenuItem(
+                            text = { Text(displayName) },
+                            onClick = {
+                                languageMenuOpen = false
+                                vm.setLanguage(code)
+                                (appContext as? Activity)?.recreate()
+                            },
+                        )
+                    }
+                }
+            }
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
