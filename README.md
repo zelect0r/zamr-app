@@ -23,6 +23,17 @@ manage your Android root modules directly from your phone.
 | Search | Live filter for the Repo and Installed lists |
 | Pull-to-refresh | Refresh Repo, Installed and Updates by pulling down |
 | Installed first | The Repo tab lists installed modules first, alphabetically |
+| Category filter | Filter the Repo list by module category |
+| Sorting | Installed first, name, most recent or size |
+| Multi-select | Long-press a card (or use the checklist icon) for batch install/update, enable/disable and uninstall |
+| Install progress | A per-module progress bar in the list; a reboot prompt follows an install |
+| Module details | Size, install date, license, API level, permissions, changelog, version history and readme |
+| Backup / Export | Save the installed module list as JSON or back up module data as `tar.gz` |
+| Safe mode | Disable all modules at once from Settings, with confirmation |
+| Logs | View Magisk / KernelSU / APatch and module logs in the app |
+| Offline cache | The last repo index is cached and shown when there is no connection |
+| Material You | Optional dynamic colors derived from the wallpaper (Android 12+) |
+| Background updates | Checks GitHub every 6 hours and sends a notification when a new app release is available |
 | In-app updates | Checks GitHub Releases at most every 6 hours (and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
 | Scrollbar | Accent-colored scrollbar in all lists that fades out shortly after scrolling stops |
 | Themes | Light, Dark, AMOLED and 18 accent colors (including Black and White) |
@@ -88,18 +99,21 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── Model.kt             # Data model of json/modules.json
 │   ├── Su.kt                # Root command execution (su)
 │   ├── RootManager.kt       # Magisk/KernelSU/APatch detection
-│   ├── RepoApi.kt           # Loading the repo index
-│   ├── InstalledModule.kt   # Reading installed modules
+│   ├── RepoApi.kt           # Loading the repo index (with offline cache)
+│   ├── InstalledModule.kt   # Reading installed modules (size, install date)
 │   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Action/Reboot
+│   ├── ModuleLogs.kt        # Discovering and reading system/module logs
 │   ├── KsuBridge.kt         # Native ksu bridge for module WebUIs
 │   ├── WebUiServer.kt       # Local HTTP server for module webroot
 │   ├── WebUiAssetLoader.kt  # KernelSU-style WebViewAssetLoader
+│   ├── UpdateWorker.kt      # 6-hour background update check + notification
 │   └── AppUpdate.kt         # GitHub release check + APK metadata
 └── ui/
-    ├── Theme.kt             # Light/Dark/AMOLED + 18 accent color themes
+    ├── Theme.kt             # Light/Dark/AMOLED, Material You + 18 accent colors
     ├── MainViewModel.kt     # State + operations
-    ├── Screens.kt           # Tabs (pager), lists, search, dialogs
+    ├── Screens.kt           # Tabs (pager), lists, search, filters, selection
     ├── ModuleDetailScreen.kt
+    ├── LogsScreen.kt        # Log source picker and monospace viewer
     ├── WebUiScreen.kt       # WebView + layout-fix injection
     ├── WebThemeCss.kt       # Material 3 tokens for internal/colors.css
     ├── FadingAccentScrollbar.kt # Fading accent scrollbar for lists
