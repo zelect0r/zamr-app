@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest a new feature or improvement for ZAMR
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement! Describe the use case first —
+        we can then discuss the best way to implement it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: What do you want to do that ZAMR currently cannot?
+    validations:
+      required: true
+  - type: textarea
+    id: proposed
+    attributes:
+      label: Proposed solution
+      description: How should the feature work? Mockups are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Any workarounds you tried, or similar features in other tools.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate
+          required: true

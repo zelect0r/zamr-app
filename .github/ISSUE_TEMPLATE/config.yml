@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: ZAMR module repository
+    url: https://github.com/zelect0r/zamr
+    about: For issues with the module repo, the module index, or module content.
+  - name: ZAMR App releases
+    url: https://github.com/zelect0r/zamr-app/releases
+    about: Download the latest APK and release notes.

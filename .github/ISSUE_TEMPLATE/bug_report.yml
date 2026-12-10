@@ -1,0 +1,73 @@
+name: Bug report
+description: File a bug report to help us improve ZAMR
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill in as much
+        information as you can — it helps us reproduce and fix the issue.
+  - type: input
+    id: app-version
+    attributes:
+      label: ZAMR version
+      description: e.g. v0.1.4 (see Settings → About)
+    validations:
+      required: true
+  - type: dropdown
+    id: root-manager
+    attributes:
+      label: Root manager
+      options:
+        - Magisk
+        - KernelSU
+        - APatch
+        - Other / unknown
+    validations:
+      required: true
+  - type: input
+    id: root-version
+    attributes:
+      label: Root manager version
+      description: e.g. Magisk 28.1
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      description: e.g. OnePlus 8T, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Also tell us what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: |
+        Provide exact steps, e.g.:
+        1. Open the Repo tab
+        2. Tap "Install" on module X
+        3. See error ...
+      value: |
+        1.
+        2.
+        3.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output / logs
+      description: Paste snackbar messages, module logs, or logcat excerpts.
+      render: shell
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate
+          required: true
