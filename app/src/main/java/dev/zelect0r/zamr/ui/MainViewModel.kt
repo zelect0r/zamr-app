@@ -284,7 +284,12 @@ class MainViewModel : ViewModel() {
             val detectedRootDeferred = async(Dispatchers.IO) { RootEnv.detect() }
             val installedDeferred = async(Dispatchers.IO) { InstalledModules.list() }
             val repoResultDeferred = async(Dispatchers.IO) {
-                RepoApi.fetchIndex(_state.value.repoBaseUrl, repoCacheFile())
+                val ctx = appContext
+                if (ctx != null) {
+                    RepoApi.fetchIndex(_state.value.repoBaseUrl, ctx, repoCacheFile())
+                } else {
+                    OpResult.Failure("No application context")
+                }
             }
             val detectedRoot = detectedRootDeferred.await()
             val root = if (_state.value.rootMethod.isBlank()) {
@@ -334,7 +339,14 @@ class MainViewModel : ViewModel() {
     }
 
     private suspend fun fetchRepo() {
-        val r = withContext(Dispatchers.IO) { RepoApi.fetchIndex(_state.value.repoBaseUrl) }
+        val r = withContext(Dispatchers.IO) {
+            val ctx = appContext
+            if (ctx != null) {
+                RepoApi.fetchIndex(_state.value.repoBaseUrl, ctx)
+            } else {
+                OpResult.Failure("No application context")
+            }
+        }
         when (r) {
             is OpResult.Success -> {
                 _state.value = _state.value.copy(

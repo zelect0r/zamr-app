@@ -1,5 +1,6 @@
 package dev.zelect0r.zamr.data
 
+import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -16,15 +17,23 @@ object RepoApi {
     }
 
     /**
-     * Fetches the repo index. On success the raw JSON is written to [cacheFile]
-     * (when given). If the network request fails, a previously cached index is
-     * returned instead; its [OpResult.Success.output] equals [CACHE_MARKER] so
-     * callers can tell cached data apart.
+     * Fetches the repo index. On success the raw JSON and its signature are
+     * written to [cacheFile] (and `cacheFile.sig`) when given. The fetched
+     * index must carry a valid signature over its exact bytes (see
+     * [FeedVerifier]); otherwise the network result is rejected. If the
+     * network request fails, a previously cached and verified index is
+     * returned instead; its [OpResult.Success.output] equals [CACHE_MARKER]
+     * so callers can tell cached data apart.
      */
-    suspend fun fetchIndex(baseUrl: String, cacheFile: File? = null): OpResult<RepoIndex> =
+    suspend fun fetchIndex(baseUrl: String, context: Context, cacheFile: File? = null): OpResult<RepoIndex> =
         withContext(Dispatchers.IO) {
             val trimmed = baseUrl.trimEnd('/')
             val indexUrl = if (trimmed.endsWith("modules.json")) trimmed else "$trimmed/json/modules.json"
+            val sigUrl = if (trimmed.endsWith("modules.json")) {
+                trimmed.removeSuffix("modules.json") + "modules.sig"
+            } else {
+                "$trimmed/json/modules.sig"
+            }
             val fetched = try {
                 val conn = URL("$indexUrl?v=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
                 conn.connectTimeout = 15000
@@ -34,14 +43,27 @@ object RepoApi {
                 val code = conn.responseCode
                 if (code in 200..299) {
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    val index = json.decodeFromString<RepoIndex>(body)
-                    if (cacheFile != null) {
-                        runCatching {
-                            cacheFile.parentFile?.mkdirs()
-                            cacheFile.writeText(body)
-                        }
+                    val sig = try {
+                        val s = URL("$sigUrl?v=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
+                        s.connectTimeout = 15000
+                        s.readTimeout = 15000
+                        if (s.responseCode in 200..299) s.inputStream.bufferedReader().use { it.readText() } else null
+                    } catch (_: Exception) {
+                        null
                     }
-                    OpResult.Success(index)
+                    if (sig == null || !FeedVerifier.isValid(context, body.toByteArray(Charsets.UTF_8), sig)) {
+                        OpResult.Failure("Feed signature verification failed.")
+                    } else {
+                        val index = json.decodeFromString<RepoIndex>(body)
+                        if (cacheFile != null) {
+                            runCatching {
+                                cacheFile.parentFile?.mkdirs()
+                                cacheFile.writeText(body)
+                                File(cacheFile.path + ".sig").writeText(sig)
+                            }
+                        }
+                        OpResult.Success(index)
+                    }
                 } else {
                     OpResult.Failure("HTTP $code from $indexUrl")
                 }
@@ -52,9 +74,14 @@ object RepoApi {
             if (fetched is OpResult.Success || cacheFile == null || !cacheFile.exists()) {
                 return@withContext fetched
             }
-            // Network failure: fall back to the last successful index.
+            // Network failure: fall back to the last verified index.
             val cached = runCatching {
-                json.decodeFromString<RepoIndex>(cacheFile.readText())
+                val body = cacheFile.readText()
+                val sigFile = File(cacheFile.path + ".sig")
+                if (!sigFile.exists() || !FeedVerifier.isValid(context, body.toByteArray(Charsets.UTF_8), sigFile.readText())) {
+                    return@runCatching null
+                }
+                json.decodeFromString<RepoIndex>(body)
             }.getOrNull()
             if (cached != null) {
                 OpResult.Success(cached, CACHE_MARKER)
