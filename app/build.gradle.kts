@@ -13,18 +13,32 @@ android {
         applicationId = "dev.zelect0r.zamr"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
 
         buildConfigField("String", "REPO_DEFAULT_BASE_URL", "\"https://zelect0r.github.io/zamr/\"")
     }
 
+    signingConfigs {
+        // Fixed placeholder keystore so local builds and CI releases share one
+        // signature, which lets the in-app updater install downloaded releases.
+        // Replace with a private keystore (CI secret) for production.
+        create("zamr") {
+            storeFile = rootProject.file("keystore/zamr-debug.jks")
+            storePassword = "zamrdebug"
+            keyAlias = "zamr"
+            keyPassword = "zamrdebug"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("zamr")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Debug signing for the initial release; replace with a real keystore in CI later.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("zamr")
         }
     }
 
