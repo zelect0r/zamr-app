@@ -54,7 +54,7 @@ page-load time.
 
 📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamr-app/releases/latest)
 
-Latest release: **v0.1.6** · The APK is built via GitHub Actions. Pushing a tag
+Latest release: **v0.1.7** · The APK is built via GitHub Actions. Pushing a tag
 `v*` automatically creates a release with the APK attached. The app can also
 update itself: it checks the latest GitHub release (automatically at most every
 6 hours, or via **Settings → App updates**), verifies the downloaded APK's
