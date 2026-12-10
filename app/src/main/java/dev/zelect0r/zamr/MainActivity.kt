@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import dev.zelect0r.zamr.ui.AppUpdateDialog
 import dev.zelect0r.zamr.ui.MainTabs
+import dev.zelect0r.zamr.ui.MainTab
 import dev.zelect0r.zamr.ui.MainViewModel
 import dev.zelect0r.zamr.ui.ModuleDetailScreen
 import dev.zelect0r.zamr.ui.InstallZipScreen
@@ -76,6 +77,9 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         vm.attach(this)
+        if (intent?.getStringExtra("open_tab") == "updates") {
+            vm.selectTab(MainTab.UPDATES)
+        }
         UpdateWorker.ensureChannel(this, description = getString(R.string.notify_channel_desc))
         UpdateWorker.ensureChannel(this, UpdateWorker.MODULE_CHANNEL_ID, "Module updates", getString(R.string.notify_module_channel_desc))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

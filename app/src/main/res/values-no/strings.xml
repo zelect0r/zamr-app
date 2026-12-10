@@ -104,6 +104,10 @@
     <string name="settings_material_you_requires12">Krever Android 12 eller nyere.</string>
     <string name="settings_language">Språk</string>
     <string name="settings_language_system">Systemstandard</string>
+    <string name="tile_label">ZAMR-oppdateringer</string>
+    <string name="tile_subtitle_updates">%1$d modul-oppdatering(er)</string>
+    <string name="tile_subtitle_uptodate">Oppdatert</string>
+    <string name="tile_subtitle_offline">Offline</string>
     <string name="settings_tools">Verktøy</string>
     <string name="settings_module_logs">Modullogger</string>
     <string name="settings_export_list">Eksporter liste</string>

@@ -104,6 +104,10 @@
     <string name="settings_material_you_requires12">Vaatii Android 12:n tai uudemman.</string>
     <string name="settings_language">Kieli</string>
     <string name="settings_language_system">Järjestelmän oletus</string>
+    <string name="tile_label">ZAMR-päivitykset</string>
+    <string name="tile_subtitle_updates">%1$d moduulin päivitys(kset)</string>
+    <string name="tile_subtitle_uptodate">Ajan tasalla</string>
+    <string name="tile_subtitle_offline">Offline</string>
     <string name="settings_tools">Työkalut</string>
     <string name="settings_module_logs">Moduulilokit</string>
     <string name="settings_export_list">Vie lista</string>

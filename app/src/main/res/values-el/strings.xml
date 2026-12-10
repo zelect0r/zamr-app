@@ -99,6 +99,10 @@
     <string name="settings_material_you_requires12">Απαιτεί Android 12 ή νεότερη έκδοση.</string>
     <string name="settings_language">Γλώσσα</string>
     <string name="settings_language_system">Προεπιλογή συστήματος</string>
+    <string name="tile_label">Ενημερώσεις ZAMR</string>
+    <string name="tile_subtitle_updates">%1$d ενημέρωση(εις) λειτουργικής μονάδας</string>
+    <string name="tile_subtitle_uptodate">Ενημερωμένο</string>
+    <string name="tile_subtitle_offline">Εκτός σύνδεσης</string>
     <string name="settings_tools">Εργαλεία</string>
     <string name="settings_module_logs">Αρχεία καταγραφής μονάδων</string>
     <string name="settings_export_list">Εξαγωγή λίστας</string>

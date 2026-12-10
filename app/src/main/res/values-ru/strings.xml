@@ -104,6 +104,10 @@
     <string name="settings_material_you_requires12">Требуется Android 12 или новее.</string>
     <string name="settings_language">Язык</string>
     <string name="settings_language_system">Системная по умолчанию</string>
+    <string name="tile_label">Обновления ZAMR</string>
+    <string name="tile_subtitle_updates">%1$d обновление(я) модуля</string>
+    <string name="tile_subtitle_uptodate">Актуально</string>
+    <string name="tile_subtitle_offline">Офлайн</string>
     <string name="settings_tools">Инструменты</string>
     <string name="settings_module_logs">Журналы модулей</string>
     <string name="settings_export_list">Экспортировать список</string>
