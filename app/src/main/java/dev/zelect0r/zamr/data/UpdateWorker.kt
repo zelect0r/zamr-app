@@ -65,8 +65,8 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         )
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("ZAMR v${release.version} available")
-            .setContentText("Tap to open ZAMR and install the update.")
+            .setContentTitle(ctx.getString(R.string.notify_title, release.version))
+            .setContentText(ctx.getString(R.string.notify_text))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pending)
@@ -94,10 +94,10 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 if (manager.getNotificationChannel(CHANNEL_ID) == null) {
                     val channel = NotificationChannel(
                         CHANNEL_ID,
-                        CHANNEL_NAME,
+                        context.getString(R.string.notify_channel),
                         NotificationManager.IMPORTANCE_DEFAULT,
                     )
-                    channel.description = "Notifies when a new ZAMR version is available."
+                    channel.description = context.getString(R.string.notify_channel_desc)
                     manager.createNotificationChannel(channel)
                 }
             }

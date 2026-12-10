@@ -1,4 +1,6 @@
 package dev.zelect0r.zamr.ui
+import dev.zelect0r.zamr.R
+import androidx.compose.ui.res.stringResource
 
 import android.content.Intent
 import android.net.Uri
@@ -38,16 +40,16 @@ fun AppUpdateDialog(
     val context = LocalContext.current
     AlertDialog(
         onDismissRequest = { if (!downloading) onDismiss() },
-        title = { Text("Update available · v${update.version}") },
+        title = { Text(stringResource(R.string.upd_update_available_title, update.version)) },
         text = {
             Column {
                 Text(
-                    "ZAMR ${update.version} is available. You have v${BuildConfig.VERSION_NAME}.",
+                    stringResource(R.string.upd_available_text, update.version, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (update.sizeBytes > 0) {
                     Text(
-                        "Download size: ${formatBytes(update.sizeBytes)}",
+                        stringResource(R.string.upd_download_size, formatBytes(update.sizeBytes)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -75,7 +77,7 @@ fun AppUpdateDialog(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Downloading… ${(progress * 100).toInt()}%",
+                        stringResource(R.string.upd_downloading_percent, (progress * 100).toInt()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -84,10 +86,10 @@ fun AppUpdateDialog(
         },
         confirmButton = {
             if (ready) {
-                TextButton(onClick = onInstall) { Text("Install") }
+                TextButton(onClick = onInstall) { Text(stringResource(R.string.common_install)) }
             } else {
                 TextButton(onClick = onDownload, enabled = !downloading) {
-                    Text(if (downloading) "Downloading…" else "Download")
+                    Text(if (downloading) stringResource(R.string.upd_downloading) else stringResource(R.string.upd_download))
                 }
             }
         },
@@ -97,8 +99,8 @@ fun AppUpdateDialog(
                     onClick = {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.htmlUrl)))
                     },
-                ) { Text("Release notes") }
-                TextButton(onClick = onDismiss, enabled = !downloading) { Text("Later") }
+                ) { Text(stringResource(R.string.upd_release_notes)) }
+                TextButton(onClick = onDismiss, enabled = !downloading) { Text(stringResource(R.string.common_later)) }
             }
         },
     )

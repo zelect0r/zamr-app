@@ -23,6 +23,7 @@ import dev.zelect0r.zamr.data.ModuleLogs
 import dev.zelect0r.zamr.data.ModuleService
 import dev.zelect0r.zamr.data.OpResult
 import dev.zelect0r.zamr.data.RepoApi
+import dev.zelect0r.zamr.R
 import dev.zelect0r.zamr.data.RepoModule
 import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootManager
@@ -255,9 +256,9 @@ class MainViewModel : ViewModel() {
             doRefresh()
             val updates = _state.value.rows.count { it.updateAvailable }
             val message = if (updates == 0) {
-                "Everything is up to date"
+                str(R.string.vm_everything_up_to_date)
             } else {
-                "$updates update(s) available"
+                str(R.string.vm_updates_count, updates)
             }
             appContext?.let { Toast.makeText(it, message, Toast.LENGTH_SHORT).show() }
         }
@@ -302,7 +303,7 @@ class MainViewModel : ViewModel() {
                         repoModules = repoResult.value.modules.sortedBy { (it.name ?: it.id).lowercase() },
                         repoFromCache = fromCache,
                         repoCacheTimestamp = repoCacheFile()?.lastModified() ?: 0L,
-                        snackbar = if (fromCache) "Offline: showing the cached repo index." else _state.value.snackbar,
+                        snackbar = if (fromCache) str(R.string.vm_offline_cache) else _state.value.snackbar,
                     )
                 }
                 is OpResult.Failure -> {
@@ -366,7 +367,7 @@ class MainViewModel : ViewModel() {
             val isBuiltIn = (installed?.id ?: route.moduleId) in BUILTIN_WEBUI_MODULES
             val hasWebUi = installed?.hasWebUi == true || isBuiltIn
             if (!hasWebUi) {
-                _state.value = _state.value.copy(snackbar = "This module has no WebUI.")
+                _state.value = _state.value.copy(snackbar = str(R.string.vm_no_webui))
                 return
             }
             val deviceId = installed?.id ?: route.moduleId
@@ -380,7 +381,7 @@ class MainViewModel : ViewModel() {
                 }
             if (root == null || !root.isDirectory || !File(root, "index.html").exists()) {
                 _state.value = _state.value.copy(
-                    snackbar = "No WebUI files installed.",
+                    snackbar = str(R.string.vm_no_webui_files),
                 )
                 return
             }
@@ -389,7 +390,7 @@ class MainViewModel : ViewModel() {
             webUiServer.register(deviceId, root)
             if (repo != null && repo.id != deviceId) webUiServer.register(repo.id, root)
             if (!webUiServer.ensureStarted()) {
-                _state.value = _state.value.copy(snackbar = "Could not start WebUI server.")
+                _state.value = _state.value.copy(snackbar = str(R.string.vm_webui_server_failed))
                 return
             }
         }
@@ -450,7 +451,7 @@ class MainViewModel : ViewModel() {
         return when (res) {
             is OpResult.Success -> dst
             is OpResult.Failure -> {
-                _state.value = _state.value.copy(snackbar = "No WebUI files installed." + ": " + res.message)
+                _state.value = _state.value.copy(snackbar = str(R.string.vm_no_webui_files) + ": " + res.message)
                 null
             }
         }
@@ -489,10 +490,10 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch {
             val error = installOne(moduleId)
             if (error != null) {
-                _state.value = _state.value.copy(snackbar = "Installation failed: $error")
+                _state.value = _state.value.copy(snackbar = str(R.string.vm_install_failed, error))
             } else {
                 _state.value = _state.value.copy(
-                    snackbar = "Installation successful. A reboot is required.",
+                    snackbar = str(R.string.vm_install_success_reboot),
                     rebootRequired = true,
                 )
             }
@@ -509,10 +510,10 @@ class MainViewModel : ViewModel() {
                 if (installOne(id) == null) ok++ else failed++
             }
             val message = buildString {
-                append("Installed/updated $ok module(s)")
-                if (failed > 0) append(", $failed failed")
-                append(".")
-                if (ok > 0) append(" A reboot is required.")
+                append(str(R.string.vm_batch_ok, ok))
+                if (failed > 0) append(str(R.string.vm_batch_failed, failed))
+                append(str(R.string.vm_batch_dot))
+                if (ok > 0) append(str(R.string.vm_batch_reboot))
             }
             _state.value = _state.value.copy(
                 snackbar = message,
@@ -599,7 +600,7 @@ class MainViewModel : ViewModel() {
         val ctx = appContext ?: return
         openTerminal("ZIP installation", rebootNeeded = true)
         viewModelScope.launch {
-            terminalAppend("Copying ZIP file …")
+            terminalAppend(str(R.string.term_copying_zip))
             val target = File(ctx.cacheDir, "import_${System.currentTimeMillis()}.zip")
             val ok = withContext(Dispatchers.IO) {
                 try {
@@ -611,20 +612,20 @@ class MainViewModel : ViewModel() {
                 }
             }
             if (!ok) {
-                terminalAppend("Could not read the ZIP file.")
+                terminalAppend(str(R.string.term_read_zip_failed))
                 terminalFinish(TerminalStatus.FAILED)
                 return@launch
             }
-            terminalAppend("Reading module.prop from ZIP …")
+            terminalAppend(str(R.string.term_reading_props))
             val props = ModuleService.readModulePropFromZip(target)
             val id = props["id"] ?: run {
-                terminalAppend("No valid module.prop found in the ZIP.")
+                terminalAppend(str(R.string.term_no_module_prop))
                 terminalFinish(TerminalStatus.FAILED)
                 target.delete()
                 return@launch
             }
             val name = props["name"] ?: id
-            terminalAppend("Module: $name (id: $id)")
+            terminalAppend(str(R.string.term_module_id_line, name, id))
             terminalAppend("Copying to /data/adb/modules_update/$id.zip …")
             when (val inst = ModuleService.installZipToModulesUpdate(target, id)) {
                 is OpResult.Success -> {
@@ -643,15 +644,15 @@ class MainViewModel : ViewModel() {
 
     fun uninstallModule(moduleId: String, onSuccess: () -> Unit = {}) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Uninstalling $moduleId …")
+            _state.value = _state.value.copy(busy = str(R.string.busy_uninstalling_module, moduleId))
             when (val r = ModuleService.uninstall(moduleId)) {
                 is OpResult.Success -> {
                     loadInstalled()
-                    _state.value = _state.value.copy(busy = null, snackbar = "Module uninstalled" + " ($moduleId)")
+                    _state.value = _state.value.copy(busy = null, snackbar = str(R.string.vm_module_uninstalled, moduleId))
                     onSuccess()
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Error" + ": " + r.message)
+                    _state.value = _state.value.copy(busy = null, snackbar = str(R.string.vm_error_prefix, r.message))
                 }
             }
         }
@@ -659,14 +660,14 @@ class MainViewModel : ViewModel() {
 
     fun setModuleEnabled(moduleId: String, enabled: Boolean) {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = if (enabled) "Enabling $moduleId …" else "Disabling $moduleId …")
+            _state.value = _state.value.copy(busy = if (enabled) str(R.string.busy_enabling_module, moduleId) else str(R.string.busy_disabling_module, moduleId))
             when (val r = ModuleService.setEnabled(moduleId, enabled)) {
                 is OpResult.Success -> {
                     loadInstalled()
-                    _state.value = _state.value.copy(busy = null, snackbar = r.output ?: "OK")
+                    _state.value = _state.value.copy(busy = null, snackbar = r.output ?: str(R.string.vm_ok))
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(busy = null, snackbar = "Error" + ": " + r.message)
+                    _state.value = _state.value.copy(busy = null, snackbar = str(R.string.vm_error_prefix, r.message))
                 }
             }
         }
@@ -676,7 +677,7 @@ class MainViewModel : ViewModel() {
     fun setModulesEnabled(moduleIds: List<String>, enabled: Boolean) {
         if (moduleIds.isEmpty()) return
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = if (enabled) "Enabling modules…" else "Disabling modules…")
+            _state.value = _state.value.copy(busy = if (enabled) str(R.string.busy_enabling_modules) else str(R.string.busy_disabling_modules))
             var ok = 0
             var failed = 0
             for (id in moduleIds) {
@@ -689,9 +690,9 @@ class MainViewModel : ViewModel() {
             _state.value = _state.value.copy(
                 busy = null,
                 snackbar = buildString {
-                    append(if (enabled) "Enabled $ok module(s)" else "Disabled $ok module(s)")
-                    if (failed > 0) append(", $failed failed")
-                    append(".")
+                    append(if (enabled) str(R.string.vm_enabled_ok, ok) else str(R.string.vm_disabled_ok, ok))
+                    if (failed > 0) append(str(R.string.vm_batch_failed, failed))
+                    append(str(R.string.vm_batch_dot))
                 },
             )
         }
@@ -701,7 +702,7 @@ class MainViewModel : ViewModel() {
     fun uninstallModules(moduleIds: List<String>) {
         if (moduleIds.isEmpty()) return
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Uninstalling ${moduleIds.size} module(s)…")
+            _state.value = _state.value.copy(busy = str(R.string.busy_uninstalling_modules, moduleIds.size))
             var ok = 0
             var failed = 0
             for (id in moduleIds) {
@@ -714,10 +715,10 @@ class MainViewModel : ViewModel() {
             _state.value = _state.value.copy(
                 busy = null,
                 snackbar = buildString {
-                    append("Uninstalled $ok module(s)")
-                    if (failed > 0) append(", $failed failed")
-                    append(".")
-                    if (ok > 0) append(" A reboot is required.")
+                    append(str(R.string.vm_uninstalled_ok, ok))
+                    if (failed > 0) append(str(R.string.vm_batch_failed, failed))
+                    append(str(R.string.vm_batch_dot))
+                    if (ok > 0) append(str(R.string.vm_batch_reboot))
                 },
                 rebootRequired = ok > 0 || _state.value.rebootRequired,
             )
@@ -727,7 +728,7 @@ class MainViewModel : ViewModel() {
     /** Safe mode: creates the `disable` flag for every installed module. */
     fun disableAllModules() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Disabling all modules…")
+            _state.value = _state.value.copy(busy = str(R.string.busy_disabling_all))
             val command = "for d in /data/adb/modules/*/; do " +
                 "[ -d \"${'$'}d\" ] || continue; " +
                 "[ -f \"${'$'}d/module.prop\" ] || continue; " +
@@ -737,13 +738,13 @@ class MainViewModel : ViewModel() {
                     loadInstalled()
                     _state.value = _state.value.copy(
                         busy = null,
-                        snackbar = "All modules disabled (safe mode). A reboot is required.",
+                        snackbar = str(R.string.vm_safe_mode_on),
                         rebootRequired = true,
                     )
                 }
                 is OpResult.Failure -> _state.value = _state.value.copy(
                     busy = null,
-                    snackbar = "Safe mode failed: ${r.message}",
+                    snackbar = str(R.string.vm_safe_mode_failed, r.message),
                 )
             }
         }
@@ -752,7 +753,7 @@ class MainViewModel : ViewModel() {
     /** Inverse of safe mode: removes the `disable` flag from every module. */
     fun restoreModules() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Re-enabling modules…")
+            _state.value = _state.value.copy(busy = str(R.string.busy_reenabling))
             val command = "for d in /data/adb/modules/*/; do " +
                 "[ -f \"${'$'}d/disable\" ] && rm -f \"${'$'}d/disable\"; done; echo done"
             when (val r = Su.exec(command, timeoutSeconds = 60)) {
@@ -760,13 +761,13 @@ class MainViewModel : ViewModel() {
                     loadInstalled()
                     _state.value = _state.value.copy(
                         busy = null,
-                        snackbar = "Modules re-enabled. A reboot is required.",
+                        snackbar = str(R.string.vm_reenabled),
                         rebootRequired = true,
                     )
                 }
                 is OpResult.Failure -> _state.value = _state.value.copy(
                     busy = null,
-                    snackbar = "Re-enable failed: ${r.message}",
+                    snackbar = str(R.string.vm_reenable_failed, r.message),
                 )
             }
         }
@@ -804,7 +805,7 @@ class MainViewModel : ViewModel() {
                     loadingLogs = false,
                 )
                 is OpResult.Failure -> _state.value = _state.value.copy(
-                    logContent = "Could not read log: ${r.message}",
+                    logContent = str(R.string.vm_log_read_failed, r.message),
                     loadingLogs = false,
                 )
             }
@@ -844,7 +845,7 @@ class MainViewModel : ViewModel() {
                 }.getOrDefault(false)
             }
             _state.value = _state.value.copy(
-                snackbar = if (ok) "Module list exported." else "Could not write the export file.",
+                snackbar = if (ok) str(R.string.vm_exported) else str(R.string.vm_export_failed),
             )
         }
     }
@@ -853,7 +854,7 @@ class MainViewModel : ViewModel() {
     fun backupModules(uri: Uri) {
         val ctx = appContext ?: return
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Backing up modules…")
+            _state.value = _state.value.copy(busy = str(R.string.busy_backup))
             val cache = File(ctx.cacheDir, "zamr-modules-backup.tar.gz")
             if (cache.exists()) cache.delete()
             val command = "cd /data/adb/modules && tar -czf '${cache.absolutePath}' ."
@@ -861,7 +862,7 @@ class MainViewModel : ViewModel() {
             if (result is OpResult.Failure || !cache.exists()) {
                 _state.value = _state.value.copy(
                     busy = null,
-                    snackbar = "Backup failed: " + (result as? OpResult.Failure)?.message.orEmpty(),
+                    snackbar = str(R.string.vm_backup_failed, (result as? OpResult.Failure)?.message.orEmpty()),
                 )
                 return@launch
             }
@@ -919,7 +920,7 @@ class MainViewModel : ViewModel() {
 
     fun reboot() {
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Rebooting …")
+            _state.value = _state.value.copy(busy = str(R.string.busy_rebooting))
             ModuleService.reboot()
         }
     }
@@ -1118,7 +1119,7 @@ class MainViewModel : ViewModel() {
             _state.value = _state.value.copy(
                 updateDownloadedFile = null,
                 updateDownloadedSha256 = null,
-                snackbar = "The downloaded update failed verification. Please download it again.",
+                snackbar = str(R.string.vm_update_verify_failed),
             )
             return
         }
@@ -1131,7 +1132,7 @@ class MainViewModel : ViewModel() {
                     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
                 _state.value = _state.value.copy(
-                    snackbar = "Allow ZAMR to install unknown apps, then tap Install again.",
+                    snackbar = str(R.string.vm_allow_unknown),
                 )
                 return
             }
@@ -1142,7 +1143,7 @@ class MainViewModel : ViewModel() {
             }
             ctx.startActivity(intent)
         } catch (e: Exception) {
-            _state.value = _state.value.copy(snackbar = "Could not open installer: ${e.message}")
+            _state.value = _state.value.copy(snackbar = str(R.string.vm_installer_open_failed, e.message))
         }
     }
 
@@ -1243,6 +1244,11 @@ class MainViewModel : ViewModel() {
             OpResult.Failure(e.message ?: "Download error")
         }
     }
+
+    
+    @androidx.annotation.StringRes
+    private fun str(res: Int, vararg args: Any?): String =
+        appContext?.getString(res, *args) ?: ""
 
     private fun repoCacheFile(): File? = appContext?.let { File(it.cacheDir, "repo_index.json") }
 

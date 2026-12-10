@@ -1,4 +1,6 @@
 package dev.zelect0r.zamr.ui
+import dev.zelect0r.zamr.R
+import androidx.compose.ui.res.stringResource
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,8 +41,8 @@ fun InstallZipScreen(vm: MainViewModel, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Install ZIP") },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                title = { Text(stringResource(R.string.zip_title)) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
             )
         },
     ) { padding ->
@@ -52,13 +54,13 @@ fun InstallZipScreen(vm: MainViewModel, onBack: () -> Unit) {
             Icon(Icons.Default.FolderOpen, null, Modifier.height(56.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
             Text(
-                "Select a Magisk/KernelSU/APatch module ZIP file. The module will be installed via /data/adb/modules_update – a reboot is required afterwards.",
+                stringResource(R.string.zip_body_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(24.dp))
             Button(onClick = { launcher.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Install ZIP" + " — " + "Choose ZIP file")
+                Text(stringResource(R.string.zip_choose))
             }
         }
     }

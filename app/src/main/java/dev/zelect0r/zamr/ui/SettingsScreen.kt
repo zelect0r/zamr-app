@@ -1,4 +1,5 @@
 package dev.zelect0r.zamr.ui
+import androidx.compose.ui.res.stringResource
 
 import android.content.Intent
 import android.net.Uri
@@ -93,9 +94,9 @@ fun SettingsScreen(vm: MainViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // Appearance: theme mode + 16 accent color themes
-        Text("Appearance", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_appearance), fontWeight = FontWeight.SemiBold)
         Text(
-            "Theme mode",
+            stringResource(R.string.settings_theme_mode),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -143,7 +144,7 @@ fun SettingsScreen(vm: MainViewModel) {
             }
         }
         Text(
-            "Accent color",
+            stringResource(R.string.settings_accent_color),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -175,18 +176,18 @@ fun SettingsScreen(vm: MainViewModel) {
             }
         }
         Text(
-            "Selected: ${THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name}",
+            stringResource(R.string.settings_selected_theme, THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Material You", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.settings_material_you), fontWeight = FontWeight.SemiBold)
                 Text(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        "Use colors derived from your wallpaper."
+                        stringResource(R.string.settings_material_you_sub)
                     } else {
-                        "Requires Android 12 or newer."
+                        stringResource(R.string.settings_material_you_requires12)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -202,7 +203,7 @@ fun SettingsScreen(vm: MainViewModel) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
         // Tools: logs, backup/export, safe mode
-        Text("Tools", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_tools), fontWeight = FontWeight.SemiBold)
         OutlinedButton(
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             border = BorderStroke(0.dp, Color.Transparent),
@@ -211,7 +212,7 @@ fun SettingsScreen(vm: MainViewModel) {
         ) {
             Icon(Icons.Default.Description, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Module logs")
+            Text(stringResource(R.string.settings_module_logs))
         }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -220,12 +221,12 @@ fun SettingsScreen(vm: MainViewModel) {
             OutlinedButton(onClick = { exportLauncher.launch("zamr-modules-$dateStamp.json") }) {
                 Icon(Icons.Default.Save, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Export list")
+                Text(stringResource(R.string.settings_export_list))
             }
             OutlinedButton(onClick = { backupLauncher.launch("zamr-modules-$dateStamp.tar.gz") }) {
                 Icon(Icons.Default.Archive, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Backup modules")
+                Text(stringResource(R.string.settings_backup_modules))
             }
         }
         OutlinedButton(
@@ -236,11 +237,11 @@ fun SettingsScreen(vm: MainViewModel) {
         ) {
             Icon(Icons.Default.Warning, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Safe mode · disable all modules")
+            Text(stringResource(R.string.settings_safe_mode_btn))
         }
         if (state.installed.isNotEmpty() && state.installed.all { !it.enabled }) {
             Text(
-                "Safe mode is active — all modules are disabled.",
+                stringResource(R.string.settings_safe_mode_active),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -250,24 +251,24 @@ fun SettingsScreen(vm: MainViewModel) {
             ) {
                 Icon(Icons.Default.Check, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Re-enable all modules")
+                Text(stringResource(R.string.settings_reenable_btn))
             }
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
         // Root status
-        Text("Root status", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_root_status), fontWeight = FontWeight.SemiBold)
         val rootColor = if (root?.available == true) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error
         Text(
-            if (root?.available == true) "Root available" else "No root access",
+            if (root?.available == true) stringResource(R.string.settings_root_available) else stringResource(R.string.settings_no_root_access),
             color = rootColor,
             fontWeight = FontWeight.SemiBold,
         )
         root?.let {
             if (it.available) {
                 Text(
-                    "Manager: ${managerLabel(it.manager)}" + (it.managerVersion?.let { v -> " · $v" } ?: ""),
+                    stringResource(R.string.settings_manager_line, managerLabel(it.manager) + (it.managerVersion?.let { v -> " · $v" } ?: "")),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -280,7 +281,7 @@ fun SettingsScreen(vm: MainViewModel) {
                     )
                 }
                 Text(
-                    "Allow ZAMR in your root manager (Magisk/KernelSU/APatch), then tap Reload.",
+                    stringResource(R.string.settings_root_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -292,12 +293,12 @@ fun SettingsScreen(vm: MainViewModel) {
             onClick = { vm.refreshAll() }) {
             Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Reload")
+            Text(stringResource(R.string.common_reload))
         }
 
-        Text("Root method", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_root_method), fontWeight = FontWeight.SemiBold)
         Text(
-            "Select your root manager manually. \\",
+            stringResource(R.string.settings_root_method_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -306,10 +307,10 @@ fun SettingsScreen(vm: MainViewModel) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val rootOptions = listOf(
-                "" to "Auto",
-                "magisk" to "Magisk",
-                "kernelsu" to "KernelSU",
-                "apatch" to "APatch",
+                "" to stringResource(R.string.root_auto),
+                "magisk" to stringResource(R.string.root_magisk),
+                "kernelsu" to stringResource(R.string.root_kernelsu),
+                "apatch" to stringResource(R.string.root_apatch),
             )
             rootOptions.forEach { (value, label) ->
                 val selected = state.rootMethod == value
@@ -354,24 +355,24 @@ fun SettingsScreen(vm: MainViewModel) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
         // Repo URL
-        Text("Repository", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_repository), fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
             value = repoUrl,
             onValueChange = { repoUrl = it },
-            label = { Text("Repo base URL") },
+            label = { Text(stringResource(R.string.settings_repo_url_label)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Button(onClick = { vm.setRepoBaseUrl(repoUrl) }, modifier = Modifier.fillMaxWidth()) {
-            Text("Load repo index")
+            Text(stringResource(R.string.settings_load_index))
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
         // In-app updates
-        Text("App updates", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_app_updates), fontWeight = FontWeight.SemiBold)
         Text(
-            "Installed version: v${BuildConfig.VERSION_NAME}",
+            stringResource(R.string.settings_installed_version, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -384,13 +385,13 @@ fun SettingsScreen(vm: MainViewModel) {
             ) {
                 Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (state.updateChecking) "Checking…" else "Check for updates")
+                Text(if (state.updateChecking) stringResource(R.string.settings_checking) else stringResource(R.string.settings_check_for_updates))
             }
             if (state.updateDownloadedFile != null) {
                 Button(onClick = { vm.installAppUpdate() }) {
                     Icon(Icons.Default.Download, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Install v${state.updateDownloadedVersion}")
+                    Text(stringResource(R.string.settings_install_update, state.updateDownloadedVersion))
                 }
             }
         }
@@ -399,25 +400,25 @@ fun SettingsScreen(vm: MainViewModel) {
 
         Image(
             painter = painterResource(R.drawable.banner),
-            contentDescription = "ZAMR banner",
+            contentDescription = stringResource(R.string.settings_banner_cd),
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp)),
         )
 
-        Text("About", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.settings_about), fontWeight = FontWeight.SemiBold)
         Text(
-            "ZAMR · Module Manager v${BuildConfig.VERSION_NAME}",
+            stringResource(R.string.settings_version_line, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
         )
         Text(
-            "A mini-MMRL for the zamr repository (Magisk, KernelSU, APatch).",
+            stringResource(R.string.settings_about_description),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            "Actions and WebUIs are executed directly via su on the device.",
+            stringResource(R.string.settings_about_actions),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
@@ -426,7 +427,7 @@ fun SettingsScreen(vm: MainViewModel) {
         val context = LocalContext.current
         Row {
             Text(
-                "zamr",
+                stringResource(R.string.settings_source_zamr),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
@@ -435,7 +436,7 @@ fun SettingsScreen(vm: MainViewModel) {
             )
             Spacer(Modifier.width(16.dp))
             Text(
-                "zamr-app",
+                stringResource(R.string.settings_source_zamr_app),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
@@ -448,20 +449,20 @@ fun SettingsScreen(vm: MainViewModel) {
     if (confirmSafeMode) {
         AlertDialog(
             onDismissRequest = { confirmSafeMode = false },
-            title = { Text("Enable safe mode?") },
+            title = { Text(stringResource(R.string.settings_safe_mode_question)) },
             text = {
                 Text(
-                    "All installed modules will be disabled and a reboot is required. " +
-                        "You can re-enable them later here or in the Installed tab.",
+                    stringResource(R.string.settings_safe_mode_text),
+                        
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmSafeMode = false
                     vm.disableAllModules()
-                }) { Text("Disable all") }
+                }) { Text(stringResource(R.string.settings_disable_all)) }
             },
-            dismissButton = { TextButton(onClick = { confirmSafeMode = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmSafeMode = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }

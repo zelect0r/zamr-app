@@ -1,4 +1,6 @@
 package dev.zelect0r.zamr.ui
+import dev.zelect0r.zamr.R
+import androidx.compose.ui.res.stringResource
 
 import android.content.Context
 import android.content.Intent
@@ -85,8 +87,8 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     }
 
     if (row == null) {
-        Scaffold(topBar = { TopAppBar(title = { Text("Module") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) {
-            Text("Module not found", Modifier.padding(it).padding(16.dp))
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.detail_title)) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } }) }) {
+            Text(stringResource(R.string.detail_not_found), Modifier.padding(it).padding(16.dp))
         }
         return
     }
@@ -95,7 +97,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
         topBar = {
             TopAppBar(
                 title = { Text(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
             )
         },
     ) { padding ->
@@ -109,32 +111,32 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
         ) {
             // Header
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(row.author.ifEmpty { "Unknown author" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(row.author.ifEmpty { stringResource(R.string.detail_unknown_author) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (repo?.verified == true) {
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Default.VerifiedUser, "verified", Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
+                    Icon(Icons.Default.VerifiedUser, stringResource(R.string.detail_verified_cd), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.secondary)
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(row.description.ifEmpty { "No description." }, style = MaterialTheme.typography.bodyMedium)
+            Text(row.description.ifEmpty { stringResource(R.string.common_no_description) }, style = MaterialTheme.typography.bodyMedium)
 
             // Versions
             if (row.isInstalled) {
                 Spacer(Modifier.height(12.dp))
                 Row {
-                    Text("Installed" + ": ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.detail_installed_label) + ": ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(row.installedVersion, fontWeight = FontWeight.SemiBold)
                     if (row.updateAvailable) {
                         Spacer(Modifier.width(8.dp))
-                        Text("(${"Update available"})", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
+                        Text("(" + stringResource(R.string.detail_update_available) + ")", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 if (!row.isEnabled) {
-                    Text("Module is disabled", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.detail_module_disabled), color = MaterialTheme.colorScheme.error)
                 }
                 val facts = buildList {
-                    if (installed != null && installed.sizeBytes > 0) add("Size: " + formatSize(installed.sizeBytes))
-                    if (installed != null && installed.installedAt > 0) add("Installed: " + formatShortDate(installed.installedAt))
+                    if (installed != null && installed.sizeBytes > 0) add(stringResource(R.string.detail_size_label) + " " + formatSize(installed.sizeBytes))
+                    if (installed != null && installed.installedAt > 0) add(stringResource(R.string.detail_installed_date_label) + " " + formatShortDate(installed.installedAt))
                 }
                 if (facts.isNotEmpty()) {
                     Text(
@@ -156,7 +158,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             .padding(12.dp),
                     ) {
                         Text(
-                            "What's new in ${row.latestVersion}",
+                            stringResource(R.string.detail_whats_new, row.latestVersion),
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.secondary,
                         )
@@ -172,26 +174,26 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!row.isInstalled) {
                     Button(onClick = { vm.installModule(moduleId) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Default.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Install")
+                        Icon(Icons.Default.Download, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.common_install))
                     }
                 } else {
                     if (row.updateAvailable) {
                         Button(onClick = { vm.installModule(moduleId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Update" + " to ${row.latestVersion}")
+                            Icon(Icons.Default.Update, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.detail_update_to, row.latestVersion))
                         }
                     }
                     OutlinedButton(
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                         border = BorderStroke(0.dp, Color.Transparent),
                         onClick = { reinstallConfirm = true }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Re-install")
+                        Icon(Icons.Default.Refresh, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.common_reinstall))
                     }
                     if (row.hasWebUi) {
                         OutlinedButton(
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { onOpenWebUi(deviceId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.Web, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Open" + " " + "WebUI")
+                            Icon(Icons.Default.Web, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.detail_open_webui))
                         }
                     }
                     if (row.hasAction) {
@@ -199,7 +201,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { vm.runModuleAction(deviceId) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Run action")
+                            Icon(Icons.Default.PlayArrow, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.detail_run_action))
                         }
                     }
                     if (row.isEnabled) {
@@ -207,11 +209,11 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { vm.setModuleEnabled(deviceId, false) }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(Icons.Default.PowerOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Disable")
+                            Icon(Icons.Default.PowerOff, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.common_disable))
                         }
                     } else {
                         Button(onClick = { vm.setModuleEnabled(deviceId, true) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Enable")
+                            Text(stringResource(R.string.common_enable))
                         }
                     }
                     OutlinedButton(
@@ -220,12 +222,12 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
         border = BorderStroke(0.dp, Color.Transparent),
                     ) {
-                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Uninstall")
+                        Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.common_uninstall))
                     }
                 }
                 if (row.hasWebUi && !row.isInstalled) {
                     Text(
-                        "WebUI available after installation.",
+                        stringResource(R.string.detail_webui_after_install),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -237,63 +239,63 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 Spacer(Modifier.height(20.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(16.dp))
-                MetaRow("Category", (repo.categories ?: listOf(repo.category ?: "")).filter { it.isNotBlank() }.joinToString(" · "))
-                repo.license?.let { Spacer(Modifier.height(6.dp)); MetaRow("License", it) }
+                MetaRow(stringResource(R.string.detail_meta_category), (repo.categories ?: listOf(repo.category ?: "")).filter { it.isNotBlank() }.joinToString(" · "))
+                repo.license?.let { Spacer(Modifier.height(6.dp)); MetaRow(stringResource(R.string.detail_meta_license), it) }
                 repo.versions.firstOrNull()?.size?.let {
                     Spacer(Modifier.height(6.dp))
-                    MetaRow("Latest size", formatSize(it))
+                    MetaRow(stringResource(R.string.detail_meta_latest_size), formatSize(it))
                 }
                 repo.size?.let {
                     Spacer(Modifier.height(6.dp))
-                    MetaRow("Repository size", formatSize(it))
+                    MetaRow(stringResource(R.string.detail_meta_repo_size), formatSize(it))
                 }
                 installed?.let { m ->
                     if (m.sizeBytes > 0) {
                         Spacer(Modifier.height(6.dp))
-                        MetaRow("Installed size", formatSize(m.sizeBytes))
+                        MetaRow(stringResource(R.string.detail_meta_installed_size), formatSize(m.sizeBytes))
                     }
                     if (m.installedAt > 0) {
                         Spacer(Modifier.height(6.dp))
-                        MetaRow("Installed on", formatShortDate(m.installedAt))
+                        MetaRow(stringResource(R.string.detail_meta_installed_on), formatShortDate(m.installedAt))
                     }
                     Spacer(Modifier.height(6.dp))
-                    MetaRow("Path", "/" + m.dir)
+                    MetaRow(stringResource(R.string.detail_meta_path), "/" + m.dir)
                 }
                 repo.added?.let {
                     Spacer(Modifier.height(6.dp))
-                    MetaRow("Added", formatShortDate((it * 1000).toLong()))
+                    MetaRow(stringResource(R.string.detail_meta_added), formatShortDate((it * 1000).toLong()))
                 }
-                repo.maxApi?.let { Spacer(Modifier.height(6.dp)); MetaRow("Max API", it.toString()) }
+                repo.maxApi?.let { Spacer(Modifier.height(6.dp)); MetaRow(stringResource(R.string.detail_meta_max_api), it.toString()) }
                 repo.permissions?.takeIf { it.isNotEmpty() }?.let {
                     Spacer(Modifier.height(6.dp))
-                    MetaRow("Permissions", it.joinToString(", "))
+                    MetaRow(stringResource(R.string.detail_meta_permissions), it.joinToString(", "))
                 }
 
                 repo.readme?.takeIf { it.isNotBlank() }?.let { readme ->
                     Spacer(Modifier.height(16.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     Spacer(Modifier.height(16.dp))
-                    Text("Links", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.detail_links), fontWeight = FontWeight.SemiBold)
                     repo.homepage?.takeIf { it.isNotBlank() }?.let {
                         Spacer(Modifier.height(8.dp))
-                        LinkRow("Homepage", it)
+                        LinkRow(stringResource(R.string.detail_link_homepage), it)
                     }
                     repo.support?.takeIf { it.isNotBlank() }?.let {
                         Spacer(Modifier.height(8.dp))
-                        LinkRow("Support", it)
+                        LinkRow(stringResource(R.string.detail_link_support), it)
                     }
                     Spacer(Modifier.height(8.dp))
-                    LinkRow("Readme", readme)
+                    LinkRow(stringResource(R.string.detail_link_readme), readme)
                     repo.screenshots?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { shots ->
                         Spacer(Modifier.height(8.dp))
-                        Text("Screenshots", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.detail_screenshots), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             shots.forEachIndexed { index, url ->
                                 FilterChip(
                                     selected = false,
                                     onClick = { openUrl(context, url) },
-                                    label = { Text("Screenshot ${index + 1}") },
+                                    label = { Text(stringResource(R.string.detail_screenshot_n, index + 1)) },
                                 )
                             }
                         }
@@ -303,7 +305,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 Spacer(Modifier.height(16.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(16.dp))
-                Text("Versions", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.detail_versions), fontWeight = FontWeight.SemiBold)
                 repo.versions.forEachIndexed { index, v ->
                     Spacer(Modifier.height(8.dp))
                     val expanded = expandedVersion == v.version
@@ -317,7 +319,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(v.version ?: "?", fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.width(8.dp))
-                            if (index == 0) StatusChip("latest", enabled = true)
+                            if (index == 0) StatusChip(stringResource(R.string.detail_latest), enabled = true)
                             Spacer(Modifier.weight(1f))
                             v.size?.let {
                                 Text(formatSize(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -325,7 +327,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             }
                             Icon(
                                 if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = if (expanded) "Collapse version" else "Expand version",
+                                contentDescription = if (expanded) stringResource(R.string.detail_collapse_version) else stringResource(R.string.detail_expand_version),
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -345,7 +347,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             }
                             v.zipUrl?.takeIf { it.isNotBlank() }?.let { url ->
                                 Spacer(Modifier.height(6.dp))
-                                LinkRow("Download zip", url)
+                                LinkRow(stringResource(R.string.detail_link_download_zip), url)
                             }
                         }
                     }
@@ -359,26 +361,26 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     if (uninstallConfirm) {
         AlertDialog(
             onDismissRequest = { uninstallConfirm = false },
-            title = { Text("Uninstall?" + " ${row.name}?") },
-            text = { Text("The module will be removed from the device.") },
+            title = { Text(stringResource(R.string.dialog_uninstall_question, row.name)) },
+            text = { Text(stringResource(R.string.dialog_uninstall_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     uninstallConfirm = false
                     vm.uninstallModule(deviceId) { askRebootAfterUninstall = true }
-                }) { Text("Uninstall") }
+                }) { Text(stringResource(R.string.common_uninstall)) }
             },
-            dismissButton = { TextButton(onClick = { uninstallConfirm = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { uninstallConfirm = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 
     if (reinstallConfirm) {
         AlertDialog(
             onDismissRequest = { reinstallConfirm = false },
-            title = { Text("Re-install ${row.name}?") },
+            title = { Text(stringResource(R.string.dialog_reinstall_question, row.name)) },
             text = {
                 Text(
-                    if (repo != null) "Download and re-install the latest version?"
-                    else "Choose a ZIP file to re-install.",
+                    if (repo != null) stringResource(R.string.dialog_reinstall_download)
+                    else stringResource(R.string.dialog_reinstall_choose),
                 )
             },
             confirmButton = {
@@ -391,24 +393,24 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"),
                         )
                     }
-                }) { Text("Re-install") }
+                }) { Text(stringResource(R.string.common_reinstall)) }
             },
-            dismissButton = { TextButton(onClick = { reinstallConfirm = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { reinstallConfirm = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 
     if (askRebootAfterUninstall) {
         AlertDialog(
             onDismissRequest = { askRebootAfterUninstall = false },
-            title = { Text("Reboot now?") },
-            text = { Text("The module was uninstalled. A reboot is required for the changes to take effect.") },
+            title = { Text(stringResource(R.string.common_reboot_question)) },
+            text = { Text(stringResource(R.string.detail_reboot_after_uninstall_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     askRebootAfterUninstall = false
                     vm.reboot()
-                }) { Text("Reboot") }
+                }) { Text(stringResource(R.string.common_reboot)) }
             },
-            dismissButton = { TextButton(onClick = { askRebootAfterUninstall = false }) { Text("Later") } },
+            dismissButton = { TextButton(onClick = { askRebootAfterUninstall = false }) { Text(stringResource(R.string.common_later)) } },
         )
     }
 }

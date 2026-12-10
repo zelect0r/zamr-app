@@ -1,4 +1,7 @@
 package dev.zelect0r.zamr.ui
+import dev.zelect0r.zamr.R
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -107,11 +110,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class MainTab(val label: String) {
-    REPO("Repo"),
-    INSTALLED("Installed"),
-    UPDATES("Updates"),
-    SETTINGS("Settings"),
+enum class MainTab(@StringRes val label: Int) {
+    REPO(R.string.tab_repo),
+    INSTALLED(R.string.tab_installed),
+    UPDATES(R.string.tab_updates),
+    SETTINGS(R.string.tab_settings),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -220,10 +223,10 @@ fun MainTabs(
             ) {
                 if (selecting) {
                     IconButton(onClick = { exitSelection() }) {
-                        Icon(Icons.Default.Close, contentDescription = "Exit selection")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.repo_exit_selection))
                     }
                     Text(
-                        "${selectedIds.size} selected",
+                        stringResource(R.string.repo_selected_count, selectedIds.size),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -231,7 +234,7 @@ fun MainTabs(
                     val allSelected = selectableRows.isNotEmpty() && selectableRows.all { it.id in selectedIds }
                     TextButton(onClick = {
                         selectedIds = if (allSelected) emptySet() else selectableRows.map { it.id }.toSet()
-                    }) { Text(if (allSelected) "None" else "All") }
+                    }) { Text(if (allSelected) stringResource(R.string.repo_select_none) else stringResource(R.string.repo_select_all)) }
                 } else {
                     Text(
                         "ZAMR · Module Manager",
@@ -241,20 +244,20 @@ fun MainTabs(
                     if (tab == MainTab.REPO || tab == MainTab.INSTALLED) {
                         Spacer(Modifier.width(4.dp))
                         IconButton(onClick = { repoSearching = !repoSearching; if (!repoSearching) repoSearch = "" }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
-                            Icon(Icons.Default.Search, contentDescription = "Search")
+                            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.common_search))
                         }
                     }
                     if (tab == MainTab.REPO) {
                         IconButton(onClick = onOpenZipImport, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
-                            Icon(Icons.Default.Add, contentDescription = "Install ZIP")
+                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.repo_install_zip_cd))
                         }
                         IconButton(onClick = { selecting = true }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
-                            Icon(Icons.Default.Checklist, contentDescription = "Select modules")
+                            Icon(Icons.Default.Checklist, contentDescription = stringResource(R.string.repo_select_modules_cd))
                         }
                     }
                     if (tab == MainTab.INSTALLED) {
                         IconButton(onClick = { selecting = true }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
-                            Icon(Icons.Default.Checklist, contentDescription = "Select modules")
+                            Icon(Icons.Default.Checklist, contentDescription = stringResource(R.string.repo_select_modules_cd))
                         }
                     }
                 }
@@ -276,7 +279,7 @@ fun MainTabs(
                                     onClick = { exitSelection(); vm.installModules(ids) },
                                     enabled = ids.isNotEmpty(),
                                     modifier = Modifier.weight(1f),
-                                ) { Text(if (anyUpdate) "Update" else "Install", maxLines = 1) }
+                                ) { Text(if (anyUpdate) stringResource(R.string.common_update) else stringResource(R.string.common_install), maxLines = 1) }
                             }
                             MainTab.INSTALLED -> {
                                 val ids = selectableRows.filter { it.id in selectedIds }.map { it.deviceId }
@@ -284,12 +287,12 @@ fun MainTabs(
                                     onClick = { exitSelection(); vm.setModulesEnabled(ids, true) },
                                     enabled = ids.isNotEmpty(),
                                     modifier = Modifier.weight(1f),
-                                ) { Text("Enable", maxLines = 1) }
+                                ) { Text(stringResource(R.string.common_enable), maxLines = 1) }
                                 OutlinedButton(
                                     onClick = { exitSelection(); vm.setModulesEnabled(ids, false) },
                                     enabled = ids.isNotEmpty(),
                                     modifier = Modifier.weight(1f),
-                                ) { Text("Disable", maxLines = 1) }
+                                ) { Text(stringResource(R.string.common_disable), maxLines = 1) }
                                 Button(
                                     onClick = { confirmBatchUninstall = true },
                                     enabled = ids.isNotEmpty(),
@@ -298,7 +301,7 @@ fun MainTabs(
                                         contentColor = Color.White,
                                     ),
                                     modifier = Modifier.weight(1f),
-                                ) { Text("Uninstall", maxLines = 1) }
+                                ) { Text(stringResource(R.string.common_uninstall), maxLines = 1) }
                             }
                             else -> {}
                         }
@@ -318,14 +321,14 @@ fun MainTabs(
                                         MainTab.UPDATES -> Icons.Default.SystemUpdate
                                         MainTab.SETTINGS -> Icons.Default.Settings
                                     },
-                                    contentDescription = t.label,
+                                    contentDescription = stringResource(t.label),
                                 )
                             },
                             label = { Text(when (t) {
-                                MainTab.REPO -> "Repo"
-                                MainTab.INSTALLED -> "Installed"
-                                MainTab.UPDATES -> "Updates"
-                                MainTab.SETTINGS -> "Settings"
+                                MainTab.REPO -> stringResource(R.string.tab_repo)
+                                MainTab.INSTALLED -> stringResource(R.string.tab_installed)
+                                MainTab.UPDATES -> stringResource(R.string.tab_updates)
+                                MainTab.SETTINGS -> stringResource(R.string.tab_settings)
                             }) },
                         )
                     }
@@ -356,12 +359,12 @@ fun MainTabs(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp)
                         .focusRequester(searchFocusRequester),
-                    placeholder = { Text("Search…") },
+                    placeholder = { Text(stringResource(R.string.repo_search_placeholder)) },
                     singleLine = true,
                     trailingIcon = {
                         if (repoSearch.isNotEmpty()) {
                             IconButton(onClick = { repoSearch = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = "Clear search")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.repo_clear_search_cd))
                             }
                         }
                     },
@@ -380,7 +383,7 @@ fun MainTabs(
                             FilterChip(
                                 selected = categoryFilter == null,
                                 onClick = { categoryFilter = null },
-                                label = { Text("All") },
+                                label = { Text(stringResource(R.string.repo_category_all)) },
                             )
                         }
                         items(allCategories, key = { it }) { category ->
@@ -397,12 +400,12 @@ fun MainTabs(
                         TextButton(onClick = { sortMenu = true }) {
                             Icon(Icons.Default.Sort, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(sortMode.label, maxLines = 1)
+                            Text(stringResource(sortMode.label), maxLines = 1)
                         }
                         DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                             RepoSort.entries.forEach { mode ->
                                 DropdownMenuItem(
-                                    text = { Text(mode.label) },
+                                    text = { Text(stringResource(mode.label)) },
                                     onClick = { sortMode = mode; sortMenu = false },
                                 )
                             }
@@ -464,26 +467,26 @@ fun MainTabs(
         val targets = installedRows.filter { it.id in selectedIds }
         AlertDialog(
             onDismissRequest = { confirmBatchUninstall = false },
-            title = { Text("Uninstall ${targets.size} module(s)?") },
-            text = { Text(targets.joinToString(", ") { it.name } + "\n\nThey will be removed from the device.") },
+            title = { Text(stringResource(R.string.batch_uninstall_question, targets.size)) },
+            text = { Text(stringResource(R.string.batch_uninstall_text, targets.joinToString(", ") { it.name })) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmBatchUninstall = false
                     val ids = targets.map { it.deviceId }
                     exitSelection()
                     vm.uninstallModules(ids)
-                }) { Text("Uninstall") }
+                }) { Text(stringResource(R.string.common_uninstall)) }
             },
-            dismissButton = { TextButton(onClick = { confirmBatchUninstall = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmBatchUninstall = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }
 
-enum class RepoSort(val label: String) {
-    INSTALLED_FIRST("Installed first"),
-    NAME("Name A–Z"),
-    RECENT("Recently updated"),
-    SIZE("Largest first"),
+enum class RepoSort(@StringRes val label: Int) {
+    INSTALLED_FIRST(R.string.repo_sort_installed_first),
+    NAME(R.string.repo_sort_name),
+    RECENT(R.string.repo_sort_recent),
+    SIZE(R.string.repo_sort_size),
 }
 
 @Composable
@@ -525,7 +528,7 @@ private fun UpdatesList(
                             if (isRefreshing) {
                                 CircularProgressIndicator()
                             } else {
-                                Text("You are up to date.\nNo module updates available.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.updates_up_to_date), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -542,7 +545,7 @@ private fun UpdatesList(
                         ) {
                             Icon(Icons.Default.Update, null, Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Update all (${rows.size})")
+                            Text(stringResource(R.string.updates_update_all_count, rows.size))
                         }
                     }
                     items(rows, key = { it.id }) { row ->
@@ -552,7 +555,7 @@ private fun UpdatesList(
                             progress = if (row.id in installingModules) moduleProgress[row.id] ?: 0f else null,
                             primaryAction = {
                                 Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                                    Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_update), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             },
                         )
@@ -604,14 +607,14 @@ private fun RepoList(
                     CircularProgressIndicator()
                 }
             } else if (rows.isEmpty()) {
-                EmptyState("No modules loaded.\nCheck the repo URL in Settings.")
+                EmptyState(stringResource(R.string.repo_no_modules_loaded))
             } else {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("%s modules in repo".replace("%s", rows.size.toString()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.repo_modules_count, rows.size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (repoFromCache) {
                     Spacer(Modifier.width(8.dp))
-                    StatusChip("offline cache", enabled = false)
+                    StatusChip(stringResource(R.string.repo_offline_cache), enabled = false)
                     if (repoCacheTimestamp > 0) {
                         Spacer(Modifier.width(6.dp))
                         Text("· ${formatShortDate(repoCacheTimestamp)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -629,16 +632,16 @@ private fun RepoList(
                 primaryAction = {
                     when {
                         !row.isInstalled -> Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                            Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Install", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(Icons.Default.Download, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_install), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         row.updateAvailable -> Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                            Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_update), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         else -> OutlinedButton(
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { onOpenDetail(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                            Text("Installed", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(stringResource(R.string.installed_chip), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 },
@@ -682,7 +685,7 @@ private fun InstalledList(
     onRefresh: () -> Unit,
 ) {
     if (rows.isEmpty()) {
-        EmptyState("No modules installed.")
+        EmptyState(stringResource(R.string.installed_empty))
         return
     }
     val zipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -723,13 +726,13 @@ private fun InstalledList(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                "Safe mode active — all modules are disabled.",
+                                stringResource(R.string.installed_safe_mode_banner),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(onClick = { vm.restoreModules() }) {
-                                Text("Re-enable all", color = MaterialTheme.colorScheme.onErrorContainer)
+                                Text(stringResource(R.string.installed_reenable_all), color = MaterialTheme.colorScheme.onErrorContainer)
                             }
                         }
                     }
@@ -749,7 +752,7 @@ private fun InstalledList(
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { onOpenWebUi(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                                Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("WebUI", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Icon(Icons.Default.Web, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.detail_open_webui), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         if (row.hasAction) {
@@ -757,7 +760,7 @@ private fun InstalledList(
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { vm.runModuleAction(row.deviceId) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                                Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Action", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Icon(Icons.Default.PlayArrow, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.detail_run_action), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                         OutlinedButton(
@@ -767,18 +770,18 @@ private fun InstalledList(
                             onClick = { reinstallTarget = row },
                             modifier = Modifier.weight(1f).height(40.dp),
                         ) {
-                            Icon(Icons.Default.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Re-install", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(Icons.Default.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_reinstall), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (row.isEnabled) {
                             OutlinedButton(
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { disableTarget = row }, modifier = Modifier.weight(1f).height(40.dp)) {
-                                Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Disable", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Icon(Icons.Default.PowerOff, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_disable), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         } else {
                             Button(onClick = { vm.setModuleEnabled(row.deviceId, true) }, modifier = Modifier.weight(1f).height(40.dp)) {
-                                Text("Enable")
+                                Text(stringResource(R.string.common_enable))
                             }
                         }
                         OutlinedButton(
@@ -787,7 +790,7 @@ private fun InstalledList(
                             border = BorderStroke(0.dp, Color.Transparent),
                             modifier = Modifier.weight(1f).height(40.dp),
                         ) {
-                            Icon(Icons.Default.Delete, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Uninstall", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(Icons.Default.Delete, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_uninstall), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     },
                 )
@@ -812,11 +815,11 @@ private fun InstalledList(
     reinstallTarget?.let { row ->
         AlertDialog(
             onDismissRequest = { reinstallTarget = null },
-            title = { Text("Re-install?" + " ${row.name}?") },
+            title = { Text(stringResource(R.string.dialog_reinstall_question, row.name)) },
             text = {
                 Text(
-                    if (row.repo != null) "Download and re-install the latest version?" + " ${row.name}?"
-                    else "Choose a ZIP file to re-install." + " ${row.name}.",
+                    if (row.repo != null) stringResource(R.string.dialog_reinstall_download, row.name)
+                    else stringResource(R.string.dialog_reinstall_choose, row.name),
                 )
             },
             confirmButton = {
@@ -829,54 +832,54 @@ private fun InstalledList(
                             arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream"),
                         )
                     }
-                }) { Text("Re-install") }
+                }) { Text(stringResource(R.string.common_reinstall)) }
             },
-            dismissButton = { TextButton(onClick = { reinstallTarget = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { reinstallTarget = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 
     disableTarget?.let { row ->
         AlertDialog(
             onDismissRequest = { disableTarget = null },
-            title = { Text("Disable?" + " ${row.name}?") },
-            text = { Text("The module stays disabled until it is enabled again.") },
+            title = { Text(stringResource(R.string.dialog_disable_question, row.name)) },
+            text = { Text(stringResource(R.string.dialog_disable_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     disableTarget = null
                     vm.setModuleEnabled(row.deviceId, false)
-                }) { Text("Disable") }
+                }) { Text(stringResource(R.string.common_disable)) }
             },
-            dismissButton = { TextButton(onClick = { disableTarget = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { disableTarget = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 
     uninstallTarget?.let { row ->
         AlertDialog(
             onDismissRequest = { uninstallTarget = null },
-            title = { Text("Uninstall?" + " ${row.name}?") },
-            text = { Text("The module will be removed from the device.") },
+            title = { Text(stringResource(R.string.dialog_uninstall_question, row.name)) },
+            text = { Text(stringResource(R.string.dialog_uninstall_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     uninstallTarget = null
                     vm.uninstallModule(row.deviceId) { askRebootAfterUninstall = true }
-                }) { Text("Uninstall") }
+                }) { Text(stringResource(R.string.common_uninstall)) }
             },
-            dismissButton = { TextButton(onClick = { uninstallTarget = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { uninstallTarget = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 
     if (askRebootAfterUninstall) {
         AlertDialog(
             onDismissRequest = { askRebootAfterUninstall = false },
-            title = { Text("Reboot now?") },
-            text = { Text("A reboot is required. Reboot now?") },
+            title = { Text(stringResource(R.string.common_reboot_question)) },
+            text = { Text(stringResource(R.string.common_reboot_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     askRebootAfterUninstall = false
                     vm.reboot()
-                }) { Text("Reboot") }
+                }) { Text(stringResource(R.string.common_reboot)) }
             },
-            dismissButton = { TextButton(onClick = { askRebootAfterUninstall = false }) { Text("Later") } },
+            dismissButton = { TextButton(onClick = { askRebootAfterUninstall = false }) { Text(stringResource(R.string.common_later)) } },
         )
     }
 }
@@ -912,11 +915,11 @@ fun ModuleCard(
             Text(row.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(8.dp))
             if (row.isInstalled) {
-                StatusChip(if (row.isEnabled) "active" else "disabled", enabled = row.isEnabled)
+                StatusChip(if (row.isEnabled) stringResource(R.string.status_active) else stringResource(R.string.status_disabled), enabled = row.isEnabled)
             }
             if (row.updateAvailable) {
                 Spacer(Modifier.width(6.dp))
-                StatusChip("Update", enabled = true)
+                StatusChip(stringResource(R.string.updates_status_update), enabled = true)
             }
         }
         if (row.author.isNotBlank()) {
@@ -924,7 +927,7 @@ fun ModuleCard(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            row.description.ifEmpty { "No description." },
+            row.description.ifEmpty { stringResource(R.string.common_no_description) },
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -934,7 +937,7 @@ fun ModuleCard(
             Spacer(Modifier.height(4.dp))
             Text(
                 buildString {
-                    append("Installed: ").append(row.installedVersion)
+                    append(stringResource(R.string.detail_installed_label)).append(": ").append(row.installedVersion)
                     if (row.installedSizeBytes > 0) append(" · ").append(formatSize(row.installedSizeBytes))
                     if (row.installedAt > 0) append(" · ").append(formatShortDate(row.installedAt))
                     if (row.latestVersion.isNotBlank() && !row.updateAvailable) append(" · up to date")

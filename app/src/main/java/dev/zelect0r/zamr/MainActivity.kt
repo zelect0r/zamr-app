@@ -1,4 +1,6 @@
 package dev.zelect0r.zamr
+import dev.zelect0r.zamr.R
+import androidx.compose.ui.res.stringResource
 
 import android.Manifest
 import android.app.Activity
@@ -105,7 +107,7 @@ private fun AppRoot(vm: MainViewModel) {
                 activity?.finish()
             } else {
                 lastBackPress = now
-                Toast.makeText(activity, "Press back again to exit", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, activity?.getString(R.string.common_press_back_twice) ?: "Press back again to exit", Toast.LENGTH_SHORT).show()
             }
         }
     } else {
@@ -167,16 +169,16 @@ private fun AppRoot(vm: MainViewModel) {
     if (state.rebootRequired) {
         AlertDialog(
             onDismissRequest = { vm.consumeRebootRequired() },
-            title = { Text("Reboot now?") },
-            text = { Text("Changes take effect after a reboot. Reboot now?") },
+            title = { Text(stringResource(R.string.common_reboot_question)) },
+            text = { Text(stringResource(R.string.dialog_reboot_changes_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.consumeRebootRequired()
                     vm.reboot()
-                }) { Text("Reboot") }
+                }) { Text(stringResource(R.string.common_reboot)) }
             },
             dismissButton = {
-                TextButton(onClick = { vm.consumeRebootRequired() }) { Text("Later") }
+                TextButton(onClick = { vm.consumeRebootRequired() }) { Text(stringResource(R.string.common_later)) }
             },
         )
     }
@@ -185,10 +187,10 @@ private fun AppRoot(vm: MainViewModel) {
     state.pendingInstall?.let { pending ->
         AlertDialog(
             onDismissRequest = { vm.dismissPendingInstall() },
-            title = { Text("Install ${pending.moduleName}?") },
+            title = { Text(stringResource(R.string.dialog_install_question, pending.moduleName)) },
             text = {
                 Column {
-                    Text("Compatibility checks reported:")
+                    Text(stringResource(R.string.dialog_compat_checks))
                     Spacer(Modifier.height(8.dp))
                     pending.warnings.forEach { warning ->
                         Text(
@@ -199,10 +201,10 @@ private fun AppRoot(vm: MainViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { vm.confirmPendingInstall() }) { Text("Install anyway") }
+                TextButton(onClick = { vm.confirmPendingInstall() }) { Text(stringResource(R.string.dialog_install_anyway)) }
             },
             dismissButton = {
-                TextButton(onClick = { vm.dismissPendingInstall() }) { Text("Cancel") }
+                TextButton(onClick = { vm.dismissPendingInstall() }) { Text(stringResource(R.string.common_cancel)) }
             },
         )
     }
@@ -211,7 +213,7 @@ private fun AppRoot(vm: MainViewModel) {
     state.actionOutput?.let { output ->
         AlertDialog(
             onDismissRequest = { vm.clearActionOutput() },
-            title = { Text("Action output") },
+            title = { Text(stringResource(R.string.dialog_action_output)) },
             text = {
                 Text(
                     output,
@@ -220,7 +222,7 @@ private fun AppRoot(vm: MainViewModel) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = { vm.clearActionOutput() }) { Text("Close") }
+                TextButton(onClick = { vm.clearActionOutput() }) { Text(stringResource(R.string.common_close)) }
             },
         )
     }
@@ -229,19 +231,19 @@ private fun AppRoot(vm: MainViewModel) {
     if (state.rootMethod.isEmpty() && !state.rootSelectionDismissed) {
         AlertDialog(
             onDismissRequest = { vm.dismissRootSelection() },
-            title = { Text("Welcome to ZAMR") },
+            title = { Text(stringResource(R.string.welcome_title)) },
             text = {
                 Column {
                     Text(
-                        "Choose your root method so module actions and WebUIs work correctly.",
+                        stringResource(R.string.welcome_root_method_text),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(Modifier.height(12.dp))
                     val rootOptions = listOf(
-                        "" to "Auto",
-                        "magisk" to "Magisk",
-                        "kernelsu" to "KernelSU",
-                        "apatch" to "APatch",
+                        "" to stringResource(R.string.root_auto),
+                        "magisk" to stringResource(R.string.root_magisk),
+                        "kernelsu" to stringResource(R.string.root_kernelsu),
+                        "apatch" to stringResource(R.string.root_apatch),
                     )
                     rootOptions.forEach { (value, label) ->
                         TextButton(
@@ -253,7 +255,7 @@ private fun AppRoot(vm: MainViewModel) {
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { vm.dismissRootSelection() }) { Text("Skip for now") }
+                TextButton(onClick = { vm.dismissRootSelection() }) { Text(stringResource(R.string.welcome_skip)) }
             },
         )
     }

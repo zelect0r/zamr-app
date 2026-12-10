@@ -1,4 +1,6 @@
 package dev.zelect0r.zamr.ui
+import dev.zelect0r.zamr.R
+import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -57,7 +59,7 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
                 title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
             )
@@ -103,9 +105,9 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
                 val canReboot = state.terminalRebootNeeded
                 Text(
                     when (status) {
-                        TerminalStatus.RUNNING -> "Running …"
-                        TerminalStatus.SUCCESS -> if (canReboot) "Success – reboot required" else "Success"
-                        TerminalStatus.FAILED -> "Failed"
+                        TerminalStatus.RUNNING -> stringResource(R.string.term_status_running)
+                        TerminalStatus.SUCCESS -> if (canReboot) stringResource(R.string.term_status_success_reboot) else stringResource(R.string.term_status_success)
+                        TerminalStatus.FAILED -> stringResource(R.string.term_status_failed)
                         null -> ""
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -121,13 +123,13 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = onBack) {
-                    Text("Close")
+                    Text(stringResource(R.string.common_close))
                 }
                 if (status == TerminalStatus.SUCCESS && canReboot) {
                     Button(onClick = { confirmReboot = true }) {
                         Icon(Icons.Default.RestartAlt, null, Modifier.width(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Reboot")
+                        Text(stringResource(R.string.common_reboot))
                     }
                 }
             }
@@ -137,15 +139,15 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
     if (confirmReboot) {
         AlertDialog(
             onDismissRequest = { confirmReboot = false },
-            title = { Text("Reboot now?") },
-            text = { Text("A reboot is required. Reboot now?") },
+            title = { Text(stringResource(R.string.common_reboot_question)) },
+            text = { Text(stringResource(R.string.common_reboot_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmReboot = false
                     vm.reboot()
-                }) { Text("Reboot") }
+                }) { Text(stringResource(R.string.common_reboot)) }
             },
-            dismissButton = { TextButton(onClick = { confirmReboot = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmReboot = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }

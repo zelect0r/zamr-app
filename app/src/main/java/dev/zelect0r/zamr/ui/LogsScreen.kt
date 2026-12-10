@@ -1,4 +1,6 @@
 package dev.zelect0r.zamr.ui
+import dev.zelect0r.zamr.R
+import androidx.compose.ui.res.stringResource
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -112,32 +114,32 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 context.contentResolver.openOutputStream(it)?.use { out ->
                     out.write(displayedText.toByteArray())
                 }
-            }.onFailure { e -> vm.toast("Could not save log: ${e.message}") }
+            }.onFailure { e -> vm.toast(context.getString(R.string.logs_save_failed, e.message)) }
         }
     }
 
     fun shareLog() {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "ZAMR log: ${state.selectedLog?.name}")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.logs_share_subject, state.selectedLog?.name ?: "module"))
             putExtra(Intent.EXTRA_TEXT, displayedText)
         }
-        runCatching { context.startActivity(Intent.createChooser(intent, "Share log")) }
-            .onFailure { vm.toast("No app available to share the log.") }
+        runCatching { context.startActivity(Intent.createChooser(intent, context.getString(R.string.logs_share_chooser))) }
+            .onFailure { vm.toast(context.getString(R.string.logs_share_no_app)) }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Module logs") },
+                title = { Text(stringResource(R.string.logs_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = ::shareLog, enabled = filteredLines.isNotEmpty()) {
-                        Icon(Icons.Default.Share, contentDescription = "Share log")
+                        Icon(Icons.Default.Share, contentDescription = stringResource(R.string.logs_share_cd))
                     }
                     IconButton(
                         onClick = {
@@ -145,10 +147,10 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                         },
                         enabled = filteredLines.isNotEmpty(),
                     ) {
-                        Icon(Icons.Default.Save, contentDescription = "Save log")
+                        Icon(Icons.Default.Save, contentDescription = stringResource(R.string.logs_save_cd))
                     }
                     IconButton(onClick = { vm.refreshLogList() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Reload logs")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.logs_reload_cd))
                     }
                 },
             )
@@ -183,7 +185,7 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
-                    placeholder = { Text("Search in log") },
+                    placeholder = { Text(stringResource(R.string.logs_search_placeholder)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
@@ -198,7 +200,7 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                     FilterChip(
                         selected = levelFilter == null,
                         onClick = { levelFilter = null },
-                        label = { Text("All") },
+                        label = { Text(stringResource(R.string.logs_all)) },
                     )
                     LogLevel.entries.forEach { level ->
                         FilterChip(
@@ -211,7 +213,7 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                     FilterChip(
                         selected = wrap,
                         onClick = { wrap = !wrap },
-                        label = { Text("Wrap") },
+                        label = { Text(stringResource(R.string.logs_wrap)) },
                     )
                 }
             }
@@ -225,7 +227,7 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 state.logSources.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            "No logs found.\nMagisk, KernelSU/APatch and module logs appear here.",
+                            stringResource(R.string.logs_empty),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -259,7 +261,7 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                         ) {
                             if (displayedText.isBlank()) {
                                 Text(
-                                    "No matching lines.",
+                                    stringResource(R.string.logs_no_matching_lines),
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
