@@ -160,7 +160,6 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                         settings.setSupportMultipleWindows(false)
                         settings.javaScriptCanOpenWindowsAutomatically = false
                         settings.setGeolocationEnabled(false)
-                        settings.setSaveFormData(false)
                         settings.setSafeBrowsingEnabled(true)
                         settings.mediaPlaybackRequiresUserGesture = true
                         settings.textZoom = (resources.configuration.fontScale * 100).toInt()

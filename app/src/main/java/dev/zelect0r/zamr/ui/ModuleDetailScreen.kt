@@ -4,13 +4,19 @@ import androidx.compose.ui.res.stringResource
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
+import java.net.HttpURLConnection
+import java.net.URL
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -42,6 +48,7 @@ import androidx.compose.material.icons.filled.Web
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -64,6 +71,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +95,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     var askRebootAfterUninstall by remember { mutableStateOf(false) }
     var reinstallConfirm by remember { mutableStateOf(false) }
     var expandedVersion by remember { mutableStateOf<String?>(null) }
+    var fullscreenShot by remember { mutableStateOf<String?>(null) }
     val zipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.installFromZip(uri)
     }
@@ -315,7 +327,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             it.forEachIndexed { index, url ->
                                 FilterChip(
                                     selected = false,
-                                    onClick = { openUrl(context, url) },
+                                    onClick = { fullscreenShot = url },
                                     label = { Text(stringResource(R.string.detail_screenshot_n, index + 1)) },
                                 )
                             }
@@ -448,6 +460,43 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
             },
             dismissButton = { TextButton(onClick = { askRebootAfterUninstall = false }) { Text(stringResource(R.string.common_later)) } },
         )
+    }
+
+    fullscreenShot?.let { url ->
+        ScreenshotDialog(url = url, onDismiss = { fullscreenShot = null })
+    }
+}
+
+/** Full-screen viewer for a module screenshot loaded from the given URL. */
+@Composable
+private fun ScreenshotDialog(url: String, onDismiss: () -> Unit) {
+    var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(url) {
+        bitmap = runCatching {
+            withContext(Dispatchers.IO) {
+                val conn = URL(url).openConnection() as HttpURLConnection
+                conn.instanceFollowRedirects = true
+                conn.connectTimeout = 15_000
+                conn.readTimeout = 20_000
+                if (conn.responseCode in 200..299) BitmapFactory.decodeStream(conn.inputStream) else null
+            }
+        }.getOrNull()
+    }
+    Dialog(onDismissRequest = onDismiss) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            val bmp = bitmap
+            if (bmp != null) {
+                Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxWidth())
+            } else {
+                CircularProgressIndicator(color = Color.White)
+            }
+        }
     }
 }
 
