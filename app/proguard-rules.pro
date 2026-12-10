@@ -25,6 +25,16 @@
 }
 -dontwarn fi.iki.elonen.**
 
+# Room-generated database implementations are instantiated via reflection
+# (e.g. androidx.work.impl.WorkDatabase_Impl). R8 drops their no-arg
+# constructor otherwise, crashing startup with NoSuchMethodException.
+-keep class * extends androidx.room.RoomDatabase {
+    *;
+}
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    *;
+}
+
 # Macrobenchmark instrumentation runs androidx.test inside the app process;
 # R8 cannot see the test classpath, so keep the Kotlin stdlib internals it
 # references (e.g. kotlin.jvm.internal.Intrinsics) and the tracing classes
