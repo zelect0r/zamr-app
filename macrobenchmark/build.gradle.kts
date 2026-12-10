@@ -2,7 +2,7 @@ plugins {
     // No versions here: AGP is already on the build classpath from the app
     // module; requesting a version for com.android.test clashes with it.
     id("com.android.test")
-    id("org.jetbrains.kotlin.android")
+    // AGP 9 ships built-in Kotlin support — no kotlin-android plugin needed.
 }
 
 import java.util.Base64
@@ -60,9 +60,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+}
+
+// AGP 9 built-in Kotlin: configure the Kotlin compiler via the KGP extension.
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
