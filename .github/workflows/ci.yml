@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -32,7 +33,10 @@ jobs:
       - name: Debug build
         run: ./gradlew assembleDebug --no-daemon
 
+  # Emulator UI tests are too slow on GitHub-hosted runners (no KVM).
+  # Run them manually via "Run workflow" / `gh workflow run ci.yml`.
   instrumented:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
