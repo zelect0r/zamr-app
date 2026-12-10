@@ -56,7 +56,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Sort
+import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -398,7 +398,7 @@ fun MainTabs(
                     }
                     Box {
                         TextButton(onClick = { sortMenu = true }) {
-                            Icon(Icons.Default.Sort, null, Modifier.size(18.dp))
+                            Icon(Icons.AutoMirrored.Filled.Sort, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(4.dp))
                             Text(stringResource(sortMode.label), maxLines = 1)
                         }

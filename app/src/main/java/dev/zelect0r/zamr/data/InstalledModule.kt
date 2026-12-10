@@ -85,7 +85,7 @@ object InstalledModules {
                 line.contains('=') && current != null -> {
                     val key = line.substringBefore('=').trim()
                     val value = line.substringAfter('=').trim()
-                    current!![key] = value
+                    current[key] = value
                 }
             }
         }

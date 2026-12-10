@@ -721,10 +721,10 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
                 newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "file not found"))
         }
         val mime = mimeFor(file.name)
-        val rootForCss = root ?: lastRegistered?.let { roots[it] }
+        val rootForCss = root
         return respond(
             session, uri, "$mime ${file.length()}B",
-            serveFile(file!!, moduleId ?: lastRegistered, cssPreloadLinks(rootForCss, moduleId ?: lastRegistered)),
+            serveFile(file, moduleId ?: lastRegistered, cssPreloadLinks(rootForCss, moduleId ?: lastRegistered)),
         )
     }
 

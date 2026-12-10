@@ -84,7 +84,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
     val fileChooserLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetMultipleContents()
     ) { uris ->
-        val result = uris?.takeIf { it.isNotEmpty() }?.toTypedArray()
+        val result = uris.takeIf { it.isNotEmpty() }?.toTypedArray()
         pendingFileCallback?.onReceiveValue(result)
         pendingFileCallback = null
     }
@@ -308,7 +308,7 @@ fun WebUiScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit) {
                                 // Serve all assets from the module webroot under the
                                 // synthetic kernelSU origin (WebViewAssetLoader); the
                                 // bridge shim is injected by the path handler.
-                                Log.i("ZAMR-WebUI", "request ${request?.url}")
+                                Log.i("ZAMR-WebUI", "request ${request.url}")
                                 return assetLoader.shouldInterceptRequest(reqUrl)
                             }
 

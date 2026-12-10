@@ -59,10 +59,12 @@ object RepoApi {
                     } else {
                         val index = json.decodeFromString<RepoIndex>(body)
                         if (cacheFile != null) {
-                            runCatching {
+                            try {
                                 cacheFile.parentFile?.mkdirs()
                                 cacheFile.writeText(body)
                                 File(cacheFile.path + ".sig").writeText(sig)
+                            } catch (_: Throwable) {
+                                // best effort cache write
                             }
                         }
                         OpResult.Success(index)

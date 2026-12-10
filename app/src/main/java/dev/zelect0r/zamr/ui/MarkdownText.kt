@@ -66,6 +66,7 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+@Suppress("DEPRECATION") // commonmark's startNumber is deprecated but has no replacement yet
 private fun renderBlocks(
     node: Node,
     codeColor: androidx.compose.ui.graphics.Color,

@@ -525,5 +525,9 @@ private fun LinkRow(label: String, url: String) {
 }
 
 private fun openUrl(context: Context, url: String) {
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    } catch (_: Throwable) {
+        // ignore: no activity can handle this URL
+    }
 }

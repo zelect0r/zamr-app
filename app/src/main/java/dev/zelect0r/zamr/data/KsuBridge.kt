@@ -41,7 +41,7 @@ class KsuBridge(
         return runBlocking { Su.exec(cmd, timeoutSeconds = TIMEOUT) }.let {
             when (it) {
                 is OpResult.Success -> it.value
-                is OpResult.Failure -> it.message ?: ""
+                is OpResult.Failure -> it.message
             }
         }
     }
@@ -84,7 +84,7 @@ class KsuBridge(
                 "${callbackFunc}.stderr.emit('data', ${JSONObject.quote(r.stderr)});" +
                 "${callbackFunc}.emit('exit', ${r.code});" +
                 "}catch(e){console.error('[ZAMR] spawn cb',e)}})()"
-            webView.post { runCatching { webView.loadUrl(js) } }
+            webView.post { try { webView.loadUrl(js) } catch (_: Throwable) { } }
         }.start()
     }
 
@@ -153,7 +153,7 @@ class KsuBridge(
     private fun invokeCallback(callback: String, code: Int, out: String, err: String) {
         val callee = if (CB_IDENTIFIER.matches(callback)) "window['$callback']" else "($callback)"
         val js = "javascript:(function(){try{$callee($code,${JSONObject.quote(out)},${JSONObject.quote(err)})}catch(e){console.error('[ZAMR] cb',e)}})()"
-        webView.post { runCatching { webView.loadUrl(js) } }
+        webView.post { try { webView.loadUrl(js) } catch (_: Throwable) { } }
     }
 
     private fun buildEnvPrefix(params: String): String {

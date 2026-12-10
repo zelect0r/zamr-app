@@ -42,7 +42,7 @@ class QuickSettingsTile : TileService() {
                 val cacheFile = File(cacheDir, "repo_index.json")
                 val result = RepoApi.fetchIndex(baseUrl, this@QuickSettingsTile, cacheFile)
                 val modules = when (result) {
-                    is OpResult.Success -> (result.output as? RepoIndex)?.modules ?: emptyList()
+                    is OpResult.Success -> result.value.modules
                     else -> emptyList()
                 }
                 val installed = runCatching { InstalledModules.list() }.getOrDefault(emptyList())

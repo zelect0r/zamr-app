@@ -79,7 +79,7 @@ class RootJsBridge(private val webView: WebView) {
     private fun invokeCallback(callback: String, code: Int, out: String, err: String) {
         val callee = if (CALLBACK_IDENTIFIER.matches(callback)) "window['$callback']" else "($callback)"
         val js = "javascript:(function(){try{$callee($code,${JSONObject.quote(out)},${JSONObject.quote(err)})}catch(e){console.error('[ZAMR] cb',e)}})()"
-        webView.post { runCatching { webView.loadUrl(js) } }
+        webView.post { try { webView.loadUrl(js) } catch (_: Throwable) { } }
     }
 
     /**
