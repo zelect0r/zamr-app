@@ -51,7 +51,7 @@ fun InstallZipScreen(vm: MainViewModel, onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(Icons.Default.FolderOpen, null, Modifier.height(56.dp), tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Default.FolderOpen, stringResource(R.string.zip_choose), Modifier.height(56.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
             Text(
                 stringResource(R.string.zip_body_text),
