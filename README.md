@@ -29,9 +29,11 @@ manage your Android root modules directly from your phone.
 | Install progress | A per-module progress bar in the list; a reboot prompt follows an install |
 | Module details | Size, install date, license, API level, permissions, changelog, version history and readme |
 | Backup / Export | Save the installed module list as JSON or back up module data as `tar.gz` |
-| Safe mode | Disable all modules at once from Settings, with confirmation |
+| Safe mode | Disable all modules at once from Settings, with confirmation; after a reboot a boot-count guard restores all modules automatically unless deactivated |
+| Bootloop protection | While safe mode is active, the app counts boots via a boot receiver and re-enables all modules after 3 boots |
 | Logs | View Magisk / KernelSU / APatch and module logs in the app |
 | Offline cache | The last repo index is cached and shown when there is no connection |
+| Verified feed | The repo index carries an RSA/SHA-256 signature that the app verifies before accepting network or cached data |
 | Material You | Optional dynamic colors derived from the wallpaper (Android 12+) |
 | Background updates | Checks GitHub every 6 hours and sends a notification when a new app release is available |
 | In-app updates | Checks GitHub Releases at most every 6 hours (and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
@@ -60,12 +62,12 @@ launches the system installer.
 
 ## Screenshots
 
-> Screenshots live in [`docs/screenshots/`](docs/screenshots/README.md) — see
-> that folder's README for the exact capture list and naming rules.
+> Captured on a OnePlus 8T (dark theme). New captures should follow the naming
+> and checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
 | Repo tab | Module details | Logs |
 | --- | --- | --- |
-| ![Repo tab](docs/screenshots/repo-tab-dark.png) | ![Module details](docs/screenshots/module-detail-dark.png) | ![Logs](docs/screenshots/logs-dark.png) |
+| ![Repo tab](screenshots/Screenshot_20261210-052046_ZAMR%20%C2%B7%20Module%20Manager.png) | ![Module details](screenshots/Screenshot_20261210-052124_ZAMR%20%C2%B7%20Module%20Manager.png) | ![Logs](screenshots/Screenshot_20261210-052834_ZAMR%20%C2%B7%20Module%20Manager.png) |
 
 ## Support
 
@@ -94,7 +96,15 @@ JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon assembleDebug
 # Output: app/build/outputs/apk/debug/app-debug.apk
 JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon assembleRelease
 # Output: app/build/outputs/apk/release/app-release.apk
+JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon testDebugUnitTest
+# Macrobenchmark / baseline profile (requires a connected device)
+JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon :macrobenchmark:connectedCheck
 ```
+
+The macrobenchmark module measures cold app startup (StartupTimingMetric) and
+can generate a baseline profile. Copy the produced `baseline-prof.txt` from
+`macrobenchmark/build/outputs/connected_android_test_additional_output/` to
+`app/src/main/res/baseline-prof.txt` to ship it with the app.
 
 Signing:
 
@@ -118,9 +128,12 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── Su.kt                # Root command execution (su)
 │   ├── RootManager.kt       # Magisk/KernelSU/APatch detection
 │   ├── RepoApi.kt           # Loading the repo index (with offline cache)
+│   ├── FeedVerifier.kt      # RSA/SHA-256 signature check of the feed
 │   ├── InstalledModule.kt   # Reading installed modules (size, install date)
 │   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Action/Reboot
 │   ├── ModuleLogs.kt        # Discovering and reading system/module logs
+│   ├── SafeModeGuard.kt     # Safe-mode marker + boot count guard
+│   ├── BootReceiver.kt      # Re-enables modules after boot in safe mode
 │   ├── KsuBridge.kt         # Native ksu bridge for module WebUIs
 │   ├── WebUiServer.kt       # Local HTTP server for module webroot
 │   ├── WebUiAssetLoader.kt  # KernelSU-style WebViewAssetLoader
@@ -140,6 +153,9 @@ app/src/main/java/dev/zelect0r/zamr/
     ├── TerminalScreen.kt
     └── SettingsScreen.kt
 app/src/main/assets/webui/vector/   # Built-in WebUI for Vector / Zygisk Next
+app/src/main/res/raw/feed_public.pem # Public key of the signed feed
+macrobenchmark/src/main/java/dev/zelect0r/zamr/macrobenchmark/
+└── StartupBenchmarkTest.kt   # Startup timing + baseline profile generation
 ```
 
 ## License
