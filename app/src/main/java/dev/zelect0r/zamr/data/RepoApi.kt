@@ -42,6 +42,9 @@ object RepoApi {
                 conn.instanceFollowRedirects = true
                 val code = conn.responseCode
                 if (code in 200..299) {
+                    if (!CertPinner.verify(conn)) {
+                        return@withContext OpResult.Failure("Feed certificate verification failed.")
+                    }
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
                     val sig = try {
                         val s = URL("$sigUrl?v=${System.currentTimeMillis()}").openConnection() as HttpURLConnection

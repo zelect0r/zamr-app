@@ -40,6 +40,10 @@ manage your Android root modules directly from your phone.
 | Verified downloads | Module ZIPs are checked against their published SHA-256 hash; app updates must match the release digest and the app's signing certificate |
 | Compatibility check | Before installing, the module's min/max API level, ABI (32/64-bit), conflicts and props are validated against your device |
 | Startup optimization | A baseline profile is compiled into the APK, cutting cold-start time noticeably |
+| Splash screen | Official Android 12+ splash screen with the ZAMR icon |
+| Certificate pinning | The feed connection pins the TLS key of `zelect0r.github.io` |
+| Themed icons | Monochrome launcher icon variant for themed icons (Android 13+) |
+| 22 languages | Fully translated UI (System + 22 languages, in-app selector) |
 | Scrollbar | Accent-colored scrollbar in all lists that fades out shortly after scrolling stops |
 | Themes | Light, Dark, AMOLED and 18 accent colors (including Black and White) |
 
@@ -53,6 +57,11 @@ page-load time.
 ## Download
 
 📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamr-app/releases/latest)
+
+🖥️ **Landing page** – [zelect0r.github.io/zamr/app](https://zelect0r.github.io/zamr/app/)
+(hosted by the [zamr feed repository](https://github.com/zelect0r/zamr))
+
+📄 **Changelog** – [CHANGELOG.md](CHANGELOG.md)
 
 Latest release: **v0.1.7** · The APK is built via GitHub Actions. Pushing a tag
 `v*` automatically creates a release with the APK attached. The app can also

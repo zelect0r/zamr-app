@@ -54,6 +54,7 @@ import dev.zelect0r.zamr.ui.TerminalScreen
 import dev.zelect0r.zamr.ui.WebUiScreen
 import dev.zelect0r.zamr.ui.ZamrTheme
 import dev.zelect0r.zamr.data.UpdateWorker
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -72,6 +73,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         vm.attach(this)
         UpdateWorker.ensureChannel(this, description = getString(R.string.notify_channel_desc))
