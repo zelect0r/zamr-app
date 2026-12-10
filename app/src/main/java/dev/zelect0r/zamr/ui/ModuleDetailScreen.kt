@@ -1,13 +1,17 @@
 package dev.zelect0r.zamr.ui
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +29,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerOff
 import androidx.compose.material.icons.filled.Refresh
@@ -34,6 +40,7 @@ import androidx.compose.material.icons.filled.Web
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -59,7 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, onOpenWebUi: (String) -> Unit) {
     val state by vm.state.collectAsState()
@@ -72,6 +79,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     var uninstallConfirm by remember { mutableStateOf(false) }
     var askRebootAfterUninstall by remember { mutableStateOf(false) }
     var reinstallConfirm by remember { mutableStateOf(false) }
+    var expandedVersion by remember { mutableStateOf<String?>(null) }
     val zipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.installFromZip(uri)
     }
@@ -265,9 +273,31 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                     Spacer(Modifier.height(16.dp))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     Spacer(Modifier.height(16.dp))
-                    Text("Readme", fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(6.dp))
-                    Text(readme, style = MaterialTheme.typography.bodySmall)
+                    Text("Links", fontWeight = FontWeight.SemiBold)
+                    repo.homepage?.takeIf { it.isNotBlank() }?.let {
+                        Spacer(Modifier.height(8.dp))
+                        LinkRow("Homepage", it)
+                    }
+                    repo.support?.takeIf { it.isNotBlank() }?.let {
+                        Spacer(Modifier.height(8.dp))
+                        LinkRow("Support", it)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LinkRow("Readme", readme)
+                    repo.screenshots?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { shots ->
+                        Spacer(Modifier.height(8.dp))
+                        Text("Screenshots", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            shots.forEachIndexed { index, url ->
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { openUrl(context, url) },
+                                    label = { Text("Screenshot ${index + 1}") },
+                                )
+                            }
+                        }
+                    }
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -276,7 +306,14 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 Text("Versions", fontWeight = FontWeight.SemiBold)
                 repo.versions.forEachIndexed { index, v ->
                     Spacer(Modifier.height(8.dp))
-                    Column(Modifier.background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                    val expanded = expandedVersion == v.version
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+                            .clickable { expandedVersion = if (expanded) null else v.version }
+                            .padding(12.dp),
+                    ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(v.version ?: "?", fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.width(8.dp))
@@ -284,36 +321,34 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             Spacer(Modifier.weight(1f))
                             v.size?.let {
                                 Text(formatSize(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Spacer(Modifier.width(6.dp))
                             }
-                        }
-                        v.timestamp?.let {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                formatShortDate((it * 1000).toLong()),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Icon(
+                                if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = if (expanded) "Collapse version" else "Expand version",
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (!v.changelog.isNullOrBlank()) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(v.changelog, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (expanded) {
+                            v.timestamp?.let {
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    formatShortDate((it * 1000).toLong()),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (!v.changelog.isNullOrBlank()) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(v.changelog, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            v.zipUrl?.takeIf { it.isNotBlank() }?.let { url ->
+                                Spacer(Modifier.height(6.dp))
+                                LinkRow("Download zip", url)
+                            }
                         }
                     }
-                }
-            }
-
-            repo?.homepage?.let { hp ->
-                Spacer(Modifier.height(16.dp))
-                OutlinedButton(
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
-        border = BorderStroke(0.dp, Color.Transparent),
-            
-                    onClick = {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(hp))) }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Project" + ": $hp")
                 }
             }
 
@@ -385,4 +420,23 @@ private fun MetaRow(label: String, value: String) {
         Spacer(Modifier.width(8.dp))
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
+}
+
+@Composable
+private fun LinkRow(label: String, url: String) {
+    val context = LocalContext.current
+    OutlinedButton(
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+        border = BorderStroke(0.dp, Color.Transparent),
+        onClick = { openUrl(context, url) },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label)
+    }
+}
+
+private fun openUrl(context: Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
