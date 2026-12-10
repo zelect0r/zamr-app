@@ -134,6 +134,8 @@ data class UiState(
     val updateDownloadedFile: File? = null,
     val updateDownloadedVersion: String = "",
     val updateDownloadedSha256: String? = null,
+    // Background module-update notifications (Settings toggle)
+    val moduleUpdateNotifications: Boolean = true,
     // Appearance
     val dynamicColor: Boolean = false,
     // Module install / download progress
@@ -241,9 +243,22 @@ class MainViewModel : ViewModel() {
             if (savedDynamic != _state.value.dynamicColor) {
                 _state.value = _state.value.copy(dynamicColor = savedDynamic)
             }
+            val savedModuleNotifs = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true)
+            if (savedModuleNotifs != _state.value.moduleUpdateNotifications) {
+                _state.value = _state.value.copy(moduleUpdateNotifications = savedModuleNotifs)
+            }
         }
         maybeAutoCheckUpdate()
         appContext?.let { UpdateWorker.schedule(it) }
+    }
+
+    /** Toggles background module-update notifications. */
+    fun setModuleUpdateNotifications(enabled: Boolean) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, enabled)?.apply()
+        if (_state.value.moduleUpdateNotifications != enabled) {
+            _state.value = _state.value.copy(moduleUpdateNotifications = enabled)
+        }
     }
 
     init {
@@ -1312,6 +1327,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_ROOT_METHOD = "root_method"
         private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
         private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
+        private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val AUTO_UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
     }

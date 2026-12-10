@@ -257,6 +257,12 @@
     <string name="notify_text">Tap to open ZAMR and install the update.</string>
     <string name="notify_channel">App updates</string>
     <string name="notify_channel_desc">Notifies when a new ZAMR version is available.</string>
+    <string name="notify_module_title">%1$d module updates available</string>
+    <string name="notify_module_text">Tap to open ZAMR and see the updated modules.</string>
+    <string name="notify_module_channel">Module updates</string>
+    <string name="notify_module_channel_desc">Notifies when repository module updates are available.</string>
+    <string name="settings_module_update_notif">Module update notifications</string>
+    <string name="settings_module_update_notif_sub">Check the repository in the background and notify when module updates are available.</string>
     <string name="vm_everything_up_to_date">Everything is up to date</string>
     <string name="vm_updates_count">%1$d update(s) available</string>
     <string name="vm_webui_server_failed">Could not start WebUI server.</string>

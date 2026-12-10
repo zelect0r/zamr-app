@@ -59,7 +59,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vm.attach(this)
-        UpdateWorker.ensureChannel(this)
+        UpdateWorker.ensureChannel(this, description = getString(R.string.notify_channel_desc))
+        UpdateWorker.ensureChannel(this, UpdateWorker.MODULE_CHANNEL_ID, "Module updates", getString(R.string.notify_module_channel_desc))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {

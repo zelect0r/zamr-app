@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -21,28 +22,71 @@ import androidx.work.WorkerParameters
 import dev.zelect0r.zamr.BuildConfig
 import dev.zelect0r.zamr.MainActivity
 import dev.zelect0r.zamr.R
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * Background job that checks GitHub for a newer ZAMR release and posts a
- * notification. Scheduled every 6 hours with a network constraint.
+ * Background job that checks GitHub for a newer ZAMR release and — when
+ * enabled — also checks the module repository for module updates, posting a
+ * notification in both cases. Scheduled every 6 hours with a network constraint.
  */
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+        // App updates
         val result = AppUpdateChecker.fetchLatest()
         if (result is OpResult.Success) {
             val release = result.value
             if (AppUpdateChecker.isNewer(release.version, BuildConfig.VERSION_NAME)) {
-                notifyUpdate(release)
+                notifyAppUpdate(release)
             }
         }
+
+        // Module updates (optional, off by default until enabled in Settings)
+        if (prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true)) {
+            checkModuleUpdates(prefs)
+        }
+
         return Result.success()
     }
 
-    private fun notifyUpdate(release: AppRelease) {
+    private suspend fun checkModuleUpdates(prefs: SharedPreferences) {
         val ctx = applicationContext
-        ensureChannel(ctx)
+        val baseUrl = prefs.getString(KEY_REPO_URL, null)?.trimEnd('/') ?: DEFAULT_REPO_URL
+        val indexResult = RepoApi.fetchIndex(baseUrl, ctx, File(ctx.cacheDir, "repo_index.json"))
+        val index = (indexResult as? OpResult.Success)?.value ?: return
+        val installed = runCatching { InstalledModules.list() }.getOrNull() ?: return
+
+        val updates = installed.mapNotNull { m ->
+            val repo = index.modules.firstOrNull { it.id == m.id }
+                ?: index.modules.firstOrNull { (it.versionCode ?: 0) == m.versionCode && (it.versionCode ?: 0) > 0 }
+                ?: return@mapNotNull null
+            val latest = repo.versions.firstOrNull() ?: return@mapNotNull null
+            val latestCode = latest.versionCode ?: 0
+            if (latestCode > 0 && m.versionCode in 0 until latestCode) {
+                repo.id to latestCode
+            } else {
+                null
+            }
+        }
+
+        if (updates.isEmpty()) {
+            prefs.edit().putString(KEY_MODULE_NOTIFIED_SIG, "").apply()
+            return
+        }
+
+        val signature = updates.joinToString(",") { (id, code) -> "$id@$code" }
+        if (prefs.getString(KEY_MODULE_NOTIFIED_SIG, null) == signature) return
+
+        notifyModuleUpdates(updates.size)
+        prefs.edit().putString(KEY_MODULE_NOTIFIED_SIG, signature).apply()
+    }
+
+    private fun notifyAppUpdate(release: AppRelease) {
+        val ctx = applicationContext
+        ensureChannel(ctx, CHANNEL_ID, CHANNEL_NAME, ctx.getString(R.string.notify_channel_desc))
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -54,15 +98,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (prefs.getString(KEY_NOTIFIED_VERSION, null) == release.version) return
 
-        val intent = Intent(ctx, MainActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
-        val pending = PendingIntent.getActivity(
-            ctx,
-            0,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        val pending = mainActivityPendingIntent(ctx)
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(ctx.getString(R.string.notify_title, release.version))
@@ -73,31 +109,78 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             .build()
 
         try {
-            NotificationManagerCompat.from(ctx).notify(NOTIFICATION_ID, notification)
+            NotificationManagerCompat.from(ctx).notify(NOTIFICATION_ID_APP, notification)
             prefs.edit().putString(KEY_NOTIFIED_VERSION, release.version).apply()
         } catch (_: SecurityException) {
             // Notification permission was revoked between check and notify.
         }
     }
 
+    private fun notifyModuleUpdates(count: Int) {
+        val ctx = applicationContext
+        ensureChannel(ctx, MODULE_CHANNEL_ID, MODULE_CHANNEL_NAME, ctx.getString(R.string.notify_module_channel_desc))
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        val pending = mainActivityPendingIntent(ctx)
+        val notification = NotificationCompat.Builder(ctx, MODULE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(ctx.getString(R.string.notify_module_title, count))
+            .setContentText(ctx.getString(R.string.notify_module_text))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(pending)
+            .build()
+
+        try {
+            NotificationManagerCompat.from(ctx).notify(NOTIFICATION_ID_MODULES, notification)
+        } catch (_: SecurityException) {
+            // Notification permission was revoked between check and notify.
+        }
+    }
+
+    private fun mainActivityPendingIntent(ctx: Context): PendingIntent {
+        val intent = Intent(ctx, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        return PendingIntent.getActivity(
+            ctx,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
     companion object {
         const val CHANNEL_ID = "zamr_updates"
+        const val MODULE_CHANNEL_ID = "zamr_module_updates"
         private const val CHANNEL_NAME = "App updates"
+        private const val MODULE_CHANNEL_NAME = "Module updates"
         private const val WORK_NAME = "zamr_update_check"
-        private const val NOTIFICATION_ID = 4101
+        private const val NOTIFICATION_ID_APP = 4101
+        private const val NOTIFICATION_ID_MODULES = 4102
         private const val PREFS_NAME = "zamr_prefs"
         private const val KEY_NOTIFIED_VERSION = "update_notified_version"
+        private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
+        private const val KEY_MODULE_NOTIFIED_SIG = "module_notified_sig"
+        private const val KEY_REPO_URL = "repo_base_url"
+        private const val DEFAULT_REPO_URL = "https://zelect0r.github.io/zamr"
 
-        fun ensureChannel(context: Context) {
+        fun ensureChannel(context: Context, channelId: String = CHANNEL_ID, name: String = CHANNEL_NAME, description: String) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val manager = context.getSystemService(NotificationManager::class.java) ?: return
-                if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+                if (manager.getNotificationChannel(channelId) == null) {
                     val channel = NotificationChannel(
-                        CHANNEL_ID,
-                        context.getString(R.string.notify_channel),
+                        channelId,
+                        name,
                         NotificationManager.IMPORTANCE_DEFAULT,
                     )
-                    channel.description = context.getString(R.string.notify_channel_desc)
+                    channel.description = description
                     manager.createNotificationChannel(channel)
                 }
             }
@@ -105,7 +188,8 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
         /** Enqueues the periodic worker (idempotent thanks to KEEP). */
         fun schedule(context: Context) {
-            ensureChannel(context)
+            ensureChannel(context, description = context.getString(R.string.notify_channel_desc))
+            ensureChannel(context, MODULE_CHANNEL_ID, MODULE_CHANNEL_NAME, context.getString(R.string.notify_module_channel_desc))
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()

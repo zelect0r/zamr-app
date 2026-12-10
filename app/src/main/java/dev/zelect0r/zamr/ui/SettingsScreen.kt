@@ -408,6 +408,20 @@ fun SettingsScreen(vm: MainViewModel) {
                 }
             }
         }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_module_update_notif), fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.settings_module_update_notif_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = state.moduleUpdateNotifications,
+                onCheckedChange = { vm.setModuleUpdateNotifications(it) },
+            )
+        }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
