@@ -449,6 +449,7 @@ fun MainTabs(
                         onRefresh = { vm.refreshAndNotify() },
                         onOpenDetail = onOpenDetail,
                         onInstall = vm::installModule,
+                        onUpdateAll = { vm.installModules(updatesRows.map { it.id }) },
                     )
                     MainTab.SETTINGS -> SettingsScreen(vm)
                 }
@@ -493,6 +494,7 @@ private fun UpdatesList(
     onRefresh: () -> Unit,
     onOpenDetail: (String) -> Unit,
     onInstall: (String) -> Unit,
+    onUpdateAll: () -> Unit,
 ) {
     val pullState = rememberPullToRefreshState()
     PullToRefreshBox(
@@ -529,6 +531,17 @@ private fun UpdatesList(
         } else {
             Box(Modifier.fillMaxSize()) {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item {
+                        Button(
+                            onClick = onUpdateAll,
+                            enabled = installingModules.isEmpty(),
+                            modifier = Modifier.fillMaxWidth().height(44.dp),
+                        ) {
+                            Icon(Icons.Default.Update, null, Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Update all (${rows.size})")
+                        }
+                    }
                     items(rows, key = { it.id }) { row ->
                         ModuleCard(
                             row = row,

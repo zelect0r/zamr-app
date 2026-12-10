@@ -263,6 +263,11 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Show a brief system toast (used for short-lived UI feedback). */
+    fun toast(message: String) {
+        appContext?.let { Toast.makeText(it, message, Toast.LENGTH_SHORT).show() }
+    }
+
     private suspend fun doRefresh() {
         _state.value = _state.value.copy(loadingRepo = true)
         // The three independent blocking operations (root detection, installed
