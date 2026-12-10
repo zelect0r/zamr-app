@@ -35,6 +35,8 @@ manage your Android root modules directly from your phone.
 | Material You | Optional dynamic colors derived from the wallpaper (Android 12+) |
 | Background updates | Checks GitHub every 6 hours and sends a notification when a new app release is available |
 | In-app updates | Checks GitHub Releases at most every 6 hours (and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
+| Verified downloads | Module ZIPs are checked against their published SHA-256 hash; app updates must match the release digest and the app's signing certificate |
+| Compatibility check | Before installing, the module's min/max API level, ABI (32/64-bit), conflicts and props are validated against your device |
 | Scrollbar | Accent-colored scrollbar in all lists that fades out shortly after scrolling stops |
 | Themes | Light, Dark, AMOLED and 18 accent colors (including Black and White) |
 
@@ -49,11 +51,12 @@ page-load time.
 
 📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamr-app/releases/latest)
 
-The APK is built via GitHub Actions. Pushing a tag `v*` automatically creates a
-release with the APK attached. The app can also update itself: it checks the
-latest GitHub release (automatically at most every 6 hours, or via
-**Settings → App updates**), shows the changelog, downloads the APK and launches
-the system installer.
+Latest release: **v0.1.4** · The APK is built via GitHub Actions. Pushing a tag
+`v*` automatically creates a release with the APK attached. The app can also
+update itself: it checks the latest GitHub release (automatically at most every
+6 hours, or via **Settings → App updates**), verifies the downloaded APK's
+SHA-256 digest and signature, shows the changelog, downloads the APK and
+launches the system installer.
 
 ## Support
 
