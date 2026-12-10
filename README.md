@@ -105,6 +105,24 @@ you can support me on Ko-fi.
 Root modules change system behavior. Create a full backup before installing and
 read the instructions of the upstream project. Use at your own risk.
 
+## Privacy
+
+ZAMR collects no usage data and contains no analytics, telemetry, or ad SDKs.
+The app only connects to these hosts:
+
+- **Your configured module repository** (default `https://zelect0r.github.io/zamr`)
+  to fetch `json/modules.json` and its signature `json/modules.sig` — both are
+  signature-verified, and the connection is TLS-pinned to the GitHub Pages key.
+- **api.github.com** for the in-app update check (`releases/latest`) and the
+  APK download from `github.com` release assets.
+- **raw.githubusercontent.com** when you open a module's readme or screenshots.
+- **127.0.0.1 (loopback)** for the local WebUI server — never exposed remotely.
+
+Runtime permissions: `INTERNET`, `REQUEST_INSTALL_PACKAGES` (in-app updater),
+`POST_NOTIFICATIONS` (update notifications, Android 13+), and
+`RECEIVE_BOOT_COMPLETED` (safe-mode boot count). No storage permissions are
+requested — backup/export use the system file picker (SAF).
+
 ## Build
 
 Requirements: JDK 17, Android SDK (compileSdk 35).

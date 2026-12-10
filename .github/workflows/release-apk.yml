@@ -26,6 +26,9 @@ jobs:
         with:
           packages: platforms;android-35 build-tools;34.0.0
 
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
       - name: Build release APK
         env:
           ZAMR_KEYSTORE_B64: ${{ secrets.ZAMR_KEYSTORE_B64 }}
