@@ -136,6 +136,9 @@ data class UiState(
     val updateDownloadedSha256: String? = null,
     // Background module-update notifications (Settings toggle)
     val moduleUpdateNotifications: Boolean = true,
+    // Post-update "What's new" dialog (populated once after an update)
+    val whatsNewVersion: String = "",
+    val whatsNewNotes: String = "",
     // Appearance
     val dynamicColor: Boolean = false,
     // Module install / download progress
@@ -247,9 +250,30 @@ class MainViewModel : ViewModel() {
             if (savedModuleNotifs != _state.value.moduleUpdateNotifications) {
                 _state.value = _state.value.copy(moduleUpdateNotifications = savedModuleNotifs)
             }
+            // Detect a completed app update and offer the changelog once.
+            val knownVersion = prefs.getString(KEY_KNOWN_VERSION, null)
+            if (knownVersion != BuildConfig.VERSION_NAME) {
+                if (prefs.getString(KEY_PENDING_CHANGELOG_VERSION, null) == BuildConfig.VERSION_NAME) {
+                    val notes = prefs.getString(KEY_PENDING_CHANGELOG_NOTES, null)
+                    if (!notes.isNullOrBlank()) {
+                        _state.value = _state.value.copy(
+                            whatsNewVersion = BuildConfig.VERSION_NAME,
+                            whatsNewNotes = notes,
+                        )
+                    }
+                }
+                prefs.edit().putString(KEY_KNOWN_VERSION, BuildConfig.VERSION_NAME).apply()
+            }
         }
         maybeAutoCheckUpdate()
         appContext?.let { UpdateWorker.schedule(it) }
+    }
+
+    /** Dismisses the "What's new" dialog. */
+    fun dismissWhatsNew() {
+        if (_state.value.whatsNewVersion.isNotEmpty()) {
+            _state.value = _state.value.copy(whatsNewVersion = "", whatsNewNotes = "")
+        }
     }
 
     /** Toggles background module-update notifications. */
@@ -1185,6 +1209,13 @@ class MainViewModel : ViewModel() {
                 return
             }
             val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
+            // Remember the release info for the post-update "What's new" dialog.
+            _state.value.appUpdate?.let { rel ->
+                ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                    .putString(KEY_PENDING_CHANGELOG_VERSION, rel.version)
+                    .putString(KEY_PENDING_CHANGELOG_NOTES, rel.notes)
+                    .apply()
+            }
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -1328,6 +1359,9 @@ class MainViewModel : ViewModel() {
         private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
         private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
+        private const val KEY_KNOWN_VERSION = "known_version"
+        private const val KEY_PENDING_CHANGELOG_VERSION = "pending_changelog_version"
+        private const val KEY_PENDING_CHANGELOG_NOTES = "pending_changelog_notes"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val AUTO_UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
     }

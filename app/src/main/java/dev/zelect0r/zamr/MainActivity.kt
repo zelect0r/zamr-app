@@ -228,6 +228,20 @@ private fun AppRoot(vm: MainViewModel) {
         )
     }
 
+    // Post-update "What's new" dialog
+    if (state.whatsNewVersion.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { vm.dismissWhatsNew() },
+            title = { Text(stringResource(R.string.whatsnew_title, state.whatsNewVersion)) },
+            text = {
+                Text(state.whatsNewNotes)
+            },
+            confirmButton = {
+                TextButton(onClick = { vm.dismissWhatsNew() }) { Text(stringResource(R.string.whatsnew_gotit)) }
+            },
+        )
+    }
+
     // First-run: ask the user to link the root manager (like MMRL)
     if (state.rootMethod.isEmpty() && !state.rootSelectionDismissed) {
         AlertDialog(

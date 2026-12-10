@@ -263,6 +263,8 @@
     <string name="notify_module_channel_desc">Notifies when repository module updates are available.</string>
     <string name="settings_module_update_notif">Module update notifications</string>
     <string name="settings_module_update_notif_sub">Check the repository in the background and notify when module updates are available.</string>
+    <string name="whatsnew_title">What\'s new in v%1$s</string>
+    <string name="whatsnew_gotit">Got it</string>
     <string name="vm_everything_up_to_date">Everything is up to date</string>
     <string name="vm_updates_count">%1$d update(s) available</string>
     <string name="vm_webui_server_failed">Could not start WebUI server.</string>
