@@ -53,10 +53,10 @@ fun FadingAccentScrollbar(state: LazyListState, modifier: Modifier = Modifier) {
     LaunchedEffect(state) {
         snapshotFlow { scrollbarTargets(state) }.collect { target ->
             launch {
-                progress.animateTo(target.progress, tween(durationMillis = 110, easing = LinearEasing))
+                progress.animateTo(target.progress, tween(durationMillis = 70, easing = LinearEasing))
             }
             launch {
-                thumbHeight.animateTo(target.thumbHeightPx, tween(durationMillis = 110, easing = LinearEasing))
+                thumbHeight.animateTo(target.thumbHeightPx, tween(durationMillis = 70, easing = LinearEasing))
             }
         }
     }
@@ -94,8 +94,14 @@ private fun scrollbarTargets(state: LazyListState): ScrollbarTargets {
     val totalContentH = total * avgItemH
     if (totalContentH <= viewportH) return ScrollbarTargets(0f, 0f)
     val thumbH = (viewportH * viewportH / totalContentH).coerceIn(48f, viewportH)
-    val first = items.first()
-    val pos = (first.index.toFloat() * avgItemH + first.offset.toFloat()) /
-        (totalContentH - viewportH)
+
+    // firstVisibleItemScrollOffset updates for every scrolled pixel, unlike the
+    // item-level offsets in layoutInfo, so the thumb can move continuously.
+    val index = state.firstVisibleItemIndex
+    val scrollOffset = state.firstVisibleItemScrollOffset.toFloat()
+    val itemH = items.firstOrNull { it.index == index }?.size?.toFloat()?.takeIf { it > 0f }
+        ?: avgItemH
+    val continuousIndex = index + (scrollOffset / itemH).coerceIn(0f, 1f)
+    val pos = (continuousIndex * avgItemH) / (totalContentH - viewportH)
     return ScrollbarTargets(pos.coerceIn(0f, 1f), thumbH)
 }
