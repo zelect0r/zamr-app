@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import dev.zelect0r.zamr.BuildConfig
 import dev.zelect0r.zamr.R
 import dev.zelect0r.zamr.data.RootManager
 
@@ -270,6 +272,35 @@ fun SettingsScreen(vm: MainViewModel) {
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
+        // In-app updates
+        Text("App updates", fontWeight = FontWeight.SemiBold)
+        Text(
+            "Installed version: v${BuildConfig.VERSION_NAME}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                border = BorderStroke(0.dp, Color.Transparent),
+                onClick = { vm.checkAppUpdate(manual = true) },
+                enabled = !state.updateChecking,
+            ) {
+                Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(if (state.updateChecking) "Checking…" else "Check for updates")
+            }
+            if (state.updateDownloadedFile != null) {
+                Button(onClick = { vm.installAppUpdate() }) {
+                    Icon(Icons.Default.Download, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Install v${state.updateDownloadedVersion}")
+                }
+            }
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
         Image(
             painter = painterResource(R.drawable.banner),
             contentDescription = "ZAMR banner",
@@ -280,7 +311,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
         Text("About", fontWeight = FontWeight.SemiBold)
         Text(
-            "ZAMR · Module Manager v0.1.0",
+            "ZAMR · Module Manager v${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
         )

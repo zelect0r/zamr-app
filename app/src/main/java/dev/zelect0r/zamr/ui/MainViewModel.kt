@@ -1,11 +1,17 @@
 package dev.zelect0r.zamr.ui
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import android.net.Uri
+import android.provider.Settings
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.zelect0r.zamr.BuildConfig
+import dev.zelect0r.zamr.data.AppRelease
+import dev.zelect0r.zamr.data.AppUpdateChecker
 import dev.zelect0r.zamr.data.InstalledModule
 import dev.zelect0r.zamr.data.InstalledModules
 import dev.zelect0r.zamr.data.ModuleService
@@ -91,6 +97,13 @@ data class UiState(
     val terminalRebootNeeded: Boolean = false,
     val selectedTab: MainTab = MainTab.REPO,
     val webUiUrl: String? = null,
+    // In-app updater
+    val updateChecking: Boolean = false,
+    val appUpdate: AppRelease? = null,
+    val updateDownloading: Boolean = false,
+    val updateProgress: Float = 0f,
+    val updateDownloadedFile: File? = null,
+    val updateDownloadedVersion: String = "",
 ) {
     val rows: List<ModuleRow>
         get() {
@@ -177,6 +190,7 @@ class MainViewModel : ViewModel() {
                 _state.value = _state.value.copy(rootSelectionDismissed = savedSelDismissed)
             }
         }
+        maybeAutoCheckUpdate()
     }
 
     init {
@@ -611,6 +625,168 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    // ---- In-app updater -------------------------------------------------
+
+    /** Checks GitHub for a newer ZAMR release; [manual] shows snackbars for results. */
+    fun checkAppUpdate(manual: Boolean = false) {
+        if (_state.value.updateChecking) return
+        _state.value = _state.value.copy(updateChecking = true)
+        viewModelScope.launch {
+            when (val result = AppUpdateChecker.fetchLatest()) {
+                is OpResult.Success -> {
+                    val release = result.value
+                    appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        ?.edit()
+                        ?.putLong(KEY_UPDATE_CHECK_TS, System.currentTimeMillis())
+                        ?.apply()
+                    if (AppUpdateChecker.isNewer(release.version, BuildConfig.VERSION_NAME)) {
+                        val cached = _state.value.updateDownloadedFile
+                        val keepCached = cached != null && cached.exists() &&
+                            _state.value.updateDownloadedVersion == release.version
+                        _state.value = _state.value.copy(
+                            updateChecking = false,
+                            appUpdate = release,
+                            updateDownloadedFile = if (keepCached) cached else null,
+                        )
+                    } else {
+                        _state.value = _state.value.copy(
+                            updateChecking = false,
+                            appUpdate = null,
+                            snackbar = if (manual) {
+                                "You're on the latest version (v${BuildConfig.VERSION_NAME})."
+                            } else {
+                                _state.value.snackbar
+                            },
+                        )
+                    }
+                }
+                is OpResult.Failure -> {
+                    _state.value = _state.value.copy(
+                        updateChecking = false,
+                        snackbar = if (manual) result.message else _state.value.snackbar,
+                    )
+                }
+            }
+        }
+    }
+
+    /** Hides the update dialog; a downloaded APK stays available for later install. */
+    fun dismissAppUpdate() {
+        if (_state.value.appUpdate == null) return
+        _state.value = _state.value.copy(appUpdate = null)
+    }
+
+    /** Downloads the update APK into the cache directory, reporting progress. */
+    fun downloadAppUpdate() {
+        val release = _state.value.appUpdate ?: return
+        if (_state.value.updateDownloading) return
+        val ctx = appContext ?: return
+        _state.value = _state.value.copy(updateDownloading = true, updateProgress = 0f)
+        viewModelScope.launch {
+            val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
+            val target = File(dir, "zamr-app-${release.version}.apk")
+            val result = withContext(Dispatchers.IO) {
+                downloadApk(release.apkUrl, target) { progress ->
+                    _state.value = _state.value.copy(updateProgress = progress)
+                }
+            }
+            when (result) {
+                is OpResult.Success -> _state.value = _state.value.copy(
+                    updateDownloading = false,
+                    updateProgress = 1f,
+                    updateDownloadedFile = result.value,
+                    updateDownloadedVersion = release.version,
+                )
+                is OpResult.Failure -> _state.value = _state.value.copy(
+                    updateDownloading = false,
+                    updateProgress = 0f,
+                    snackbar = result.message,
+                )
+            }
+        }
+    }
+
+    /** Launches the system package installer for the downloaded update. */
+    fun installAppUpdate() {
+        val ctx = appContext ?: return
+        val file = _state.value.updateDownloadedFile?.takeIf { it.exists() } ?: return
+        try {
+            if (!ctx.packageManager.canRequestPackageInstalls()) {
+                ctx.startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${ctx.packageName}"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+                _state.value = _state.value.copy(
+                    snackbar = "Allow ZAMR to install unknown apps, then tap Install again.",
+                )
+                return
+            }
+            val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            ctx.startActivity(intent)
+        } catch (e: Exception) {
+            _state.value = _state.value.copy(snackbar = "Could not open installer: ${e.message}")
+        }
+    }
+
+    private fun maybeAutoCheckUpdate() {
+        val ctx = appContext ?: return
+        val last = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getLong(KEY_UPDATE_CHECK_TS, 0L)
+        if (System.currentTimeMillis() - last < AUTO_UPDATE_CHECK_INTERVAL_MS) return
+        checkAppUpdate(manual = false)
+    }
+
+    private fun downloadApk(url: String, target: File, onProgress: (Float) -> Unit): OpResult<File> {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 20000
+            conn.readTimeout = 30000
+            conn.instanceFollowRedirects = true
+            conn.setRequestProperty("User-Agent", "ZAMR-App")
+            val code = conn.responseCode
+            if (code !in 200..299) return OpResult.Failure("Download failed (HTTP $code)")
+            val total = conn.contentLengthLong
+            val tmp = File(target.parentFile, target.name + ".part")
+            conn.inputStream.use { input ->
+                tmp.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var done = 0L
+                    var lastProgress = -1f
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        done += read
+                        if (total > 0) {
+                            val progress = (done.toFloat() / total).coerceIn(0f, 1f)
+                            if (progress - lastProgress >= 0.01f || progress >= 1f) {
+                                lastProgress = progress
+                                onProgress(progress)
+                            }
+                        }
+                    }
+                }
+            }
+            if (target.exists()) target.delete()
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+                tmp.delete()
+            }
+            OpResult.Success(target)
+        } catch (e: Exception) {
+            OpResult.Failure("Download failed: ${e.message}")
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
     private suspend fun download(url: String, fileName: String): OpResult<File> = withContext(Dispatchers.IO) {
         val ctx = appContext ?: return@withContext OpResult.Failure("no context")
         try {
@@ -658,5 +834,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_ROOT_METHOD = "root_method"
         private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
+        private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
+        private const val AUTO_UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
     }
 }

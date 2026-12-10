@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import dev.zelect0r.zamr.ui.AppUpdateDialog
 import dev.zelect0r.zamr.ui.MainTabs
 import dev.zelect0r.zamr.ui.MainViewModel
 import dev.zelect0r.zamr.ui.ModuleDetailScreen
@@ -129,6 +130,19 @@ private fun AppRoot(vm: MainViewModel) {
                 onBack = { vm.navigateBack() },
             )
         }
+    }
+
+    // In-app update: offer download + install when a newer release was found.
+    state.appUpdate?.let { update ->
+        AppUpdateDialog(
+            update = update,
+            downloading = state.updateDownloading,
+            progress = state.updateProgress,
+            ready = state.updateDownloadedFile != null,
+            onDownload = { vm.downloadAppUpdate() },
+            onInstall = { vm.installAppUpdate() },
+            onDismiss = { vm.dismissAppUpdate() },
+        )
     }
 
     // Show output of module actions
