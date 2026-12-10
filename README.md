@@ -22,6 +22,9 @@ manage your Android root modules directly from your phone.
 | Tab swipe | Swipe left/right to switch between Repo, Installed, Updates and Settings |
 | Search | Live filter for the Repo and Installed lists |
 | Pull-to-refresh | Refresh Repo, Installed and Updates by pulling down |
+| Installed first | The Repo tab lists installed modules first, alphabetically |
+| In-app updates | Checks GitHub Releases at most every 6 hours (and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
+| Scrollbar | Accent-colored scrollbar in all lists that fades out shortly after scrolling stops |
 | Themes | Light, Dark, AMOLED and 18 accent colors (including Black and White) |
 
 The WebUI layer mirrors the official KernelSU / APatch implementation: pages are
@@ -36,7 +39,10 @@ page-load time.
 📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamr-app/releases/latest)
 
 The APK is built via GitHub Actions. Pushing a tag `v*` automatically creates a
-release with the APK attached.
+release with the APK attached. The app can also update itself: it checks the
+latest GitHub release (automatically at most every 6 hours, or via
+**Settings → App updates**), shows the changelog, downloads the APK and launches
+the system installer.
 
 ## Support
 
@@ -67,9 +73,11 @@ JAVA_HOME=<path-to-jdk17> ./gradlew --no-daemon assembleRelease
 # Output: app/build/outputs/apk/release/app-release.apk
 ```
 
-The release build is signed with the debug signing config for the first
-distribution. For real distribution please configure your own keystore
-(see `app/build.gradle.kts`).
+Both debug and release builds are signed with a fixed placeholder keystore
+committed at `keystore/zamr-debug.jks` (alias `zamr`, password `zamrdebug`).
+Because local builds and CI releases therefore share the same signature, the
+in-app updater can install downloaded releases. Replace this keystore with a
+private one (CI secret) before real distribution.
 
 ## Project structure
 
@@ -85,7 +93,8 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Action/Reboot
 │   ├── KsuBridge.kt         # Native ksu bridge for module WebUIs
 │   ├── WebUiServer.kt       # Local HTTP server for module webroot
-│   └── WebUiAssetLoader.kt  # KernelSU-style WebViewAssetLoader
+│   ├── WebUiAssetLoader.kt  # KernelSU-style WebViewAssetLoader
+│   └── AppUpdate.kt         # GitHub release check + APK metadata
 └── ui/
     ├── Theme.kt             # Light/Dark/AMOLED + 18 accent color themes
     ├── MainViewModel.kt     # State + operations
@@ -93,7 +102,10 @@ app/src/main/java/dev/zelect0r/zamr/
     ├── ModuleDetailScreen.kt
     ├── WebUiScreen.kt       # WebView + layout-fix injection
     ├── WebThemeCss.kt       # Material 3 tokens for internal/colors.css
+    ├── FadingAccentScrollbar.kt # Fading accent scrollbar for lists
+    ├── AppUpdateDialog.kt   # Update dialog with download progress
     ├── InstallZipScreen.kt
+    ├── TerminalScreen.kt
     └── SettingsScreen.kt
 app/src/main/assets/webui/vector/   # Built-in WebUI for Vector / Zygisk Next
 ```
