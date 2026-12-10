@@ -207,7 +207,8 @@ class MainViewModel : ViewModel() {
         _state.value = _state.value.copy(loadingRepo = true)
         // The three independent blocking operations (root detection, installed
         // modules, repo index) run in parallel on IO and are joined below.
-        coroutineScope {
+        try {
+            coroutineScope {
             val detectedRootDeferred = async(Dispatchers.IO) { RootEnv.detect() }
             val installedDeferred = async(Dispatchers.IO) { InstalledModules.list() }
             val repoResultDeferred = async(Dispatchers.IO) {
@@ -239,6 +240,10 @@ class MainViewModel : ViewModel() {
                     _state.value = _state.value.copy(snackbar = repoResult.message)
                 }
             }
+                _state.value = _state.value.copy(loadingRepo = false)
+            }
+        } finally {
+            // Never leave the refresh flag set, even if an operation throws.
             _state.value = _state.value.copy(loadingRepo = false)
         }
     }
