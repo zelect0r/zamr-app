@@ -4,18 +4,36 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.8] - 2026-12-10
 
 ### Added
 
+- 22 UI translations plus an in-app language selector (System default + 22 languages).
+- Fullscreen screenshot viewer on the module detail screen.
+- GitHub Pages landing page (https://zelect0r.github.io/zamr-app/).
+- Quick Settings tile showing the count of available module updates; tapping it
+  opens the app on the Updates tab.
+- Settings export/import as JSON (filter URL, theme, language, update settings).
 - Splash screen (official Android 12+ SplashScreen API) with the ZAMR foreground icon.
-- `CHANGELOG.md` (this file).
+- Themed (monochrome) launcher icons for Android 13+.
+- UI smoke tests via Robolectric on the JVM (part of the required CI `check` job).
+- More unit tests (format helpers, log-level parsing, hashes, compatibility checks).
+- CI checks (unit tests, lint, debug build) required on `main`; Dependabot updates.
 
 ### Changed
 
+- Network security config forbids cleartext traffic except `127.0.0.1`/`localhost`
+  (WebUI server).
+- Feed TLS connections are pinned to `zelect0r.github.io` (SPKI SHA-256).
 - Removed `READ/WRITE_EXTERNAL_STORAGE` permissions — module export/backup use the
   Storage Access Framework (no runtime storage access needed).
-- Regenerated the baseline profile for the current code state.
+- Regenerated the baseline profile; upgraded commonmark, WorkManager, uiautomator
+  and profileinstaller dependencies.
+
+### Fixed
+
+- Kotlin compiler warnings cleaned up across data and ui modules.
+- Quick settings tile read the repo index from `OpResult.value` (not `output`).
 
 ## [0.1.7] - 2026-12-10
 
