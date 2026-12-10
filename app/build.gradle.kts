@@ -117,4 +117,5 @@ dependencies {
 
     testImplementation(libs.junit)
     implementation(libs.androidx.profileinstaller)
+    implementation(libs.commonmark)
 }

@@ -1279,6 +1279,25 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Loads a remote text resource (e.g. a module README) as UTF-8. */
+    suspend fun loadReadme(url: String): String? = withContext(Dispatchers.IO) {
+        try {
+            val conn = URL(url).openConnection() as HttpURLConnection
+            conn.connectTimeout = 15000
+            conn.readTimeout = 20000
+            conn.instanceFollowRedirects = true
+            if (conn.responseCode !in 200..299) {
+                conn.disconnect()
+                return@withContext null
+            }
+            val text = conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            conn.disconnect()
+            text.takeIf { it.isNotBlank() }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private suspend fun download(
         url: String,
         fileName: String,

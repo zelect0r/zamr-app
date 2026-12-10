@@ -85,6 +85,7 @@
     <string name="detail_meta_max_api">Max API</string>
     <string name="detail_meta_permissions">Permissions</string>
     <string name="detail_links">Links</string>
+    <string name="detail_readme_section">Readme</string>
     <string name="detail_reboot_after_uninstall_text">The module was uninstalled. A reboot is required for the changes to take effect.</string>
 
     <!-- Logs -->

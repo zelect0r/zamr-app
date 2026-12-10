@@ -55,6 +55,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -320,6 +321,21 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             }
                         }
                     }
+                }
+
+                val readmeUrl = repo.readme?.takeIf { it.isNotBlank() }
+                var readmeContent by remember(moduleId, readmeUrl) { mutableStateOf<String?>(null) }
+                LaunchedEffect(moduleId, readmeUrl) {
+                    readmeContent = if (readmeUrl != null) vm.loadReadme(readmeUrl) else null
+                }
+
+                readmeContent?.let { content ->
+                    Spacer(Modifier.height(16.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Spacer(Modifier.height(16.dp))
+                    Text(stringResource(R.string.detail_readme_section), fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    MarkdownText(content)
                 }
 
                 Spacer(Modifier.height(16.dp))
