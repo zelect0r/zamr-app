@@ -113,7 +113,7 @@ fun MainTabs(
     var repoSearch by remember { mutableStateOf("") }
     var repoSearching by remember { mutableStateOf(false) }
     val searchFocusRequester = remember { FocusRequester() }
-    val pagerState = rememberPagerState(pageCount = { MainTab.entries.size })
+    val pagerState = rememberPagerState(initialPage = state.selectedTab.ordinal, pageCount = { MainTab.entries.size })
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(pagerState.currentPage) {

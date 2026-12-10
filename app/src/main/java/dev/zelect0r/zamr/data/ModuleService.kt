@@ -67,6 +67,24 @@ object ModuleService {
         Su.exec("sh $script 2>&1", timeoutSeconds = 120)
     }
 
+    /** Runs the module's action script, streaming each output line to [onLine]. */
+    suspend fun runActionStreaming(
+        moduleId: String,
+        onLine: (String) -> Unit,
+    ): OpResult<String> = withContext(Dispatchers.IO) {
+        val script = "/data/adb/modules/$moduleId/action.sh"
+        val exists = Su.exec("test -f $script && echo yes", timeoutSeconds = 10)
+        if (exists !is OpResult.Success) {
+            return@withContext OpResult.Failure("Module has no action.sh")
+        }
+        val r = Su.execStreaming("sh $script 2>&1", timeoutSeconds = 120, onLine = onLine)
+        when {
+            r.message != null -> OpResult.Failure(r.message, r.stdout)
+            r.code == 0 -> OpResult.Success(r.stdout.trim())
+            else -> OpResult.Failure("Exit-Code ${r.code}", (r.stdout + "\n" + r.stderr).trim())
+        }
+    }
+
     suspend fun reboot(): OpResult<String> = withContext(Dispatchers.IO) {
         Su.exec("reboot", timeoutSeconds = 10)
     }

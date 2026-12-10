@@ -61,6 +61,40 @@ object Su {
         return r is OpResult.Success && r.output?.contains("uid=0") == true
     }
 
+    /**
+     * Runs `su -c command` and forwards each output line to [onLine] as it
+     * arrives (stdout + stderr merged). Used by the terminal view so actions
+     * and installs can show live progress instead of a single buffered blob.
+     */
+    suspend fun execStreaming(
+        command: String,
+        timeoutSeconds: Long = 60,
+        onLine: (String) -> Unit,
+    ): CommandResult = withContext(Dispatchers.IO) {
+        try {
+            val process = ProcessBuilder("su", "-c", command)
+                .redirectErrorStream(true)
+                .start()
+            val out = StringBuilder()
+            val readerThread = thread {
+                process.inputStream.bufferedReader().forEachLine { line ->
+                    synchronized(out) { out.appendLine(line) }
+                    onLine(line)
+                }
+            }
+            val finished = process.waitFor(timeoutSeconds, TimeUnit.SECONDS)
+            if (!finished) {
+                process.destroyForcibly()
+                CommandResult(1, out.toString(), "", "Timeout nach ${timeoutSeconds}s")
+            } else {
+                readerThread.join()
+                CommandResult(process.exitValue(), out.toString(), "")
+            }
+        } catch (e: Exception) {
+            CommandResult(1, "", "", "su not available: ${e.message}")
+        }
+    }
+
     private fun thread(block: () -> Unit): Thread {
         val t = Thread(block)
         t.isDaemon = true

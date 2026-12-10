@@ -88,6 +88,7 @@ data class UiState(
     val terminalTitle: String = "",
     val terminalLines: List<String> = emptyList(),
     val terminalStatus: TerminalStatus? = null,
+    val terminalRebootNeeded: Boolean = false,
     val selectedTab: MainTab = MainTab.REPO,
     val webUiUrl: String? = null,
 ) {
@@ -381,18 +382,18 @@ class MainViewModel : ViewModel() {
     fun installModule(moduleId: String) {
         val module = _state.value.repoModules.firstOrNull { it.id == moduleId } ?: return
         val version = module.versions.firstOrNull() ?: run {
-            openTerminal("Installing ${module.name}")
+            openTerminal("Installing ${module.name}", rebootNeeded = true)
             terminalAppend("No downloadable version available for ${module.name}.")
             terminalFinish(TerminalStatus.FAILED)
             return
         }
         val url = version.zipUrl ?: run {
-            openTerminal("Installing ${module.name}")
+            openTerminal("Installing ${module.name}", rebootNeeded = true)
             terminalAppend("No ZIP URL available for ${module.name}.")
             terminalFinish(TerminalStatus.FAILED)
             return
         }
-        openTerminal("Installing ${module.name}")
+        openTerminal("Installing ${module.name}", rebootNeeded = true)
         viewModelScope.launch {
             terminalAppend("Module: ${module.name}")
             terminalAppend("Version: ${version.version}")
@@ -426,7 +427,7 @@ class MainViewModel : ViewModel() {
     /** Imports a ZIP via a file URI (SAF), streamed into a terminal view. */
     fun installFromZip(uri: Uri) {
         val ctx = appContext ?: return
-        openTerminal("ZIP installation")
+        openTerminal("ZIP installation", rebootNeeded = true)
         viewModelScope.launch {
             terminalAppend("Copying ZIP file …")
             val target = File(ctx.cacheDir, "import_${System.currentTimeMillis()}.zip")
@@ -509,26 +510,16 @@ class MainViewModel : ViewModel() {
             return
         }
         viewModelScope.launch {
-            _state.value = _state.value.copy(busy = "Running action …")
-            when (val r = ModuleService.runAction(moduleId)) {
+            openTerminal("Running action · $moduleId")
+            terminalAppend("Running $moduleId/action.sh …")
+            when (val r = ModuleService.runActionStreaming(moduleId, onLine = { line -> terminalAppend(line) })) {
                 is OpResult.Success -> {
-                    // Some modules (e.g. Vector) print an informational "starting:
-                    // intent ..." line before launching an external activity. That
-                    // is noise – filter it out so no useless dialog is shown.
-                    val filtered = r.value.lines()
-                        .filterNot { it.trim().startsWith("starting:", ignoreCase = true) }
-                        .joinToString("\n")
-                        .trim()
-                    _state.value = _state.value.copy(
-                        busy = null,
-                        actionOutput = filtered.ifEmpty { null },
-                    )
+                    terminalAppend("Action completed successfully.")
+                    terminalFinish(TerminalStatus.SUCCESS)
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(
-                        busy = null,
-                        actionOutput = "Error: ${r.message}\n\n${r.output ?: ""}",
-                    )
+                    terminalAppend("Action failed: ${r.message}")
+                    terminalFinish(TerminalStatus.FAILED)
                 }
             }
         }
@@ -636,12 +627,13 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    private fun openTerminal(title: String) {
+    private fun openTerminal(title: String, rebootNeeded: Boolean = false) {
         _state.value = _state.value.copy(
             route = Route.Terminal(title),
             terminalTitle = title,
             terminalLines = emptyList(),
             terminalStatus = TerminalStatus.RUNNING,
+            terminalRebootNeeded = rebootNeeded,
         )
     }
 
