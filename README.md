@@ -143,10 +143,9 @@ can generate a baseline profile. Copy the produced `baseline-prof.txt` from
 `macrobenchmark/build/outputs/connected_android_test_additional_output/` to
 `app/src/main/res/baseline-prof.txt` to ship it with the app.
 
-UI smoke tests (`app/src/androidTest/java/dev/zelect0r/zamr/UiSmokeTest.kt`)
-run locally via `:app:connectedDebugAndroidTest` on a device or emulator with
-the `POST_NOTIFICATIONS` permission granted. In CI they are available as the
-manual `instrumented` job (`gh workflow run ci.yml`), because GitHub-hosted
+UI smoke tests (`app/src/test/java/dev/zelect0r/zamr/UiSmokeTest.kt`)
+run on the JVM via Robolectric as part of `testDebugUnitTest` (and therefore in
+the required CI `check` job). They do not need a device or emulator; GitHub-hosted
 runners cannot boot an emulator reliably (no KVM).
 
 Signing:

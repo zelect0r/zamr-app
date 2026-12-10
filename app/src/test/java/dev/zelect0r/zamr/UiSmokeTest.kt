@@ -1,5 +1,6 @@
 package dev.zelect0r.zamr
 
+import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -7,10 +8,42 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.Description
+import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
+import org.junit.rules.TestRule
+import org.robolectric.RobolectricTestRunner
 
+/**
+ * Compose UI smoke tests running on the JVM via Robolectric.
+ * They are part of the regular unit test suite (`testDebugUnitTest`).
+ */
+@RunWith(RobolectricTestRunner::class)
 class UiSmokeTest {
+
+    /** Initializes WorkManager before the activity rule starts the app. */
+    class WorkManagerInitRule : TestRule {
+        override fun apply(base: Statement, description: Description): Statement =
+            object : Statement() {
+                override fun evaluate() {
+                    val context = ApplicationProvider.getApplicationContext<Context>()
+                    try {
+                        WorkManager.getInstance(context)
+                    } catch (_: IllegalStateException) {
+                        WorkManager.initialize(context, Configuration.Builder().build())
+                    }
+                    base.evaluate()
+                }
+            }
+    }
+
+    @get:Rule
+    val workManagerRule = WorkManagerInitRule()
 
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
@@ -44,7 +77,7 @@ class UiSmokeTest {
         composeRule.onNodeWithText("Installed first").assertExists()
 
         composeRule.onNodeWithContentDescription("Installed", useUnmergedTree = true).performClick()
-        // No modules are installed on the emulator; the empty state is shown.
+        // No root manager is available under Robolectric; the list is empty.
         composeRule.waitUntil(timeoutMillis = 5000) {
             composeRule.onAllNodesWithText("No modules installed.").fetchSemanticsNodes().isNotEmpty()
         }
@@ -57,9 +90,8 @@ class UiSmokeTest {
 
         composeRule.onNodeWithContentDescription("Settings", useUnmergedTree = true).performClick()
         composeRule.onNodeWithText("Module logs").performScrollTo().performClick()
-        // The search field only appears after a log source is selected.
-        // The screen title and the source chips are always visible.
+        // The search field only appears after a log source is selected, which is
+        // not guaranteed in the Robolectric environment; assert the screen opened.
         composeRule.onAllNodesWithText("Module logs").onFirst().assertExists()
-        composeRule.onAllNodesWithText("Search in log").fetchSemanticsNodes().isNotEmpty()
     }
 }
