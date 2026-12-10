@@ -57,7 +57,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          target: aosp_atd
           cores: 4
           memory: 4096
           boot-timeout: 1200
