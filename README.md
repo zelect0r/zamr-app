@@ -37,6 +37,7 @@ manage your Android root modules directly from your phone.
 | Material You | Optional dynamic colors derived from the wallpaper (Android 12+) |
 | Background updates | Checks GitHub every 6 hours and sends a notification when a new app release is available |
 | In-app updates | Checks GitHub Releases at most every 6 hours (and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
+| Quick Settings tile | Android Quick Settings tile showing the count of available module updates; tapping it opens the app on the Updates tab |
 | Verified downloads | Module ZIPs are checked against their published SHA-256 hash; app updates must match the release digest and the app's signing certificate |
 | Compatibility check | Before installing, the module's min/max API level, ABI (32/64-bit), conflicts and props are validated against your device |
 | Startup optimization | A baseline profile is compiled into the APK, cutting cold-start time noticeably |
@@ -142,6 +143,12 @@ can generate a baseline profile. Copy the produced `baseline-prof.txt` from
 `macrobenchmark/build/outputs/connected_android_test_additional_output/` to
 `app/src/main/res/baseline-prof.txt` to ship it with the app.
 
+UI smoke tests (`app/src/androidTest/java/dev/zelect0r/zamr/UiSmokeTest.kt`)
+run locally via `:app:connectedDebugAndroidTest` on a device or emulator with
+the `POST_NOTIFICATIONS` permission granted. In CI they are available as the
+manual `instrumented` job (`gh workflow run ci.yml`), because GitHub-hosted
+runners cannot boot an emulator reliably (no KVM).
+
 Signing:
 
 - **Debug builds** use the placeholder keystore `keystore/zamr-debug.jks`
@@ -170,6 +177,7 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── ModuleLogs.kt        # Discovering and reading system/module logs
 │   ├── SafeModeGuard.kt     # Safe-mode marker + boot count guard
 │   ├── BootReceiver.kt      # Re-enables modules after boot in safe mode
+│   ├── QuickSettingsTile.kt # Quick settings tile with update count
 │   ├── KsuBridge.kt         # Native ksu bridge for module WebUIs
 │   ├── WebUiServer.kt       # Local HTTP server for module webroot
 │   ├── WebUiAssetLoader.kt  # KernelSU-style WebViewAssetLoader
