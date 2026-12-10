@@ -54,5 +54,7 @@ Thanks for taking the time to contribute to ZAMR!
 
 - Unit tests live in `app/src/test/` (JUnit 4). Cover pure logic: version
   comparison, hash parsing, module compatibility checks, and the update check.
-- Device tests are manual. The maintainer verifies on a rooted device
+- UI smoke tests also live in `app/src/test/` and run on the JVM via
+  Robolectric as part of `testDebugUnitTest` — no device or emulator needed.
+- Device verification is manual. The maintainer verifies on a rooted device
   (OnePlus 8T) before each release.

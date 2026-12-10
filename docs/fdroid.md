@@ -33,9 +33,9 @@ RepoType: git
 Repo: https://github.com/zelect0r/zamr-app.git
 
 Builds:
-  - versionName: 0.1.5
-    versionCode: 6
-    commit: v0.1.5
+  - versionName: 0.1.8
+    versionCode: 9
+    commit: v0.1.8
     gradle:
       - yes
 ```
