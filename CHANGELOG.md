@@ -4,6 +4,14 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.11] - 2026-12-10
+
+### Fixed
+
+- Interactive install session could report failure even when the install succeeded:
+  the exit code is now read via `waitFor` (with a timeout) instead of relying on
+  the output stream EOF, which raced with the process teardown.
+
 ## [0.1.10] - 2026-12-10
 
 ### Fixed

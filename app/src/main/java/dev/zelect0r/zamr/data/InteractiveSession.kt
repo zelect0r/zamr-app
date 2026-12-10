@@ -2,6 +2,7 @@ package dev.zelect0r.zamr.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
 
 /**
  * An interactive root shell session with an open stdin, so modules that prompt for
@@ -43,10 +44,24 @@ class InteractiveSession private constructor(
             withContext(Dispatchers.IO) {
                 var exit = -1
                 try {
-                    session.process.inputStream.bufferedReader().forEachLine { line ->
-                        onLine(line)
+                    val process = session.process
+                    val reader = process.inputStream.bufferedReader()
+                    val readerThread = Thread {
+                        try {
+                            reader.forEachLine { line -> onLine(line) }
+                        } catch (_: Exception) {
+                            // stream closed or process killed
+                        }
+                    }.apply { isDaemon = true; start() }
+                    // Wait for the process itself, not just EOF on the output pipe:
+                    // reading to EOF can finish a moment before the process exits,
+                    // and exitValue() would then throw and report a phantom failure.
+                    if (process.waitFor(60, TimeUnit.SECONDS)) {
+                        readerThread.join()
+                        exit = process.exitValue()
+                    } else {
+                        process.destroyForcibly()
                     }
-                    exit = session.process.exitValue()
                 } catch (_: Exception) {
                     // process already gone or stream closed
                 }
