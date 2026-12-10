@@ -87,6 +87,8 @@ data class InstalledModule(
     val enabled: Boolean,
     val hasWebUi: Boolean,
     val hasAction: Boolean,
+    val sizeBytes: Long = 0L,
+    val installedAt: Long = 0L,
 )
 
 enum class RootManager { MAGISK, KERNELSU, APATCH, UNKNOWN }

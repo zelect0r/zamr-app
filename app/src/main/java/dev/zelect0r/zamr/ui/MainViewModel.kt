@@ -14,6 +14,8 @@ import dev.zelect0r.zamr.data.AppRelease
 import dev.zelect0r.zamr.data.AppUpdateChecker
 import dev.zelect0r.zamr.data.InstalledModule
 import dev.zelect0r.zamr.data.InstalledModules
+import dev.zelect0r.zamr.data.LogSource
+import dev.zelect0r.zamr.data.ModuleLogs
 import dev.zelect0r.zamr.data.ModuleService
 import dev.zelect0r.zamr.data.OpResult
 import dev.zelect0r.zamr.data.RepoApi
@@ -22,6 +24,7 @@ import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.RootStatus
 import dev.zelect0r.zamr.data.Su
+import dev.zelect0r.zamr.data.UpdateWorker
 import dev.zelect0r.zamr.data.WebUiServer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -31,6 +34,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -40,6 +45,7 @@ sealed interface Route {
     data class Detail(val moduleId: String) : Route
     data class WebUi(val moduleId: String) : Route
     data object ZipImport : Route
+    data object Logs : Route
     data class Terminal(val title: String) : Route
 }
 
@@ -73,6 +79,13 @@ data class ModuleRow(
     val installedVersion: String get() = installed?.version ?: ""
     val latestVersion: String get() = repo?.versions?.firstOrNull()?.version ?: ""
     val latestVersionCode: Int get() = repo?.versions?.firstOrNull()?.versionCode ?: 0
+    val installedSizeBytes: Long get() = installed?.sizeBytes ?: 0L
+    val installedAt: Long get() = installed?.installedAt ?: 0L
+    val repoSizeBytes: Long get() = repo?.size ?: repo?.versions?.firstOrNull()?.size ?: 0L
+    val categories: List<String>
+        get() = (repo?.categories ?: listOfNotNull(repo?.category))
+            .filter { it.isNotBlank() }
+            .distinct()
     val updateAvailable: Boolean
         get() = isInstalled && repo != null && latestVersionCode > 0 && (installed?.versionCode ?: 0) < latestVersionCode
 }
@@ -104,6 +117,20 @@ data class UiState(
     val updateProgress: Float = 0f,
     val updateDownloadedFile: File? = null,
     val updateDownloadedVersion: String = "",
+    // Appearance
+    val dynamicColor: Boolean = false,
+    // Module install / download progress
+    val moduleProgress: Map<String, Float> = emptyMap(),
+    val installingModules: Set<String> = emptySet(),
+    val rebootRequired: Boolean = false,
+    // Repo index cache
+    val repoFromCache: Boolean = false,
+    val repoCacheTimestamp: Long = 0L,
+    // Logs viewer
+    val logSources: List<LogSource> = emptyList(),
+    val selectedLog: LogSource? = null,
+    val logContent: String = "",
+    val loadingLogs: Boolean = false,
 ) {
     val rows: List<ModuleRow>
         get() {
@@ -189,8 +216,13 @@ class MainViewModel : ViewModel() {
             if (savedSelDismissed != _state.value.rootSelectionDismissed) {
                 _state.value = _state.value.copy(rootSelectionDismissed = savedSelDismissed)
             }
+            val savedDynamic = prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
+            if (savedDynamic != _state.value.dynamicColor) {
+                _state.value = _state.value.copy(dynamicColor = savedDynamic)
+            }
         }
         maybeAutoCheckUpdate()
+        appContext?.let { UpdateWorker.schedule(it) }
     }
 
     init {
@@ -226,7 +258,7 @@ class MainViewModel : ViewModel() {
             val detectedRootDeferred = async(Dispatchers.IO) { RootEnv.detect() }
             val installedDeferred = async(Dispatchers.IO) { InstalledModules.list() }
             val repoResultDeferred = async(Dispatchers.IO) {
-                RepoApi.fetchIndex(_state.value.repoBaseUrl)
+                RepoApi.fetchIndex(_state.value.repoBaseUrl, repoCacheFile())
             }
             val detectedRoot = detectedRootDeferred.await()
             val root = if (_state.value.rootMethod.isBlank()) {
@@ -246,12 +278,20 @@ class MainViewModel : ViewModel() {
             _state.value = _state.value.copy(rootStatus = root, installed = installed)
             when (repoResult) {
                 is OpResult.Success -> {
+                    val fromCache = repoResult.output == RepoApi.CACHE_MARKER
                     _state.value = _state.value.copy(
                         repoModules = repoResult.value.modules.sortedBy { (it.name ?: it.id).lowercase() },
+                        repoFromCache = fromCache,
+                        repoCacheTimestamp = repoCacheFile()?.lastModified() ?: 0L,
+                        snackbar = if (fromCache) "Offline: showing the cached repo index." else _state.value.snackbar,
                     )
                 }
                 is OpResult.Failure -> {
-                    _state.value = _state.value.copy(snackbar = repoResult.message)
+                    _state.value = _state.value.copy(
+                        snackbar = repoResult.message,
+                        repoFromCache = false,
+                        repoCacheTimestamp = repoCacheFile()?.lastModified() ?: 0L,
+                    )
                 }
             }
                 _state.value = _state.value.copy(loadingRepo = false)
@@ -397,50 +437,90 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    /** Installs (or updates) a repo module: download + modules_update, streamed into a terminal view. */
+    /** Installs (or updates) a repo module, showing progress on the module card. */
     fun installModule(moduleId: String) {
-        val module = _state.value.repoModules.firstOrNull { it.id == moduleId } ?: return
-        val version = module.versions.firstOrNull() ?: run {
-            openTerminal("Installing ${module.name}", rebootNeeded = true)
-            terminalAppend("No downloadable version available for ${module.name}.")
-            terminalFinish(TerminalStatus.FAILED)
-            return
-        }
-        val url = version.zipUrl ?: run {
-            openTerminal("Installing ${module.name}", rebootNeeded = true)
-            terminalAppend("No ZIP URL available for ${module.name}.")
-            terminalFinish(TerminalStatus.FAILED)
-            return
-        }
-        openTerminal("Installing ${module.name}", rebootNeeded = true)
         viewModelScope.launch {
-            terminalAppend("Module: ${module.name}")
-            terminalAppend("Version: ${version.version}")
-            terminalAppend("Source: $url")
-            terminalAppend("Downloading …")
-            when (val dl = download(url, "install_$moduleId.zip")) {
-                is OpResult.Success -> {
-                    terminalAppend("Download complete (${dl.value.length() / 1024} KB).")
-                    terminalAppend("Copying to /data/adb/modules_update/$moduleId.zip …")
-                    when (val inst = ModuleService.installZipToModulesUpdate(dl.value, moduleId)) {
-                        is OpResult.Success -> {
-                            loadInstalled()
-                            terminalAppend("Installation successful.")
-                            terminalAppend("A reboot is required for the module to take effect.")
-                            terminalFinish(TerminalStatus.SUCCESS)
-                        }
-                        is OpResult.Failure -> {
-                            terminalAppend("Installation failed: ${inst.message}")
-                            terminalFinish(TerminalStatus.FAILED)
-                        }
-                    }
-                }
-                is OpResult.Failure -> {
-                    terminalAppend("Download failed: ${dl.message}")
-                    terminalFinish(TerminalStatus.FAILED)
-                }
+            val error = installOne(moduleId)
+            if (error != null) {
+                _state.value = _state.value.copy(snackbar = "Installation failed: $error")
+            } else {
+                _state.value = _state.value.copy(
+                    snackbar = "Installation successful. A reboot is required.",
+                    rebootRequired = true,
+                )
             }
         }
+    }
+
+    /** Installs/updates several modules sequentially (batch mode). */
+    fun installModules(moduleIds: List<String>) {
+        if (moduleIds.isEmpty()) return
+        viewModelScope.launch {
+            var ok = 0
+            var failed = 0
+            for (id in moduleIds) {
+                if (installOne(id) == null) ok++ else failed++
+            }
+            val message = buildString {
+                append("Installed/updated $ok module(s)")
+                if (failed > 0) append(", $failed failed")
+                append(".")
+                if (ok > 0) append(" A reboot is required.")
+            }
+            _state.value = _state.value.copy(
+                snackbar = message,
+                rebootRequired = ok > 0 || _state.value.rebootRequired,
+            )
+        }
+    }
+
+    /** Downloads + installs one module; returns an error message or null on success. */
+    private suspend fun installOne(moduleId: String): String? {
+        val module = _state.value.repoModules.firstOrNull { it.id == moduleId }
+            ?: return "module not found"
+        val version = module.versions.firstOrNull() ?: return "no downloadable version"
+        val url = version.zipUrl ?: return "no ZIP URL"
+        if (moduleId in _state.value.installingModules) return "already installing"
+        setModuleProgress(moduleId, 0f, installing = true)
+        val dl = download(url, "install_$moduleId.zip") { p -> setModuleProgress(moduleId, p, installing = true) }
+        return when (dl) {
+            is OpResult.Success -> {
+                setModuleProgress(moduleId, 1f, installing = true)
+                when (val inst = ModuleService.installZipToModulesUpdate(dl.value, moduleId)) {
+                    is OpResult.Success -> {
+                        loadInstalled()
+                        setModuleProgress(moduleId, null, installing = false)
+                        null
+                    }
+                    is OpResult.Failure -> {
+                        setModuleProgress(moduleId, null, installing = false)
+                        inst.message
+                    }
+                }
+            }
+            is OpResult.Failure -> {
+                setModuleProgress(moduleId, null, installing = false)
+                dl.message
+            }
+        }
+    }
+
+    /** progress == null removes the entry; otherwise updates it. */
+    private fun setModuleProgress(moduleId: String, progress: Float?, installing: Boolean) {
+        val progressMap = if (progress == null) {
+            _state.value.moduleProgress - moduleId
+        } else {
+            _state.value.moduleProgress + (moduleId to progress)
+        }
+        val installingSet = if (installing) {
+            _state.value.installingModules + moduleId
+        } else {
+            _state.value.installingModules - moduleId
+        }
+        _state.value = _state.value.copy(
+            moduleProgress = progressMap,
+            installingModules = installingSet,
+        )
     }
 
     /** Imports a ZIP via a file URI (SAF), streamed into a terminal view. */
@@ -521,6 +601,197 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    /** Enables/disables several modules in one go (batch mode). */
+    fun setModulesEnabled(moduleIds: List<String>, enabled: Boolean) {
+        if (moduleIds.isEmpty()) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(busy = if (enabled) "Enabling modules…" else "Disabling modules…")
+            var ok = 0
+            var failed = 0
+            for (id in moduleIds) {
+                when (ModuleService.setEnabled(id, enabled)) {
+                    is OpResult.Success -> ok++
+                    is OpResult.Failure -> failed++
+                }
+            }
+            loadInstalled()
+            _state.value = _state.value.copy(
+                busy = null,
+                snackbar = buildString {
+                    append(if (enabled) "Enabled $ok module(s)" else "Disabled $ok module(s)")
+                    if (failed > 0) append(", $failed failed")
+                    append(".")
+                },
+            )
+        }
+    }
+
+    /** Uninstalls several modules in one go (batch mode). */
+    fun uninstallModules(moduleIds: List<String>) {
+        if (moduleIds.isEmpty()) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(busy = "Uninstalling ${moduleIds.size} module(s)…")
+            var ok = 0
+            var failed = 0
+            for (id in moduleIds) {
+                when (ModuleService.uninstall(id)) {
+                    is OpResult.Success -> ok++
+                    is OpResult.Failure -> failed++
+                }
+            }
+            loadInstalled()
+            _state.value = _state.value.copy(
+                busy = null,
+                snackbar = buildString {
+                    append("Uninstalled $ok module(s)")
+                    if (failed > 0) append(", $failed failed")
+                    append(".")
+                    if (ok > 0) append(" A reboot is required.")
+                },
+                rebootRequired = ok > 0 || _state.value.rebootRequired,
+            )
+        }
+    }
+
+    /** Safe mode: creates the `disable` flag for every installed module. */
+    fun disableAllModules() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(busy = "Disabling all modules…")
+            val command = "for d in /data/adb/modules/*/; do " +
+                "[ -d \"${'$'}d\" ] || continue; " +
+                "[ -f \"${'$'}d/module.prop\" ] || continue; " +
+                "touch \"${'$'}d/disable\"; done; echo done"
+            when (val r = Su.exec(command, timeoutSeconds = 60)) {
+                is OpResult.Success -> {
+                    loadInstalled()
+                    _state.value = _state.value.copy(
+                        busy = null,
+                        snackbar = "All modules disabled (safe mode). A reboot is required.",
+                        rebootRequired = true,
+                    )
+                }
+                is OpResult.Failure -> _state.value = _state.value.copy(
+                    busy = null,
+                    snackbar = "Safe mode failed: ${r.message}",
+                )
+            }
+        }
+    }
+
+    fun consumeRebootRequired() {
+        if (!_state.value.rebootRequired) return
+        _state.value = _state.value.copy(rebootRequired = false)
+    }
+
+    // ---- Logs viewer ----------------------------------------------------
+
+    fun openLogs() {
+        _state.value = _state.value.copy(route = Route.Logs, logContent = "")
+        refreshLogList()
+    }
+
+    fun refreshLogList() {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loadingLogs = true)
+            val sources = ModuleLogs.list()
+            _state.value = _state.value.copy(logSources = sources, loadingLogs = false)
+            val current = _state.value.selectedLog
+            val target = sources.firstOrNull { it.path == current?.path } ?: sources.firstOrNull()
+            if (target != null) selectLog(target) else _state.value = _state.value.copy(logContent = "")
+        }
+    }
+
+    fun selectLog(source: LogSource) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(selectedLog = source, loadingLogs = true, logContent = "")
+            when (val r = ModuleLogs.read(source)) {
+                is OpResult.Success -> _state.value = _state.value.copy(
+                    logContent = r.value.ifBlank { "(log is empty)" },
+                    loadingLogs = false,
+                )
+                is OpResult.Failure -> _state.value = _state.value.copy(
+                    logContent = "Could not read log: ${r.message}",
+                    loadingLogs = false,
+                )
+            }
+        }
+    }
+
+    // ---- Backup / export ------------------------------------------------
+
+    /** Writes a JSON list of installed modules to the user-picked document. */
+    fun exportModuleList(uri: Uri) {
+        val ctx = appContext ?: return
+        viewModelScope.launch {
+            val payload = withContext(Dispatchers.IO) {
+                val array = JSONArray()
+                for (m in _state.value.installed) {
+                    array.put(
+                        JSONObject()
+                            .put("id", m.id)
+                            .put("name", m.name)
+                            .put("version", m.version)
+                            .put("versionCode", m.versionCode)
+                            .put("author", m.author)
+                            .put("description", m.description)
+                            .put("enabled", m.enabled)
+                            .put("sizeBytes", m.sizeBytes)
+                            .put("installedAt", m.installedAt),
+                    )
+                }
+                array.toString(2)
+            }
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(payload.toByteArray())
+                        true
+                    } ?: false
+                }.getOrDefault(false)
+            }
+            _state.value = _state.value.copy(
+                snackbar = if (ok) "Module list exported." else "Could not write the export file.",
+            )
+        }
+    }
+
+    /** Packs `/data/adb/modules` into a tar.gz and copies it to the picked document. */
+    fun backupModules(uri: Uri) {
+        val ctx = appContext ?: return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(busy = "Backing up modules…")
+            val cache = File(ctx.cacheDir, "zamr-modules-backup.tar.gz")
+            if (cache.exists()) cache.delete()
+            val command = "cd /data/adb/modules && tar -czf '${cache.absolutePath}' ."
+            val result = Su.exec(command, timeoutSeconds = 300)
+            if (result is OpResult.Failure || !cache.exists()) {
+                _state.value = _state.value.copy(
+                    busy = null,
+                    snackbar = "Backup failed: " + (result as? OpResult.Failure)?.message.orEmpty(),
+                )
+                return@launch
+            }
+            val bytes = cache.length()
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                        cache.inputStream().use { input -> input.copyTo(out) }
+                        true
+                    } ?: false
+                }.getOrDefault(false)
+            }
+            cache.delete()
+            _state.value = _state.value.copy(
+                busy = null,
+                snackbar = if (ok) {
+                    "Backup saved (%.1f MB).".format(bytes / 1024.0 / 1024.0)
+                } else {
+                    "Could not write the backup file."
+                },
+            )
+        }
+    }
+
     fun runModuleAction(moduleId: String) {
         if (moduleId in BUILTIN_WEBUI_MODULES) {
             // Built-in WebUI modules: open the built-in WebUI instead of
@@ -566,6 +837,18 @@ class MainViewModel : ViewModel() {
         try {
             appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 ?.edit()?.putInt(KEY_THEME, index)?.apply()
+        } catch (_: Exception) {
+            // Persisting is optional
+        }
+    }
+
+    /** Enables/disables Material You dynamic colors and persists the choice. */
+    fun setDynamicColor(enabled: Boolean) {
+        if (enabled == _state.value.dynamicColor) return
+        _state.value = _state.value.copy(dynamicColor = enabled)
+        try {
+            appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.edit()?.putBoolean(KEY_DYNAMIC_COLOR, enabled)?.apply()
         } catch (_: Exception) {
             // Persisting is optional
         }
@@ -787,7 +1070,11 @@ class MainViewModel : ViewModel() {
         }
     }
 
-    private suspend fun download(url: String, fileName: String): OpResult<File> = withContext(Dispatchers.IO) {
+    private suspend fun download(
+        url: String,
+        fileName: String,
+        onProgress: ((Float) -> Unit)? = null,
+    ): OpResult<File> = withContext(Dispatchers.IO) {
         val ctx = appContext ?: return@withContext OpResult.Failure("no context")
         try {
             val conn = URL(url).openConnection() as HttpURLConnection
@@ -800,13 +1087,35 @@ class MainViewModel : ViewModel() {
                 return@withContext OpResult.Failure("HTTP $code")
             }
             val file = File(ctx.cacheDir, fileName)
-            conn.inputStream.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+            val total = conn.contentLengthLong
+            conn.inputStream.use { input ->
+                file.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var done = 0L
+                    var lastProgress = -1f
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read <= 0) break
+                        output.write(buffer, 0, read)
+                        done += read
+                        if (onProgress != null && total > 0) {
+                            val progress = (done.toFloat() / total).coerceIn(0f, 1f)
+                            if (progress - lastProgress >= 0.01f || progress >= 1f) {
+                                lastProgress = progress
+                                onProgress(progress)
+                            }
+                        }
+                    }
+                }
+            }
             conn.disconnect()
             OpResult.Success(file)
         } catch (e: Exception) {
             OpResult.Failure(e.message ?: "Download error")
         }
     }
+
+    private fun repoCacheFile(): File? = appContext?.let { File(it.cacheDir, "repo_index.json") }
 
     private fun openTerminal(title: String, rebootNeeded: Boolean = false) {
         _state.value = _state.value.copy(
@@ -835,6 +1144,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_ROOT_METHOD = "root_method"
         private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
         private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
+        private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val AUTO_UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
     }
 }

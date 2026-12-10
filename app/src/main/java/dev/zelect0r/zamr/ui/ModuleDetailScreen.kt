@@ -124,6 +124,38 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 if (!row.isEnabled) {
                     Text("Module is disabled", color = MaterialTheme.colorScheme.error)
                 }
+                val facts = buildList {
+                    if (installed != null && installed.sizeBytes > 0) add("Size: " + formatSize(installed.sizeBytes))
+                    if (installed != null && installed.installedAt > 0) add("Installed: " + formatShortDate(installed.installedAt))
+                }
+                if (facts.isNotEmpty()) {
+                    Text(
+                        facts.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            // Latest changelog for an available update
+            if (row.updateAvailable) {
+                repo?.versions?.firstOrNull()?.changelog?.takeIf { it.isNotBlank() }?.let { changelog ->
+                    Spacer(Modifier.height(12.dp))
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp))
+                            .padding(12.dp),
+                    ) {
+                        Text(
+                            "What's new in ${row.latestVersion}",
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.secondary,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(changelog, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -201,9 +233,42 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 repo.license?.let { Spacer(Modifier.height(6.dp)); MetaRow("License", it) }
                 repo.versions.firstOrNull()?.size?.let {
                     Spacer(Modifier.height(6.dp))
-                    MetaRow("Size", if (it > 1024 * 1024) "%.1f MB".format(it / 1024.0 / 1024.0) else "${it / 1024} KB")
+                    MetaRow("Latest size", formatSize(it))
+                }
+                repo.size?.let {
+                    Spacer(Modifier.height(6.dp))
+                    MetaRow("Repository size", formatSize(it))
+                }
+                installed?.let { m ->
+                    if (m.sizeBytes > 0) {
+                        Spacer(Modifier.height(6.dp))
+                        MetaRow("Installed size", formatSize(m.sizeBytes))
+                    }
+                    if (m.installedAt > 0) {
+                        Spacer(Modifier.height(6.dp))
+                        MetaRow("Installed on", formatShortDate(m.installedAt))
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    MetaRow("Path", "/" + m.dir)
+                }
+                repo.added?.let {
+                    Spacer(Modifier.height(6.dp))
+                    MetaRow("Added", formatShortDate((it * 1000).toLong()))
                 }
                 repo.maxApi?.let { Spacer(Modifier.height(6.dp)); MetaRow("Max API", it.toString()) }
+                repo.permissions?.takeIf { it.isNotEmpty() }?.let {
+                    Spacer(Modifier.height(6.dp))
+                    MetaRow("Permissions", it.joinToString(", "))
+                }
+
+                repo.readme?.takeIf { it.isNotBlank() }?.let { readme ->
+                    Spacer(Modifier.height(16.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Spacer(Modifier.height(16.dp))
+                    Text("Readme", fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(6.dp))
+                    Text(readme, style = MaterialTheme.typography.bodySmall)
+                }
 
                 Spacer(Modifier.height(16.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -216,6 +281,18 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             Text(v.version ?: "?", fontWeight = FontWeight.SemiBold)
                             Spacer(Modifier.width(8.dp))
                             if (index == 0) StatusChip("latest", enabled = true)
+                            Spacer(Modifier.weight(1f))
+                            v.size?.let {
+                                Text(formatSize(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        v.timestamp?.let {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                formatShortDate((it * 1000).toLong()),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         if (!v.changelog.isNullOrBlank()) {
                             Spacer(Modifier.height(4.dp))

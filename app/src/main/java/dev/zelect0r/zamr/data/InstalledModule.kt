@@ -17,6 +17,8 @@ object InstalledModules {
               if [ -f "${'$'}d/disable" ]; then echo "###DISABLED"; fi
               if [ -f "${'$'}d/webroot/index.html" ]; then echo "###WEBUI"; fi
               if [ -f "${'$'}d/action.sh" ]; then echo "###ACTION"; fi
+              echo "###SIZE $(du -sk "${'$'}d" 2>/dev/null | cut -f1)"
+              echo "###DATE $(stat -c %Y "${'$'}d" 2>/dev/null || echo 0)"
               echo "###END"
             done
             """.trimIndent(),
@@ -36,6 +38,8 @@ object InstalledModules {
         var disabled = false
         var webui = false
         var action = false
+        var sizeKb = 0L
+        var installedAt = 0L
 
         for (rawLine in raw.lines()) {
             val line = rawLine.trim()
@@ -46,6 +50,8 @@ object InstalledModules {
                     disabled = false
                     webui = false
                     action = false
+                    sizeKb = 0L
+                    installedAt = 0L
                 }
                 line == "###END" -> {
                     val map = current ?: continue
@@ -61,12 +67,21 @@ object InstalledModules {
                         enabled = !disabled,
                         hasWebUi = webui,
                         hasAction = action,
+                        sizeBytes = sizeKb * 1024L,
+                        // Some module dirs carry bogus 1970s timestamps; hide those.
+                        installedAt = if (installedAt > 946684800L) installedAt * 1000L else 0L,
                     )
                     current = null
                 }
                 line == "###DISABLED" -> disabled = true
                 line == "###WEBUI" -> webui = true
                 line == "###ACTION" -> action = true
+                line.startsWith("###SIZE") -> {
+                    sizeKb = line.removePrefix("###SIZE").trim().toLongOrNull() ?: 0L
+                }
+                line.startsWith("###DATE") -> {
+                    installedAt = line.removePrefix("###DATE").trim().toLongOrNull() ?: 0L
+                }
                 line.contains('=') && current != null -> {
                     val key = line.substringBefore('=').trim()
                     val value = line.substringAfter('=').trim()

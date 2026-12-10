@@ -3,8 +3,10 @@ package dev.zelect0r.zamr.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -27,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -37,6 +41,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
@@ -48,6 +53,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -55,16 +61,22 @@ import androidx.compose.material.icons.filled.Web
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -85,11 +97,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.zelect0r.zamr.data.RootManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 enum class MainTab(val label: String) {
     REPO("Repo"),
@@ -113,14 +129,59 @@ fun MainTabs(
     val tab = state.selectedTab
     var repoSearch by remember { mutableStateOf("") }
     var repoSearching by remember { mutableStateOf(false) }
+    var selecting by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var confirmBatchUninstall by remember { mutableStateOf(false) }
+    var categoryFilter by remember { mutableStateOf<String?>(null) }
+    var sortMode by remember { mutableStateOf(RepoSort.INSTALLED_FIRST) }
+    var sortMenu by remember { mutableStateOf(false) }
     val searchFocusRequester = remember { FocusRequester() }
     val pagerState = rememberPagerState(initialPage = state.selectedTab.ordinal, pageCount = { MainTab.entries.size })
     val scope = rememberCoroutineScope()
+
+    val rows = remember(state) { state.rows }
+    val allCategories = remember(rows) { rows.flatMap { it.categories }.distinct().sorted() }
+    val repoRows = remember(rows, repoSearch, categoryFilter, sortMode) {
+        val q = repoSearch.trim().lowercase()
+        val filtered = rows.filter { r ->
+            (q.isBlank() || r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
+                r.author.lowercase().contains(q) || r.id.lowercase().contains(q)) &&
+                (categoryFilter == null || r.categories.contains(categoryFilter))
+        }
+        when (sortMode) {
+            RepoSort.INSTALLED_FIRST -> filtered.sortedWith(
+                compareBy<ModuleRow> { !it.isInstalled }.thenBy { it.name.lowercase() },
+            )
+            RepoSort.NAME -> filtered.sortedBy { it.name.lowercase() }
+            RepoSort.RECENT -> filtered.sortedByDescending {
+                it.repo?.versions?.firstOrNull()?.timestamp ?: it.repo?.added ?: 0.0
+            }
+            RepoSort.SIZE -> filtered.sortedByDescending { it.repoSizeBytes }
+        }
+    }
+    val installedRows = remember(repoRows) { repoRows.filter { it.isInstalled } }
+    val updatesRows = remember(rows) { rows.filter { it.updateAvailable } }
+    val selectableRows = when (tab) {
+        MainTab.REPO -> repoRows.filter { it.repo != null }
+        MainTab.INSTALLED -> installedRows
+        else -> emptyList()
+    }
+
+    fun exitSelection() {
+        selecting = false
+        selectedIds = emptySet()
+    }
+
+    fun toggleSelection(id: String) {
+        selectedIds = if (id in selectedIds) selectedIds - id else selectedIds + id
+    }
 
     LaunchedEffect(pagerState.currentPage) {
         if (pagerState.currentPage != state.selectedTab.ordinal) {
             vm.selectTab(MainTab.entries[pagerState.currentPage])
         }
+        selecting = false
+        selectedIds = emptySet()
     }
 
     LaunchedEffect(repoListState) {
@@ -151,52 +212,121 @@ fun MainTabs(
     Scaffold(
         topBar = {
             Row(
-                modifier = Modifier.fillMaxWidth().statusBarsPadding().height(64.dp),
-                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 4.dp),
+                horizontalArrangement = if (selecting) Arrangement.Start else Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    "ZAMR · Module Manager",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (tab == MainTab.REPO || tab == MainTab.INSTALLED) {
-                    Spacer(Modifier.width(4.dp))
-                    IconButton(onClick = { repoSearching = !repoSearching; if (!repoSearching) repoSearch = "" }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
-                        Icon(Icons.Default.Search, contentDescription = "Search")
+                if (selecting) {
+                    IconButton(onClick = { exitSelection() }) {
+                        Icon(Icons.Default.Close, contentDescription = "Exit selection")
                     }
-                }
-                if (tab == MainTab.REPO) {
-                    IconButton(onClick = onOpenZipImport, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = "Install ZIP")
+                    Text(
+                        "${selectedIds.size} selected",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    val allSelected = selectableRows.isNotEmpty() && selectableRows.all { it.id in selectedIds }
+                    TextButton(onClick = {
+                        selectedIds = if (allSelected) emptySet() else selectableRows.map { it.id }.toSet()
+                    }) { Text(if (allSelected) "None" else "All") }
+                } else {
+                    Text(
+                        "ZAMR · Module Manager",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (tab == MainTab.REPO || tab == MainTab.INSTALLED) {
+                        Spacer(Modifier.width(4.dp))
+                        IconButton(onClick = { repoSearching = !repoSearching; if (!repoSearching) repoSearch = "" }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
+                            Icon(Icons.Default.Search, contentDescription = "Search")
+                        }
+                    }
+                    if (tab == MainTab.REPO) {
+                        IconButton(onClick = onOpenZipImport, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
+                            Icon(Icons.Default.Add, contentDescription = "Install ZIP")
+                        }
+                        IconButton(onClick = { selecting = true }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
+                            Icon(Icons.Default.Checklist, contentDescription = "Select modules")
+                        }
+                    }
+                    if (tab == MainTab.INSTALLED) {
+                        IconButton(onClick = { selecting = true }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {
+                            Icon(Icons.Default.Checklist, contentDescription = "Select modules")
+                        }
                     }
                 }
             }
         },
         bottomBar = {
-            NavigationBar {
-                MainTab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(t.ordinal) } },
-                        icon = {
-                            Icon(
-                                imageVector = when (t) {
-                                    MainTab.REPO -> Icons.Default.Download
-                                    MainTab.INSTALLED -> Icons.Default.FolderOpen
-                                    MainTab.UPDATES -> Icons.Default.SystemUpdate
-                                    MainTab.SETTINGS -> Icons.Default.Settings
-                                },
-                                contentDescription = t.label,
-                            )
-                        },
-                        label = { Text(when (t) {
-                            MainTab.REPO -> "Repo"
-                            MainTab.INSTALLED -> "Installed"
-                            MainTab.UPDATES -> "Updates"
-                            MainTab.SETTINGS -> "Settings"
-                        }) },
-                    )
+            if (selecting) {
+                Surface(tonalElevation = 3.dp) {
+                    Row(
+                        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        when (tab) {
+                            MainTab.REPO -> {
+                                val ids = selectableRows.filter { it.id in selectedIds }.map { it.id }
+                                val anyUpdate = selectableRows.any { it.id in selectedIds && it.updateAvailable }
+                                Button(
+                                    onClick = { exitSelection(); vm.installModules(ids) },
+                                    enabled = ids.isNotEmpty(),
+                                    modifier = Modifier.weight(1f),
+                                ) { Text(if (anyUpdate) "Update" else "Install", maxLines = 1) }
+                            }
+                            MainTab.INSTALLED -> {
+                                val ids = selectableRows.filter { it.id in selectedIds }.map { it.deviceId }
+                                OutlinedButton(
+                                    onClick = { exitSelection(); vm.setModulesEnabled(ids, true) },
+                                    enabled = ids.isNotEmpty(),
+                                    modifier = Modifier.weight(1f),
+                                ) { Text("Enable", maxLines = 1) }
+                                OutlinedButton(
+                                    onClick = { exitSelection(); vm.setModulesEnabled(ids, false) },
+                                    enabled = ids.isNotEmpty(),
+                                    modifier = Modifier.weight(1f),
+                                ) { Text("Disable", maxLines = 1) }
+                                Button(
+                                    onClick = { confirmBatchUninstall = true },
+                                    enabled = ids.isNotEmpty(),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = Color.White,
+                                    ),
+                                    modifier = Modifier.weight(1f),
+                                ) { Text("Uninstall", maxLines = 1) }
+                            }
+                            else -> {}
+                        }
+                    }
+                }
+            } else {
+                NavigationBar {
+                    MainTab.entries.forEach { t ->
+                        NavigationBarItem(
+                            selected = tab == t,
+                            onClick = { scope.launch { pagerState.animateScrollToPage(t.ordinal) } },
+                            icon = {
+                                Icon(
+                                    imageVector = when (t) {
+                                        MainTab.REPO -> Icons.Default.Download
+                                        MainTab.INSTALLED -> Icons.Default.FolderOpen
+                                        MainTab.UPDATES -> Icons.Default.SystemUpdate
+                                        MainTab.SETTINGS -> Icons.Default.Settings
+                                    },
+                                    contentDescription = t.label,
+                                )
+                            },
+                            label = { Text(when (t) {
+                                MainTab.REPO -> "Repo"
+                                MainTab.INSTALLED -> "Installed"
+                                MainTab.UPDATES -> "Updates"
+                                MainTab.SETTINGS -> "Settings"
+                            }) },
+                        )
+                    }
                 }
             }
         },
@@ -235,28 +365,62 @@ fun MainTabs(
                     },
                 )
             }
-            // Compute the merged module rows once per state change; the search
-            // filter and per-tab slices reuse the cached list instead of
-            // rebuilding the O(n·m) pairing on every recomposition.
-            val rows = remember(state) { state.rows }
-            val repoRows = remember(rows, repoSearch) {
-                val filtered = if (repoSearch.isBlank()) rows else rows.filter { r ->
-                    val q = repoSearch.trim().lowercase()
-                    r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
-                        r.author.lowercase().contains(q) || r.id.lowercase().contains(q)
+            if (tab == MainTab.REPO) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LazyRow(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        item {
+                            FilterChip(
+                                selected = categoryFilter == null,
+                                onClick = { categoryFilter = null },
+                                label = { Text("All") },
+                            )
+                        }
+                        items(allCategories, key = { it }) { category ->
+                            FilterChip(
+                                selected = categoryFilter == category,
+                                onClick = {
+                                    categoryFilter = if (categoryFilter == category) null else category
+                                },
+                                label = { Text(category) },
+                            )
+                        }
+                    }
+                    Box {
+                        TextButton(onClick = { sortMenu = true }) {
+                            Icon(Icons.Default.Sort, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text(sortMode.label, maxLines = 1)
+                        }
+                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                            RepoSort.entries.forEach { mode ->
+                                DropdownMenuItem(
+                                    text = { Text(mode.label) },
+                                    onClick = { sortMode = mode; sortMenu = false },
+                                )
+                            }
+                        }
+                    }
                 }
-                // Installed modules first, then the remaining ones — each group alphabetical.
-                filtered.sortedWith(compareBy<ModuleRow> { !it.isInstalled }.thenBy { it.name.lowercase() })
             }
-            val installedRows = remember(repoRows) { repoRows.filter { it.isInstalled } }
-            val updatesRows = remember(rows) { rows.filter { it.updateAvailable } }
             HorizontalPager(state = pagerState) { page ->
-                val tab = MainTab.entries[page]
-                when (tab) {
+                val pageTab = MainTab.entries[page]
+                when (pageTab) {
                     MainTab.REPO -> RepoList(
                         vm = vm,
                         rows = repoRows,
                         listState = repoListState,
+                        selectionMode = selecting,
+                        selectedIds = selectedIds,
+                        onToggleSelection = ::toggleSelection,
+                        onStartSelection = { id -> selecting = true; selectedIds = setOf(id) },
+                        repoFromCache = state.repoFromCache,
+                        repoCacheTimestamp = state.repoCacheTimestamp,
                         onOpenDetail = onOpenDetail,
                         onInstall = vm::installModule,
                         onRefresh = { vm.refreshAndNotify() },
@@ -266,6 +430,12 @@ fun MainTabs(
                         rows = installedRows,
                         listState = installedListState,
                         isRefreshing = state.loadingRepo,
+                        selectionMode = selecting,
+                        selectedIds = selectedIds,
+                        onToggleSelection = ::toggleSelection,
+                        onStartSelection = { id -> selecting = true; selectedIds = setOf(id) },
+                        moduleProgress = state.moduleProgress,
+                        installingModules = state.installingModules,
                         onOpenDetail = onOpenDetail,
                         onOpenWebUi = onOpenWebUi,
                         onRefresh = { vm.refreshAndNotify() },
@@ -274,6 +444,8 @@ fun MainTabs(
                         rows = updatesRows,
                         listState = updatesListState,
                         isRefreshing = state.loadingRepo,
+                        moduleProgress = state.moduleProgress,
+                        installingModules = state.installingModules,
                         onRefresh = { vm.refreshAndNotify() },
                         onOpenDetail = onOpenDetail,
                         onInstall = vm::installModule,
@@ -283,6 +455,31 @@ fun MainTabs(
             }
         }
     }
+
+    if (confirmBatchUninstall) {
+        val targets = installedRows.filter { it.id in selectedIds }
+        AlertDialog(
+            onDismissRequest = { confirmBatchUninstall = false },
+            title = { Text("Uninstall ${targets.size} module(s)?") },
+            text = { Text(targets.joinToString(", ") { it.name } + "\n\nThey will be removed from the device.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmBatchUninstall = false
+                    val ids = targets.map { it.deviceId }
+                    exitSelection()
+                    vm.uninstallModules(ids)
+                }) { Text("Uninstall") }
+            },
+            dismissButton = { TextButton(onClick = { confirmBatchUninstall = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+enum class RepoSort(val label: String) {
+    INSTALLED_FIRST("Installed first"),
+    NAME("Name A–Z"),
+    RECENT("Recently updated"),
+    SIZE("Largest first"),
 }
 
 @Composable
@@ -291,6 +488,8 @@ private fun UpdatesList(
     rows: List<ModuleRow>,
     listState: LazyListState,
     isRefreshing: Boolean,
+    moduleProgress: Map<String, Float>,
+    installingModules: Set<String>,
     onRefresh: () -> Unit,
     onOpenDetail: (String) -> Unit,
     onInstall: (String) -> Unit,
@@ -334,6 +533,7 @@ private fun UpdatesList(
                         ModuleCard(
                             row = row,
                             onClick = { onOpenDetail(row.id) },
+                            progress = if (row.id in installingModules) moduleProgress[row.id] ?: 0f else null,
                             primaryAction = {
                                 Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
                                     Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Update", maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -354,6 +554,12 @@ private fun RepoList(
     vm: MainViewModel,
     rows: List<ModuleRow>,
     listState: LazyListState,
+    selectionMode: Boolean,
+    selectedIds: Set<String>,
+    onToggleSelection: (String) -> Unit,
+    onStartSelection: (String) -> Unit,
+    repoFromCache: Boolean,
+    repoCacheTimestamp: Long,
     onOpenDetail: (String) -> Unit,
     onInstall: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -387,11 +593,23 @@ private fun RepoList(
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("%s modules in repo".replace("%s", rows.size.toString()), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (repoFromCache) {
+                    Spacer(Modifier.width(8.dp))
+                    StatusChip("offline cache", enabled = false)
+                    if (repoCacheTimestamp > 0) {
+                        Spacer(Modifier.width(6.dp))
+                        Text("· ${formatShortDate(repoCacheTimestamp)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             } }
         items(rows, key = { it.id }) { row ->
             ModuleCard(
                 row = row,
-                onClick = { onOpenDetail(row.id) },
+                selectionMode = selectionMode,
+                selected = row.id in selectedIds,
+                onClick = { if (selectionMode) onToggleSelection(row.id) else onOpenDetail(row.id) },
+                onLongClick = if (selectionMode) null else ({ onStartSelection(row.id) }),
+                progress = if (row.id in state.installingModules) state.moduleProgress[row.id] ?: 0f else null,
                 primaryAction = {
                     when {
                         !row.isInstalled -> Button(onClick = { onInstall(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
@@ -436,6 +654,12 @@ private fun InstalledList(
     rows: List<ModuleRow>,
     listState: LazyListState,
     isRefreshing: Boolean,
+    selectionMode: Boolean,
+    selectedIds: Set<String>,
+    onToggleSelection: (String) -> Unit,
+    onStartSelection: (String) -> Unit,
+    moduleProgress: Map<String, Float>,
+    installingModules: Set<String>,
     onOpenDetail: (String) -> Unit,
     onOpenWebUi: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -473,7 +697,11 @@ private fun InstalledList(
             items(rows, key = { it.id }) { row ->
                 ModuleCard(
                     row = row,
-                    onClick = { onOpenDetail(row.id) },
+                    selectionMode = selectionMode,
+                    selected = row.id in selectedIds,
+                    onClick = { if (selectionMode) onToggleSelection(row.id) else onOpenDetail(row.id) },
+                    onLongClick = if (selectionMode) null else ({ onStartSelection(row.id) }),
+                    progress = if (row.id in installingModules) moduleProgress[row.id] ?: 0f else null,
                     primaryAction = {
                         if (row.hasWebUi) {
                             OutlinedButton(
@@ -612,18 +840,34 @@ private fun InstalledList(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable RowScope.() -> Unit, secondaryAction: (@Composable () -> Unit)? = null) {
+fun ModuleCard(
+    row: ModuleRow,
+    onClick: () -> Unit,
+    primaryAction: @Composable RowScope.() -> Unit,
+    secondaryAction: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    progress: Float? = null,
+) {
     Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .background(
+                if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+                RoundedCornerShape(14.dp),
+            )
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (selectionMode) {
+                Checkbox(checked = selected, onCheckedChange = null)
+                Spacer(Modifier.width(4.dp))
+            }
             Text(row.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(8.dp))
             if (row.isInstalled) {
@@ -650,32 +894,53 @@ fun ModuleCard(row: ModuleRow, onClick: () -> Unit, primaryAction: @Composable R
             Text(
                 buildString {
                     append("Installed: ").append(row.installedVersion)
+                    if (row.installedSizeBytes > 0) append(" · ").append(formatSize(row.installedSizeBytes))
+                    if (row.installedAt > 0) append(" · ").append(formatShortDate(row.installedAt))
                     if (row.latestVersion.isNotBlank() && !row.updateAvailable) append(" · up to date")
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
         }
-        Spacer(Modifier.height(12.dp))
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            primaryAction()
+        if (progress != null) {
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(4.dp),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Round,
+            )
         }
-        if (secondaryAction != null) {
-            Spacer(Modifier.height(8.dp))
+        if (!selectionMode) {
+            Spacer(Modifier.height(12.dp))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                secondaryAction()
+                primaryAction()
+            }
+            if (secondaryAction != null) {
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    secondaryAction()
+                }
             }
         }
     }
 }
+
+internal fun formatSize(bytes: Long): String =
+    if (bytes >= 1024L * 1024L) "%.1f MB".format(bytes / 1024.0 / 1024.0)
+    else "%d KB".format(bytes / 1024L)
+
+internal fun formatShortDate(epochMillis: Long): String =
+    SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(epochMillis))
 
 @Composable
 fun StatusChip(text: String, enabled: Boolean) {

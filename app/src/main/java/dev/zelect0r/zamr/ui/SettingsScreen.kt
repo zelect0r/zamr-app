@@ -2,6 +2,9 @@ package dev.zelect0r.zamr.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,8 +27,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -35,7 +43,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,6 +64,9 @@ import androidx.compose.ui.platform.LocalContext
 import dev.zelect0r.zamr.BuildConfig
 import dev.zelect0r.zamr.R
 import dev.zelect0r.zamr.data.RootManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -62,6 +75,14 @@ fun SettingsScreen(vm: MainViewModel) {
     val root = state.rootStatus
     var repoUrl by remember { mutableStateOf(state.repoBaseUrl) }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri -> uri?.let { vm.exportModuleList(it) } }
+    val backupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/gzip"),
+    ) { uri -> uri?.let { vm.backupModules(it) } }
+    var confirmSafeMode by remember { mutableStateOf(false) }
+    val dateStamp = remember { SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date()) }
 
     Column(
         Modifier
@@ -157,6 +178,65 @@ fun SettingsScreen(vm: MainViewModel) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Material You", fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        "Use colors derived from your wallpaper."
+                    } else {
+                        "Requires Android 12 or newer."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = state.dynamicColor,
+                onCheckedChange = { vm.setDynamicColor(it) },
+                enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+            )
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+        // Tools: logs, backup/export, safe mode
+        Text("Tools", fontWeight = FontWeight.SemiBold)
+        OutlinedButton(
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+            border = BorderStroke(0.dp, Color.Transparent),
+            onClick = { vm.openLogs() },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(Icons.Default.Description, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Module logs")
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedButton(onClick = { exportLauncher.launch("zamr-modules-$dateStamp.json") }) {
+                Icon(Icons.Default.Save, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Export list")
+            }
+            OutlinedButton(onClick = { backupLauncher.launch("zamr-modules-$dateStamp.tar.gz") }) {
+                Icon(Icons.Default.Archive, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Backup modules")
+            }
+        }
+        OutlinedButton(
+            onClick = { confirmSafeMode = true },
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+            border = BorderStroke(0.dp, Color.Transparent),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(Icons.Default.Warning, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Safe mode · disable all modules")
+        }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
@@ -349,6 +429,25 @@ fun SettingsScreen(vm: MainViewModel) {
         }
     }
 
+    if (confirmSafeMode) {
+        AlertDialog(
+            onDismissRequest = { confirmSafeMode = false },
+            title = { Text("Enable safe mode?") },
+            text = {
+                Text(
+                    "All installed modules will be disabled and a reboot is required. " +
+                        "You can enable them again in the Installed tab.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmSafeMode = false
+                    vm.disableAllModules()
+                }) { Text("Disable all") }
+            },
+            dismissButton = { TextButton(onClick = { confirmSafeMode = false }) { Text("Cancel") } },
+        )
+    }
 }
 
 private fun managerLabel(m: RootManager) = when (m) {

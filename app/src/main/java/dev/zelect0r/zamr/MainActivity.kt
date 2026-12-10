@@ -1,6 +1,8 @@
 package dev.zelect0r.zamr
 
+import android.Manifest
 import android.app.Activity
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.Toast
@@ -41,10 +43,12 @@ import dev.zelect0r.zamr.ui.MainTabs
 import dev.zelect0r.zamr.ui.MainViewModel
 import dev.zelect0r.zamr.ui.ModuleDetailScreen
 import dev.zelect0r.zamr.ui.InstallZipScreen
+import dev.zelect0r.zamr.ui.LogsScreen
 import dev.zelect0r.zamr.ui.Route
 import dev.zelect0r.zamr.ui.TerminalScreen
 import dev.zelect0r.zamr.ui.WebUiScreen
 import dev.zelect0r.zamr.ui.ZamrTheme
+import dev.zelect0r.zamr.data.UpdateWorker
 
 class MainActivity : ComponentActivity() {
 
@@ -53,9 +57,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vm.attach(this)
+        UpdateWorker.ensureChannel(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+        }
         setContent {
             val state by vm.state.collectAsState()
-            ZamrTheme(themeMode = state.themeMode, themeIndex = state.themeIndex) {
+            ZamrTheme(
+                themeMode = state.themeMode,
+                themeIndex = state.themeIndex,
+                dynamicColor = state.dynamicColor,
+            ) {
                 val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                 SideEffect {
                     WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !dark
@@ -124,6 +138,10 @@ private fun AppRoot(vm: MainViewModel) {
                 vm = vm,
                 onBack = { vm.navigateBack() },
             )
+            is Route.Logs -> LogsScreen(
+                vm = vm,
+                onBack = { vm.navigateBack() },
+            )
             is Route.Terminal -> TerminalScreen(
                 vm = vm,
                 title = route.title,
@@ -142,6 +160,24 @@ private fun AppRoot(vm: MainViewModel) {
             onDownload = { vm.downloadAppUpdate() },
             onInstall = { vm.installAppUpdate() },
             onDismiss = { vm.dismissAppUpdate() },
+        )
+    }
+
+    // A module was installed/uninstalled/disabled: offer an immediate reboot.
+    if (state.rebootRequired) {
+        AlertDialog(
+            onDismissRequest = { vm.consumeRebootRequired() },
+            title = { Text("Reboot now?") },
+            text = { Text("Changes take effect after a reboot. Reboot now?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    vm.consumeRebootRequired()
+                    vm.reboot()
+                }) { Text("Reboot") }
+            },
+            dismissButton = {
+                TextButton(onClick = { vm.consumeRebootRequired() }) { Text("Later") }
+            },
         )
     }
 
