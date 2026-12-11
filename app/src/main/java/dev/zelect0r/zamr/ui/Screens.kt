@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
@@ -654,6 +655,7 @@ private fun RepoList(
                 row = row,
                 selectionMode = selectionMode,
                 selected = row.id in selectedIds,
+                accentBorder = row.isInstalled,
                 onClick = { if (selectionMode) onToggleSelection(row.id) else onOpenDetail(row.id) },
                 onLongClick = if (selectionMode) null else ({ onStartSelection(row.id) }),
                 progress = if (row.id in state.installingModules) state.moduleProgress[row.id] ?: 0f else null,
@@ -923,6 +925,7 @@ fun ModuleCard(
     selectionMode: Boolean = false,
     selected: Boolean = false,
     progress: Float? = null,
+    accentBorder: Boolean = false,
 ) {
     Column(
         Modifier
@@ -931,6 +934,11 @@ fun ModuleCard(
             .background(
                 if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
                 RoundedCornerShape(14.dp),
+            )
+            .border(
+                width = if (accentBorder) 1.dp else 0.dp,
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(14.dp),
             )
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(16.dp),
