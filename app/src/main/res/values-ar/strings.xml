@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d تحديث وحدة</string>
     <string name="tile_subtitle_uptodate">محدّث</string>
     <string name="tile_subtitle_offline">غير متصل</string>
+    <string name="widget_updates_format">%1$d تحديث(ات) الوحدة</string>
+    <string name="widget_uptodate">محدّث</string>
+    <string name="widget_offline">غير متصل</string>
     <string name="settings_tools">الأدوات</string>
     <string name="settings_module_logs">سجلات الوحدات</string>
     <string name="settings_export_list">تصدير القائمة</string>

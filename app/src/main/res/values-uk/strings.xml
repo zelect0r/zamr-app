@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d оновлення модуля</string>
     <string name="tile_subtitle_uptodate">Актуально</string>
     <string name="tile_subtitle_offline">Офлайн</string>
+    <string name="widget_updates_format">%1$d оновлення модуля</string>
+    <string name="widget_uptodate">Актуально</string>
+    <string name="widget_offline">Офлайн</string>
     <string name="settings_tools">Інструменти</string>
     <string name="settings_module_logs">Журнали модулів</string>
     <string name="settings_export_list">Експортувати список</string>

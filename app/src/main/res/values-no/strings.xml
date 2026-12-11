@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d modul-oppdatering(er)</string>
     <string name="tile_subtitle_uptodate">Oppdatert</string>
     <string name="tile_subtitle_offline">Offline</string>
+    <string name="widget_updates_format">%1$d moduloppdatering(er)</string>
+    <string name="widget_uptodate">Oppdatert</string>
+    <string name="widget_offline">Frakoblet</string>
     <string name="settings_tools">Verktøy</string>
     <string name="settings_module_logs">Modullogger</string>
     <string name="settings_export_list">Eksporter liste</string>

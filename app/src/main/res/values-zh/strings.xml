@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d 个模块更新</string>
     <string name="tile_subtitle_uptodate">已是最新</string>
     <string name="tile_subtitle_offline">离线</string>
+    <string name="widget_updates_format">%1$d 个模块更新</string>
+    <string name="widget_uptodate">已是最新</string>
+    <string name="widget_offline">离线</string>
     <string name="settings_tools">工具</string>
     <string name="settings_module_logs">模块日志</string>
     <string name="settings_export_list">导出列表</string>

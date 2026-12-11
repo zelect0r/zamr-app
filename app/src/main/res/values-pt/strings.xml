@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d atualização(ões) de módulo</string>
     <string name="tile_subtitle_uptodate">Atualizado</string>
     <string name="tile_subtitle_offline">Offline</string>
+    <string name="widget_updates_format">%1$d atualização(ões) de módulo</string>
+    <string name="widget_uptodate">Em dia</string>
+    <string name="widget_offline">Off-line</string>
     <string name="settings_tools">Ferramentas</string>
     <string name="settings_module_logs">Logs de módulos</string>
     <string name="settings_export_list">Exportar lista</string>

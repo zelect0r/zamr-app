@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d個のモジュール更新</string>
     <string name="tile_subtitle_uptodate">最新</string>
     <string name="tile_subtitle_offline">オフライン</string>
+    <string name="widget_updates_format">%1$d件のモジュール更新</string>
+    <string name="widget_uptodate">最新です</string>
+    <string name="widget_offline">オフライン</string>
     <string name="settings_tools">ツール</string>
     <string name="settings_module_logs">モジュールログ</string>
     <string name="settings_export_list">リストをエクスポート</string>

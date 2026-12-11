@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d moduulin päivitys(kset)</string>
     <string name="tile_subtitle_uptodate">Ajan tasalla</string>
     <string name="tile_subtitle_offline">Offline</string>
+    <string name="widget_updates_format">%1$d moduulipäivitys(et)</string>
+    <string name="widget_uptodate">Ajan tasalla</string>
+    <string name="widget_offline">Offline</string>
     <string name="settings_tools">Työkalut</string>
     <string name="settings_module_logs">Moduulilokit</string>
     <string name="settings_export_list">Vie lista</string>

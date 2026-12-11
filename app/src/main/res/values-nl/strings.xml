@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d module-update(s)</string>
     <string name="tile_subtitle_uptodate">Actueel</string>
     <string name="tile_subtitle_offline">Offline</string>
+    <string name="widget_updates_format">%1$d module-update(s)</string>
+    <string name="widget_uptodate">Actueel</string>
+    <string name="widget_offline">Offline</string>
     <string name="settings_tools">Hulpmiddelen</string>
     <string name="settings_module_logs">Module-logboeken</string>
     <string name="settings_export_list">Lijst exporteren</string>

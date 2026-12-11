@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d pembaruan modul</string>
     <string name="tile_subtitle_uptodate">Terbaru</string>
     <string name="tile_subtitle_offline">Offline</string>
+    <string name="widget_updates_format">%1$d pembaruan modul</string>
+    <string name="widget_uptodate">Terbaru</string>
+    <string name="widget_offline">Luring</string>
     <string name="settings_tools">Alat</string>
     <string name="settings_module_logs">Log modul</string>
     <string name="settings_export_list">Ekspor daftar</string>

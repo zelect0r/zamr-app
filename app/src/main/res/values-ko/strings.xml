@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d개 모듈 업데이트</string>
     <string name="tile_subtitle_uptodate">최신 상태</string>
     <string name="tile_subtitle_offline">오프라인</string>
+    <string name="widget_updates_format">모듈 업데이트 %1$d개</string>
+    <string name="widget_uptodate">최신 상태</string>
+    <string name="widget_offline">오프라인</string>
     <string name="settings_tools">도구</string>
     <string name="settings_module_logs">모듈 로그</string>
     <string name="settings_export_list">목록 내보내기</string>

@@ -32,6 +32,7 @@ import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.RootStatus
 import dev.zelect0r.zamr.data.SafeModeGuard
+import dev.zelect0r.zamr.data.ZamrWidgetProvider
 import dev.zelect0r.zamr.data.Su
 import dev.zelect0r.zamr.data.UpdateWorker
 import dev.zelect0r.zamr.data.WebUiServer
@@ -357,6 +358,7 @@ class MainViewModel : ViewModel() {
             val installed = installedDeferred.await()
             val repoResult = repoResultDeferred.await()
             _state.value = _state.value.copy(rootStatus = root, installed = installed)
+            refreshWidgets()
             when (repoResult) {
                 is OpResult.Success -> {
                     val fromCache = repoResult.output == RepoApi.CACHE_MARKER
@@ -386,6 +388,7 @@ class MainViewModel : ViewModel() {
     private suspend fun loadInstalled() {
         val installed = withContext(Dispatchers.IO) { InstalledModules.list() }
         _state.value = _state.value.copy(installed = installed)
+        refreshWidgets()
     }
 
     private suspend fun fetchRepo() {
@@ -691,6 +694,10 @@ class MainViewModel : ViewModel() {
                 dl.message
             }
         }
+    }
+
+    private fun refreshWidgets() {
+        appContext?.let { ZamrWidgetProvider.updateAll(it) }
     }
 
     /** progress == null removes the entry; otherwise updates it. */

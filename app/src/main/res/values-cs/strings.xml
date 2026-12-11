@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d aktualizace modulu</string>
     <string name="tile_subtitle_uptodate">Aktuální</string>
     <string name="tile_subtitle_offline">Offline</string>
+    <string name="widget_updates_format">%1$d aktualizace modulu</string>
+    <string name="widget_uptodate">Aktuální</string>
+    <string name="widget_offline">Offline</string>
     <string name="settings_tools">Nástroje</string>
     <string name="settings_module_logs">Protokoly modulů</string>
     <string name="settings_export_list">Exportovat seznam</string>

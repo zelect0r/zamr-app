@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d मॉड्यूल अपडेट</string>
     <string name="tile_subtitle_uptodate">अप टू डेट</string>
     <string name="tile_subtitle_offline">ऑफ़लाइन</string>
+    <string name="widget_updates_format">%1$d मॉड्यूल अपडेट</string>
+    <string name="widget_uptodate">अपडेटेड</string>
+    <string name="widget_offline">ऑफ़लाइन</string>
     <string name="settings_tools">उपकरण</string>
     <string name="settings_module_logs">मॉड्यूल लॉग</string>
     <string name="settings_export_list">सूची निर्यात करें</string>

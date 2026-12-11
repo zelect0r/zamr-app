@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d modul-uppdatering(ar)</string>
     <string name="tile_subtitle_uptodate">Uppdaterad</string>
     <string name="tile_subtitle_offline">Offline</string>
+    <string name="widget_updates_format">%1$d moduluppdatering(ar)</string>
+    <string name="widget_uptodate">Aktuell</string>
+    <string name="widget_offline">Offline</string>
     <string name="settings_tools">Verktyg</string>
     <string name="settings_module_logs">Modulloggar</string>
     <string name="settings_export_list">Exportera lista</string>

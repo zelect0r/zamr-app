@@ -103,6 +103,9 @@
     <string name="tile_subtitle_updates">%1$d mise(s) à jour de module</string>
     <string name="tile_subtitle_uptodate">À jour</string>
     <string name="tile_subtitle_offline">Hors ligne</string>
+    <string name="widget_updates_format">%1$d mise(s) à jour de module</string>
+    <string name="widget_uptodate">À jour</string>
+    <string name="widget_offline">Hors ligne</string>
     <string name="settings_tools">Outils</string>
     <string name="settings_module_logs">Journaux de modules</string>
     <string name="settings_export_list">Exporter la liste</string>
