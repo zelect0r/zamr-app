@@ -73,7 +73,7 @@ private val BUILTIN_WEBUI_MODULES = setOf("zygisk_vector")
 
 /** Strips Unicode/emoji styling so names like ".𝙄𝙣𝙩𝙚𝙜𝙧𝙞𝙩𝙮 𝘽𝙤𝙭 📦" can be compared. */
 private fun normalizeModuleName(s: String): String =
-    s.filter { it.isLetterOrDigit() }.lowercase()
+    s.lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
 
 /** Combined view for the UI: repo module + installation status. */
 @Immutable

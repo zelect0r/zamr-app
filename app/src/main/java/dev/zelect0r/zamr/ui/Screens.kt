@@ -958,7 +958,7 @@ fun ModuleCard(
             Spacer(Modifier.width(8.dp))
             if (row.isInstalled) {
                 StatusChip(if (row.isEnabled) stringResource(R.string.status_active) else stringResource(R.string.status_disabled), enabled = row.isEnabled)
-                if (row.installed?.foreign == true) {
+                if (row.repo == null || row.installed?.foreign == true) {
                     Spacer(Modifier.width(6.dp))
                     StatusChip(stringResource(R.string.status_third_party), enabled = false)
                 }
