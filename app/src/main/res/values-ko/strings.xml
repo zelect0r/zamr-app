@@ -211,7 +211,7 @@
     <string name="term_action_ok">작업이 성공적으로 완료되었습니다.</string>
     <string name="term_action_failed">작업 실패: %1$s</string>
     <string name="status_active">활성</string>
-    <string name="status_disabled">사용 중지됨</string>
+    <string name="status_third_party">서드파티</string><string name="status_disabled">사용 중지됨</string>
     <string name="common_press_back_twice">종료하려면 뒤로를 다시 누르세요</string>
     <string name="common_no_description">설명 없음.</string>
     <string name="repo_select_all">전체</string>

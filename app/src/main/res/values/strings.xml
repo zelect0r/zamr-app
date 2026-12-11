@@ -213,6 +213,7 @@
     <string name="term_action_ok">Action completed successfully.</string>
     <string name="term_action_failed">Action failed: %1$s</string>
     <string name="status_active">active</string>
+    <string name="status_third_party">Third-party</string>
     <string name="status_disabled">disabled</string>
     <string name="common_press_back_twice">Press back again to exit</string>
     <string name="common_no_description">No description.</string>

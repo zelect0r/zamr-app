@@ -211,7 +211,7 @@
     <string name="term_action_ok">Ação concluída com sucesso.</string>
     <string name="term_action_failed">Falha na ação: %1$s</string>
     <string name="status_active">ativo</string>
-    <string name="status_disabled">desativado</string>
+    <string name="status_third_party">De terceiros</string><string name="status_disabled">desativado</string>
     <string name="common_press_back_twice">Pressione voltar novamente para sair</string>
     <string name="common_no_description">Sem descrição.</string>
     <string name="repo_select_all">Todos</string>

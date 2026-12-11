@@ -211,7 +211,7 @@
     <string name="term_action_ok">Дію успішно виконано.</string>
     <string name="term_action_failed">Дію не вдалося виконати: %1$s</string>
     <string name="status_active">активний</string>
-    <string name="status_disabled">вимкнено</string>
+    <string name="status_third_party">Сторонній</string><string name="status_disabled">вимкнено</string>
     <string name="common_press_back_twice">Натисніть «Назад» ще раз, щоб вийти</string>
     <string name="common_no_description">Опис відсутній.</string>
     <string name="repo_select_all">Усі</string>

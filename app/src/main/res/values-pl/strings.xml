@@ -211,7 +211,7 @@
     <string name="term_action_ok">Akcja zakończona sukcesem.</string>
     <string name="term_action_failed">Akcja nie powiodła się: %1$s</string>
     <string name="status_active">aktywny</string>
-    <string name="status_disabled">wyłączony</string>
+    <string name="status_third_party">Zewnętrzne</string><string name="status_disabled">wyłączony</string>
     <string name="common_press_back_twice">Naciśnij ponownie Wstecz, aby wyjść</string>
     <string name="common_no_description">Brak opisu.</string>
     <string name="repo_select_all">Wszystkie</string>

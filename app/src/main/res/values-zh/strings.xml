@@ -211,7 +211,7 @@
     <string name="term_action_ok">操作已成功完成。</string>
     <string name="term_action_failed">操作失败：%1$s</string>
     <string name="status_active">活动</string>
-    <string name="status_disabled">已停用</string>
+    <string name="status_third_party">第三方</string><string name="status_disabled">已停用</string>
     <string name="common_press_back_twice">再次按返回键退出</string>
     <string name="common_no_description">无描述。</string>
     <string name="repo_select_all">全部</string>

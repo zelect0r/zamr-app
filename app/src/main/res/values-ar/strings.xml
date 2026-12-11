@@ -211,7 +211,7 @@
     <string name="term_action_ok">اكتمل الإجراء بنجاح.</string>
     <string name="term_action_failed">فشل الإجراء: %1$s</string>
     <string name="status_active">نشط</string>
-    <string name="status_disabled">معطل</string>
+    <string name="status_third_party">جهة خارجية</string><string name="status_disabled">معطل</string>
     <string name="common_press_back_twice">اضغط رجوع مرة أخرى للخروج</string>
     <string name="common_no_description">لا يوجد وصف.</string>
     <string name="repo_select_all">الكل</string>

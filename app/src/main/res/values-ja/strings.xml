@@ -211,7 +211,7 @@
     <string name="term_action_ok">アクションが正常に完了しました。</string>
     <string name="term_action_failed">アクションに失敗しました: %1$s</string>
     <string name="status_active">有効</string>
-    <string name="status_disabled">無効</string>
+    <string name="status_third_party">サードパーティー</string><string name="status_disabled">無効</string>
     <string name="common_press_back_twice">終了するにはもう一度戻るを押してください</string>
     <string name="common_no_description">説明なし。</string>
     <string name="repo_select_all">すべて</string>

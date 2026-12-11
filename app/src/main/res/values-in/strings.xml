@@ -211,7 +211,7 @@
     <string name="term_action_ok">Aksi selesai dengan sukses.</string>
     <string name="term_action_failed">Aksi gagal: %1$s</string>
     <string name="status_active">aktif</string>
-    <string name="status_disabled">nonaktif</string>
+    <string name="status_third_party">Pihak ketiga</string><string name="status_disabled">nonaktif</string>
     <string name="common_press_back_twice">Tekan kembali lagi untuk keluar</string>
     <string name="common_no_description">Tidak ada deskripsi.</string>
     <string name="repo_select_all">Semua</string>

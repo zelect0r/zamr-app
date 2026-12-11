@@ -211,7 +211,7 @@
     <string name="term_action_ok">Toiminto suoritettiin onnistuneesti.</string>
     <string name="term_action_failed">Toiminto epäonnistui: %1$s</string>
     <string name="status_active">aktiivinen</string>
-    <string name="status_disabled">poissa käytöstä</string>
+    <string name="status_third_party">Kolmannen osapuolen</string><string name="status_disabled">poissa käytöstä</string>
     <string name="common_press_back_twice">Paina Takaisin uudelleen poistuaksesi</string>
     <string name="common_no_description">Ei kuvausta.</string>
     <string name="repo_select_all">Kaikki</string>

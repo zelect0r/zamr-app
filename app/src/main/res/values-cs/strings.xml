@@ -211,7 +211,7 @@
     <string name="term_action_ok">Akce byla úspěšně dokončena.</string>
     <string name="term_action_failed">Akce selhala: %1$s</string>
     <string name="status_active">aktivní</string>
-    <string name="status_disabled">zakázaný</string>
+    <string name="status_third_party">Cizí</string><string name="status_disabled">zakázaný</string>
     <string name="common_press_back_twice">Pro ukončení stiskněte znovu Zpět</string>
     <string name="common_no_description">Žádný popis.</string>
     <string name="repo_select_all">Vše</string>

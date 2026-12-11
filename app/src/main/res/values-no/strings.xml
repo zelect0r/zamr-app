@@ -211,7 +211,7 @@
     <string name="term_action_ok">Handling fullført.</string>
     <string name="term_action_failed">Handling mislyktes: %1$s</string>
     <string name="status_active">aktiv</string>
-    <string name="status_disabled">deaktivert</string>
+    <string name="status_third_party">Tredjepart</string><string name="status_disabled">deaktivert</string>
     <string name="common_press_back_twice">Trykk på tilbake igjen for å avslutte</string>
     <string name="common_no_description">Ingen beskrivelse.</string>
     <string name="repo_select_all">Alle</string>

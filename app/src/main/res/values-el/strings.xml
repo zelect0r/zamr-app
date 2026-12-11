@@ -211,7 +211,7 @@
     <string name="term_action_ok">Η ενέργεια ολοκληρώθηκε με επιτυχία.</string>
     <string name="term_action_failed">Η ενέργεια απέτυχε: %1$s</string>
     <string name="status_active">ενεργή</string>
-    <string name="status_disabled">απενεργοποιημένη</string>
+    <string name="status_third_party">Τρίτου μέρους</string><string name="status_disabled">απενεργοποιημένη</string>
     <string name="common_press_back_twice">Πατήστε ξανά πίσω για έξοδο</string>
     <string name="common_no_description">Καμία περιγραφή.</string>
     <string name="repo_select_all">Όλα</string>

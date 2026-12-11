@@ -211,7 +211,7 @@
     <string name="term_action_ok">Действие успешно выполнено.</string>
     <string name="term_action_failed">Действие не удалось: %1$s</string>
     <string name="status_active">активно</string>
-    <string name="status_disabled">отключено</string>
+    <string name="status_third_party">Сторонний</string><string name="status_disabled">отключено</string>
     <string name="common_press_back_twice">Нажмите «Назад» ещё раз, чтобы выйти</string>
     <string name="common_no_description">Описание отсутствует.</string>
     <string name="repo_select_all">Все</string>

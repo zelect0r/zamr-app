@@ -211,7 +211,7 @@
     <string name="term_action_ok">क्रिया सफलतापूर्वक पूर्ण हुई।</string>
     <string name="term_action_failed">क्रिया विफल: %1$s</string>
     <string name="status_active">सक्रिय</string>
-    <string name="status_disabled">अक्षम</string>
+    <string name="status_third_party">तृतीय पक्ष</string><string name="status_disabled">अक्षम</string>
     <string name="common_press_back_twice">बाहर निकलने के लिए फिर से वापस दबाएँ</string>
     <string name="common_no_description">कोई विवरण नहीं।</string>
     <string name="repo_select_all">सभी</string>

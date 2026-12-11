@@ -211,7 +211,7 @@
     <string name="term_action_ok">Eylem başarıyla tamamlandı.</string>
     <string name="term_action_failed">Eylem başarısız oldu: %1$s</string>
     <string name="status_active">etkin</string>
-    <string name="status_disabled">devre dışı</string>
+    <string name="status_third_party">Üçüncü taraf</string><string name="status_disabled">devre dışı</string>
     <string name="common_press_back_twice">Çıkmak için tekrar geri tuşuna basın</string>
     <string name="common_no_description">Açıklama yok.</string>
     <string name="repo_select_all">Tümü</string>

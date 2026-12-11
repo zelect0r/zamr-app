@@ -91,6 +91,7 @@ data class InstalledModule(
     val hasAction: Boolean,
     val sizeBytes: Long = 0L,
     val installedAt: Long = 0L,
+    val foreign: Boolean = false,
 )
 
 enum class RootManager { MAGISK, KERNELSU, APATCH, UNKNOWN }

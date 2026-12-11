@@ -211,7 +211,7 @@
     <string name="term_action_ok">Actie succesvol voltooid.</string>
     <string name="term_action_failed">Actie mislukt: %1$s</string>
     <string name="status_active">actief</string>
-    <string name="status_disabled">uitgeschakeld</string>
+    <string name="status_third_party">Derde partij</string><string name="status_disabled">uitgeschakeld</string>
     <string name="common_press_back_twice">Druk nogmaals op Terug om af te sluiten</string>
     <string name="common_no_description">Geen beschrijving.</string>
     <string name="repo_select_all">Alle</string>

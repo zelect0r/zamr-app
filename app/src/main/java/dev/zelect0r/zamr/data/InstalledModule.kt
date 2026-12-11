@@ -9,11 +9,10 @@ object InstalledModules {
     suspend fun list(): List<InstalledModule> = withContext(Dispatchers.IO) {
         val r = Su.exec(
             """
-            for d in /data/adb/modules/*/; do
-              [ -d "${'$'}d" ] || continue
-              [ -f "${'$'}d/module.prop" ] || continue
+            find /data/adb/modules -mindepth 1 -maxdepth 1 -type d | while IFS= read -r d; do
+              [ -n "${'$'}d" ] || continue
               echo "###BEGIN ${'$'}d"
-              cat "${'$'}d/module.prop"
+              if [ -f "${'$'}d/module.prop" ]; then cat "${'$'}d/module.prop"; else echo "###FOREIGN"; fi
               if [ -f "${'$'}d/disable" ]; then echo "###DISABLED"; fi
               if [ -f "${'$'}d/webroot/index.html" ]; then echo "###WEBUI"; fi
               if [ -f "${'$'}d/action.sh" ]; then echo "###ACTION"; fi
@@ -31,7 +30,7 @@ object InstalledModules {
         parse(out)
     }
 
-    private fun parse(raw: String): List<InstalledModule> {
+    internal fun parse(raw: String): List<InstalledModule> {
         val modules = mutableListOf<InstalledModule>()
         var current: MutableMap<String, String>? = null
         var dir = ""
@@ -40,6 +39,7 @@ object InstalledModules {
         var action = false
         var sizeKb = 0L
         var installedAt = 0L
+        var foreign = false
 
         for (rawLine in raw.lines()) {
             val line = rawLine.trim()
@@ -52,6 +52,7 @@ object InstalledModules {
                     action = false
                     sizeKb = 0L
                     installedAt = 0L
+                    foreign = false
                 }
                 line == "###END" -> {
                     val map = current ?: continue
@@ -67,6 +68,7 @@ object InstalledModules {
                         enabled = !disabled,
                         hasWebUi = webui,
                         hasAction = action,
+                        foreign = foreign,
                         sizeBytes = sizeKb * 1024L,
                         // Some module dirs carry bogus 1970s timestamps; hide those.
                         installedAt = if (installedAt > 946684800L) installedAt * 1000L else 0L,
@@ -74,6 +76,7 @@ object InstalledModules {
                     current = null
                 }
                 line == "###DISABLED" -> disabled = true
+                line == "###FOREIGN" -> foreign = true
                 line == "###WEBUI" -> webui = true
                 line == "###ACTION" -> action = true
                 line.startsWith("###SIZE") -> {
