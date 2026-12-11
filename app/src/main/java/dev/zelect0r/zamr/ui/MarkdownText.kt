@@ -195,6 +195,11 @@ private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = M
     }
     if (absUrl == null) return
     val context = LocalContext.current
+    val imageLoader = remember(context) {
+        coil.ImageLoader.Builder(context)
+            .components { add(coil.decode.SvgDecoder.Factory()) }
+            .build()
+    }
     val imageRequest = remember(absUrl) {
         coil.request.ImageRequest.Builder(context)
             .data(absUrl)
@@ -202,7 +207,7 @@ private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = M
             .size(coil.size.Size(1200, 1200))
             .build()
     }
-    val painter = coil.compose.rememberAsyncImagePainter(imageRequest)
+    val painter = coil.compose.rememberAsyncImagePainter(imageRequest, imageLoader)
     when (val state = painter.state) {
         is coil.compose.AsyncImagePainter.State.Success -> {
             Image(
