@@ -82,6 +82,12 @@ class MainActivity : ComponentActivity() {
             "installed" -> vm.selectTab(MainTab.INSTALLED)
             "updates" -> vm.selectTab(MainTab.UPDATES)
         }
+        // Deep links: zamr://module/<id> opens the module detail screen.
+        intent?.data?.let { data ->
+            if (data.scheme == "zamr" && data.host == "module") {
+                data.pathSegments.firstOrNull()?.let(vm::openDeepLink)
+            }
+        }
         if (intent?.getBooleanExtra(UpdateWorker.EXTRA_AUTO_UPDATE_ALL, false) == true) {
             vm.autoUpdateAll()
         }

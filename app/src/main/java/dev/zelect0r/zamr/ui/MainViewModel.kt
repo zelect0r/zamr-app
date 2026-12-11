@@ -435,6 +435,18 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch { doNavigate(route) }
     }
 
+    /** Opens a module detail screen from a deep link (`zamr://module/<id>`). */
+    fun openDeepLink(moduleId: String) {
+        if (_state.value.repoModules.none { it.id == moduleId }) {
+            _state.value = _state.value.copy(
+                route = Route.Tabs,
+                snackbar = str(R.string.detail_not_found),
+            )
+            return
+        }
+        navigate(Route.Detail(moduleId))
+    }
+
     /** Switches the bottom navigation tab (only meaningful on the Tabs screen). */
     fun selectTab(tab: MainTab) {
         if (_state.value.route !is Route.Tabs) return
