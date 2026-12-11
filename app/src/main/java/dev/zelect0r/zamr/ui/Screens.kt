@@ -989,7 +989,14 @@ fun ModuleCard(
                 Checkbox(checked = selected, onCheckedChange = null)
                 Spacer(Modifier.width(4.dp))
             }
-            Text(row.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                row.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f, fill = false),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Spacer(Modifier.width(8.dp))
             if (row.isInstalled) {
                 StatusChip(if (row.isEnabled) stringResource(R.string.status_active) else stringResource(R.string.status_disabled), enabled = row.isEnabled)
