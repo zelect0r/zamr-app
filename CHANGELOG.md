@@ -4,6 +4,22 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.16] - 2026-12-11
+
+### Added
+
+- Modules that are installed but not listed in the repo feed get a "Third-party"
+  chip on their card (also when they have a `module.prop`).
+
+### Fixed
+
+- Module matching now normalizes names to ASCII letters/digits only; names that
+  normalize to nothing (pure symbols, e.g. math-bold styling) are excluded, so
+  stylized foreign modules are no longer paired with a feed module (e.g.
+  AutoSystemBoost could be mistaken for Integrity Box).
+- The Repo tab's "Installed first" sorting groups rows as: installed repo
+  modules, then third-party modules, then the rest — each group alphabetically.
+
 ## [0.1.15] - 2026-12-11
 
 ### Added
