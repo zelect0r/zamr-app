@@ -6,7 +6,6 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -154,78 +152,35 @@ private fun renderParagraph(
     linkColor: androidx.compose.ui.graphics.Color,
     baseUrl: String?,
 ) {
-    // One recursive emitter for all paragraphs: it preserves formatting
-    // (bold, italic, code, links) and also places images inline in the
-    // original order, no matter how deeply the elements are nested.
+    val children = node.childNodes()
+    if (children.none { it is Image }) {
+        Text(inlineText(node, codeColor, linkColor))
+        return
+    }
+    // Paragraphs are flattened so images render inline no matter how deeply
+    // they are nested (links, emphasis ...). Formatting wrappers are dropped.
     var buffer = AnnotatedString.Builder()
-    val links = mutableListOf<LinkRange>()
-
     @Composable
     fun flush() {
         if (buffer.toAnnotatedString().isNotEmpty()) {
-            ClickableLinks(buffer.toAnnotatedString(), links.toList())
+            Text(buffer.toAnnotatedString())
             buffer = AnnotatedString.Builder()
-            links.clear()
         }
     }
-
-    @Composable
-    fun emit(child: Node, style: SpanStyle? = null) {
-        when (child) {
+    val stack = ArrayDeque<Node>()
+    stack.addAll(children.reversed())
+    while (stack.isNotEmpty()) {
+        when (val n = stack.removeLast()) {
             is Image -> {
                 flush()
-                MarkdownImage(child.destination, baseUrl)
+                MarkdownImage(n.destination, baseUrl)
             }
-            is Text -> {
-                if (style != null) buffer.withStyle(style) { append(child.literal) }
-                else buffer.append(child.literal)
-            }
-            is Emphasis -> child.childNodes().forEach {
-                emit(it, (style ?: SpanStyle()).merge(SpanStyle(fontStyle = FontStyle.Italic)))
-            }
-            is StrongEmphasis -> child.childNodes().forEach {
-                emit(it, (style ?: SpanStyle()).merge(SpanStyle(fontWeight = FontWeight.Bold)))
-            }
-            is Code -> {
-                val codeStyle = (style ?: SpanStyle()).merge(
-                    SpanStyle(fontFamily = FontFamily.Monospace, color = codeColor),
-                )
-                buffer.withStyle(codeStyle) { append(child.literal) }
-            }
-            is Link -> {
-                val start = buffer.length
-                val linkStyle = (style ?: SpanStyle()).merge(
-                    SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
-                )
-                child.childNodes().forEach { emit(it, linkStyle) }
-                child.destination?.let { links.add(LinkRange(start, buffer.length, it)) }
-            }
+            is Text -> buffer.append(n.literal)
             is SoftLineBreak, is HardLineBreak -> buffer.append("\n")
-            else -> child.childNodes().forEach { emit(it, style) }
+            else -> stack.addAll(n.childNodes().reversed())
         }
     }
-
-    node.childNodes().forEach { emit(it) }
     flush()
-}
-
-@Composable
-private fun ClickableLinks(
-    annotated: AnnotatedString,
-    links: List<LinkRange>,
-) {
-    val ctx = LocalContext.current
-    ClickableText(
-        text = annotated,
-        onClick = { offset ->
-            links.firstOrNull { offset in it.start until it.end }?.let { link ->
-                runCatching {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link.url))
-                    ctx.startActivity(Intent.createChooser(intent, null))
-                }
-            }
-        },
-    )
 }
 
 @Composable
@@ -255,25 +210,14 @@ private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = M
     val painter = coil.compose.rememberAsyncImagePainter(imageRequest, imageLoader)
     when (val state = painter.state) {
         is coil.compose.AsyncImagePainter.State.Success -> {
-            val intrinsic = painter.intrinsicSize
-            // Badges and small inline SVGs have a very flat aspect ratio; keep
-            // them at their natural size instead of stretching them full width.
-            val isBadge = intrinsic.width > 0f && intrinsic.height / intrinsic.width < 0.25f
-            Box(
-                modifier = modifier.fillMaxWidth(),
-                contentAlignment = if (isBadge) Alignment.CenterStart else Alignment.Center,
-            ) {
-                Image(
-                    painter = painter,
-                    contentDescription = null,
-                    modifier = if (isBadge) {
-                        Modifier.widthIn(max = 320.dp).heightIn(max = 80.dp)
-                    } else {
-                        Modifier.fillMaxWidth().heightIn(max = 1200.dp)
-                    },
-                    contentScale = ContentScale.Fit,
-                )
-            }
+            Image(
+                painter = painter,
+                contentDescription = null,
+                modifier = modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp),
+                contentScale = ContentScale.Fit,
+            )
         }
         is coil.compose.AsyncImagePainter.State.Loading -> {
             Box(
@@ -351,8 +295,6 @@ private fun Node.childNodes(): List<Node> {
     return out
 }
 
-private data class LinkRange(val start: Int, val end: Int, val url: String)
-
 private fun inlineText(
     node: Node,
     codeColor: androidx.compose.ui.graphics.Color,
@@ -365,15 +307,14 @@ private fun AnnotatedString.Builder.appendInline(
     node: Node,
     codeColor: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
-    links: MutableList<LinkRange> = mutableListOf(),
 ) {
     when (node) {
         is Text -> append(node.literal)
         is Emphasis -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-            node.childNodes().forEach { appendInline(it, codeColor, linkColor, links) }
+            node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
         }
         is StrongEmphasis -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-            node.childNodes().forEach { appendInline(it, codeColor, linkColor, links) }
+            node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
         }
         is Code -> withStyle(
             SpanStyle(
@@ -383,20 +324,16 @@ private fun AnnotatedString.Builder.appendInline(
         ) {
             append(node.literal)
         }
-        is Link -> {
-            val start = length
-            withStyle(
-                SpanStyle(
-                    color = linkColor,
-                    textDecoration = TextDecoration.Underline,
-                ),
-            ) {
-                node.childNodes().forEach { appendInline(it, codeColor, linkColor, links) }
-            }
-            node.destination?.let { links.add(LinkRange(start, length, it)) }
+        is Link -> withStyle(
+            SpanStyle(
+                color = linkColor,
+                textDecoration = TextDecoration.Underline,
+            ),
+        ) {
+            node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
         }
         is Image -> Unit // nested images are rendered by the paragraph flattener
         is SoftLineBreak, is HardLineBreak -> append("\n")
-        else -> node.childNodes().forEach { appendInline(it, codeColor, linkColor, links) }
+        else -> node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
     }
 }
