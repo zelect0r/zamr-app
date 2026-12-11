@@ -21,8 +21,9 @@ manage your Android root modules directly from your phone.
 | Root managers | Automatic detection of **Magisk**, **KernelSU** and **APatch** |
 | Tab swipe | Swipe left/right to switch between Repo, Installed, Updates and Settings |
 | Search | Live filter for the Repo and Installed lists |
+| Recently viewed | A row of recently viewed modules at the top of the Repo tab; can be disabled in Settings |
 | Pull-to-refresh | Refresh Repo, Installed and Updates by pulling down |
-| Installed first | The Repo tab lists installed modules first, alphabetically |
+| Installed first | The Repo tab lists installed modules first (repo modules, then third-party modules), each group alphabetically; long module names are ellipsized so status chips stay visible |
 | Category filter | Filter the Repo list by module category |
 | Sorting | Installed first, name, most recent or size |
 | Multi-select | Long-press a card (or use the checklist icon) for batch install/update, enable/disable and uninstall |
@@ -49,6 +50,7 @@ manage your Android root modules directly from your phone.
 | Certificate pinning | The feed connection pins the TLS key of `zelect0r.github.io` |
 | Themed icons | Monochrome launcher icon variant for themed icons (Android 13+) |
 | 22 languages | Fully translated UI (System + 22 languages, in-app selector) |
+| Accessibility | Touch targets and semantics are audited so screen readers announce cards, buttons, switches and progress across all tabs |
 | Scrollbar | Accent-colored scrollbar in all lists that fades out shortly after scrolling stops |
 | Themes | Light, Dark, AMOLED and 18 accent colors (including Black and White) |
 
@@ -68,7 +70,7 @@ page-load time.
 
 📄 **Changelog** – [CHANGELOG.md](CHANGELOG.md)
 
-Latest release: **v0.1.16** · The APK is built via GitHub Actions. Pushing a tag
+Latest release: **v0.1.17** · The APK is built via GitHub Actions. Pushing a tag
 `v*` automatically creates a release with the APK attached. The app can also
 update itself: it checks the latest GitHub release (automatically at most every
 6 hours, or via **Settings → App updates**), verifies the downloaded APK's

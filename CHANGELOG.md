@@ -4,6 +4,32 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.17] - 2026-12-12
+
+### Added
+
+- A "Recently viewed" row on the Repo tab lists the last modules you opened
+  (max. 10, persisted); it can be toggled off in Settings and is included in
+  the Settings export/import.
+- Accessibility audit test coverage: every actionable node across the Repo,
+  Installed and Settings tabs must expose an accessible name.
+
+### Changed
+
+- Module matching is stricter: name normalization uses ASCII letters/digits
+  only, and pairing falls back to the exact folder id, then a unique
+  versionCode. Ambiguous names never pair.
+- The "Installed first" sorting groups rows as installed repo modules,
+  third-party modules, then everything else — each group alphabetically.
+- Long module names are ellipsized so the status chips (active/disabled,
+  third-party, update) stay visible on the card.
+
+### Fixed
+
+- Settings accent-color swatches and switches (Material You, widget accent,
+  module-update notifications) now expose accessible names and selection state
+  for screen readers.
+
 ## [0.1.16] - 2026-12-11
 
 ### Added
