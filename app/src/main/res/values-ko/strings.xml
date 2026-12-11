@@ -101,7 +101,7 @@
     <string name="settings_language_system">시스템 기본값</string>
     <string name="settings_widget_accent">위젯 액센트 배경</string>
     <string name="settings_widget_accent_sub">배너 대신 액센트 색상을 위젯 배경으로 사용합니다.</string>
-    <string name="tile_label">ZAMR 업데이트</string>
+    <string name="settings_recent_modules">최근 본 모듈</string><string name="settings_recent_modules_sub">Repo 탭에 최근 본 모듈 행을 표시합니다.</string><string name="tile_label">ZAMR 업데이트</string>
     <string name="tile_subtitle_updates">%1$d개 모듈 업데이트</string>
     <string name="tile_subtitle_uptodate">최신 상태</string>
     <string name="tile_subtitle_offline">오프라인</string>

@@ -208,6 +208,8 @@ data class UiState(
     val widgetAccentBackground: Boolean = false,
     // Recently viewed module ids (most recent first, max 10)
     val recentModules: List<String> = emptyList(),
+    // Show the recently viewed row in the repo tab (Settings toggle)
+    val recentModulesEnabled: Boolean = true,
     // Post-update "What's new" dialog (populated once after an update)
     val whatsNewVersion: String = "",
     val whatsNewNotes: String = "",
@@ -294,6 +296,10 @@ class MainViewModel : ViewModel() {
                     _state.value = _state.value.copy(recentModules = parsed)
                 }
             }
+            val savedRecentEnabled = prefs.getBoolean(KEY_RECENT_MODULES_ENABLED, true)
+            if (savedRecentEnabled != _state.value.recentModulesEnabled) {
+                _state.value = _state.value.copy(recentModulesEnabled = savedRecentEnabled)
+            }
             // Detect a completed app update and offer the changelog once.
             val knownVersion = prefs.getString(KEY_KNOWN_VERSION, null)
             if (knownVersion != BuildConfig.VERSION_NAME) {
@@ -346,6 +352,15 @@ class MainViewModel : ViewModel() {
         _state.value = _state.value.copy(recentModules = updated)
         appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             ?.edit()?.putString(KEY_RECENT_MODULES, updated.joinToString("|"))?.apply()
+    }
+
+    /** Toggles the recently viewed modules row in the repo tab. */
+    fun setRecentModulesEnabled(enabled: Boolean) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean(KEY_RECENT_MODULES_ENABLED, enabled)?.apply()
+        if (_state.value.recentModulesEnabled != enabled) {
+            _state.value = _state.value.copy(recentModulesEnabled = enabled)
+        }
     }
 
     init {
@@ -1182,6 +1197,7 @@ class MainViewModel : ViewModel() {
                     .put("language", prefs.getString(KEY_LANGUAGE, null) ?: "system")
                     .put("moduleUpdateNotifications", prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true))
                     .put("widgetAccentBackground", prefs.getBoolean(KEY_WIDGET_ACCENT, false))
+                    .put("recentModulesEnabled", prefs.getBoolean(KEY_RECENT_MODULES_ENABLED, true))
                     .toString(2)
             }
             val ok = withContext(Dispatchers.IO) {
@@ -1221,6 +1237,7 @@ class MainViewModel : ViewModel() {
                 obj.optString("language").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_LANGUAGE, it) }
                 if (obj.has("moduleUpdateNotifications")) editor.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, obj.optBoolean("moduleUpdateNotifications"))
                 if (obj.has("widgetAccentBackground")) editor.putBoolean(KEY_WIDGET_ACCENT, obj.optBoolean("widgetAccentBackground"))
+                if (obj.has("recentModulesEnabled")) editor.putBoolean(KEY_RECENT_MODULES_ENABLED, obj.optBoolean("recentModulesEnabled"))
                 editor.apply()
 
                 val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -1234,6 +1251,7 @@ class MainViewModel : ViewModel() {
                     language = prefs.getString(KEY_LANGUAGE, null) ?: "system",
                     moduleUpdateNotifications = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true),
                     widgetAccentBackground = prefs.getBoolean(KEY_WIDGET_ACCENT, false),
+                    recentModulesEnabled = prefs.getBoolean(KEY_RECENT_MODULES_ENABLED, true),
                     snackbar = str(R.string.vm_settings_imported),
                 )
             } catch (e: Exception) {
@@ -1726,6 +1744,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
         private const val KEY_WIDGET_ACCENT = "widget_accent_background"
         private const val KEY_RECENT_MODULES = "recent_modules"
+        private const val KEY_RECENT_MODULES_ENABLED = "recent_modules_enabled"
         private const val MAX_RECENT_MODULES = 10
         private const val KEY_KNOWN_VERSION = "known_version"
         private const val KEY_PENDING_CHANGELOG_VERSION = "pending_changelog_version"

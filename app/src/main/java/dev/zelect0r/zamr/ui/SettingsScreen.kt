@@ -293,6 +293,22 @@ fun SettingsScreen(vm: MainViewModel) {
             )
         }
 
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_recent_modules), fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.settings_recent_modules_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = state.recentModulesEnabled,
+                onCheckedChange = { vm.setRecentModulesEnabled(it) },
+                modifier = Modifier.semantics { contentDescription = appContext.getString(R.string.settings_recent_modules) },
+            )
+        }
+
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
         // Tools: logs + safe mode

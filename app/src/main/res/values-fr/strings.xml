@@ -101,7 +101,7 @@
     <string name="settings_language_system">Par défaut du système</string>
     <string name="settings_widget_accent">Fond de widget accentué</string>
     <string name="settings_widget_accent_sub">Utiliser la couleur d\'accent comme fond du widget au lieu de la bannière.</string>
-    <string name="tile_label">Mises à jour ZAMR</string>
+    <string name="settings_recent_modules">Modules récemment consultés</string><string name="settings_recent_modules_sub">Affiche la rangée des modules consultés récemment dans l\'onglet Repo.</string><string name="tile_label">Mises à jour ZAMR</string>
     <string name="tile_subtitle_updates">%1$d mise(s) à jour de module</string>
     <string name="tile_subtitle_uptodate">À jour</string>
     <string name="tile_subtitle_offline">Hors ligne</string>

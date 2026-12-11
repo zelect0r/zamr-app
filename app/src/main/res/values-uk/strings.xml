@@ -101,7 +101,7 @@
     <string name="settings_language_system">Системна за замовчуванням</string>
     <string name="settings_widget_accent">Акцентний фон віджету</string>
     <string name="settings_widget_accent_sub">Використовувати акцентний колір як фон віджету замість банера.</string>
-    <string name="tile_label">Оновлення ZAMR</string>
+    <string name="settings_recent_modules">Нещодавно переглянуті модулі</string><string name="settings_recent_modules_sub">Показує рядок нещодавно переглянутих модулів на вкладці Repo.</string><string name="tile_label">Оновлення ZAMR</string>
     <string name="tile_subtitle_updates">%1$d оновлення модуля</string>
     <string name="tile_subtitle_uptodate">Актуально</string>
     <string name="tile_subtitle_offline">Офлайн</string>

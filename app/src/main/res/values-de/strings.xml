@@ -101,7 +101,7 @@
     <string name="settings_language_system">Systemstandard</string>
     <string name="settings_widget_accent">Widget-Akzentfarbe</string>
     <string name="settings_widget_accent_sub">Akzentfarbe als Widget-Hintergrund statt des Banners verwenden.</string>
-    <string name="tile_label">ZAMR-Updates</string>
+    <string name="settings_recent_modules">Zuletzt angesehene Module</string><string name="settings_recent_modules_sub">Zeigt die zuletzt angesehenen Module im Repo-Tab an.</string><string name="tile_label">ZAMR-Updates</string>
     <string name="tile_subtitle_updates">%1$d Modul-Update(s)</string>
     <string name="tile_subtitle_uptodate">Auf dem neuesten Stand</string>
     <string name="tile_subtitle_offline">Offline</string>

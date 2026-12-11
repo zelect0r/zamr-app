@@ -101,7 +101,7 @@
     <string name="settings_language_system">系统默认</string>
     <string name="settings_widget_accent">小组件强调色背景</string>
     <string name="settings_widget_accent_sub">使用强调色作为小组件背景，而非横幅。</string>
-    <string name="tile_label">ZAMR 更新</string>
+    <string name="settings_recent_modules">最近查看的模块</string><string name="settings_recent_modules_sub">在 Repo 标签页中显示最近查看的模块行。</string><string name="tile_label">ZAMR 更新</string>
     <string name="tile_subtitle_updates">%1$d 个模块更新</string>
     <string name="tile_subtitle_uptodate">已是最新</string>
     <string name="tile_subtitle_offline">离线</string>

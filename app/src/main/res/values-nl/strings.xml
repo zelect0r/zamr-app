@@ -101,7 +101,7 @@
     <string name="settings_language_system">Systeemstandaard</string>
     <string name="settings_widget_accent">Widget-achtergrond met accentkleur</string>
     <string name="settings_widget_accent_sub">Gebruik de accentkleur als widget-achtergrond in plaats van de banner.</string>
-    <string name="tile_label">ZAMR-updates</string>
+    <string name="settings_recent_modules">Recent bekeken modules</string><string name="settings_recent_modules_sub">Toont de rij recent bekeken modules in het tabblad Repo.</string><string name="tile_label">ZAMR-updates</string>
     <string name="tile_subtitle_updates">%1$d module-update(s)</string>
     <string name="tile_subtitle_uptodate">Actueel</string>
     <string name="tile_subtitle_offline">Offline</string>

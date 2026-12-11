@@ -101,7 +101,7 @@
     <string name="settings_language_system">Default sistem</string>
     <string name="settings_widget_accent">Latar belakang aksen widget</string>
     <string name="settings_widget_accent_sub">Gunakan warna aksen sebagai latar belakang widget, bukan spanduk.</string>
-    <string name="tile_label">Pembaruan ZAMR</string>
+    <string name="settings_recent_modules">Modul yang baru dilihat</string><string name="settings_recent_modules_sub">Menampilkan baris modul yang baru dilihat di tab Repo.</string><string name="tile_label">Pembaruan ZAMR</string>
     <string name="tile_subtitle_updates">%1$d pembaruan modul</string>
     <string name="tile_subtitle_uptodate">Terbaru</string>
     <string name="tile_subtitle_offline">Offline</string>

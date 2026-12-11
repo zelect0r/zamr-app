@@ -101,7 +101,7 @@
     <string name="settings_language_system">الإعداد الافتراضي للنظام</string>
     <string name="settings_widget_accent">خلفية الودجيت بلون مميز</string>
     <string name="settings_widget_accent_sub">استخدم لون التمييز كخلفية للودجيت بدلاً من اللافتة.</string>
-    <string name="tile_label">تحديثات ZAMR</string>
+    <string name="settings_recent_modules">الوحدات التي تم عرضها مؤخرًا</string><string name="settings_recent_modules_sub">يعرض صف الوحدات التي تم عرضها مؤخرًا في علامة التبويب Repo.</string><string name="tile_label">تحديثات ZAMR</string>
     <string name="tile_subtitle_updates">%1$d تحديث وحدة</string>
     <string name="tile_subtitle_uptodate">محدّث</string>
     <string name="tile_subtitle_offline">غير متصل</string>

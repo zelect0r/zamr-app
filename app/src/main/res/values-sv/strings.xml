@@ -101,7 +101,7 @@
     <string name="settings_language_system">Systemstandard</string>
     <string name="settings_widget_accent">Widget med accentbakgrund</string>
     <string name="settings_widget_accent_sub">Använd accentfärgen som widget-bakgrund istället för banner.</string>
-    <string name="tile_label">ZAMR-uppdateringar</string>
+    <string name="settings_recent_modules">Senast visade moduler</string><string name="settings_recent_modules_sub">Visar raden med senast visade moduler på Repo-fliken.</string><string name="tile_label">ZAMR-uppdateringar</string>
     <string name="tile_subtitle_updates">%1$d modul-uppdatering(ar)</string>
     <string name="tile_subtitle_uptodate">Uppdaterad</string>
     <string name="tile_subtitle_offline">Offline</string>

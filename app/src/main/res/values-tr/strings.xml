@@ -101,7 +101,7 @@
     <string name="settings_language_system">Sistem varsayılanı</string>
     <string name="settings_widget_accent">Widget vurgu arka planı</string>
     <string name="settings_widget_accent_sub">Afiş yerine vurgu rengini widget arka planı olarak kullan.</string>
-    <string name="tile_label">ZAMR güncellemeleri</string>
+    <string name="settings_recent_modules">Son görüntülenen modüller</string><string name="settings_recent_modules_sub">Repo sekmesinde son görüntülenen modüller satırını gösterir.</string><string name="tile_label">ZAMR güncellemeleri</string>
     <string name="tile_subtitle_updates">%1$d modül güncellemesi</string>
     <string name="tile_subtitle_uptodate">Güncel</string>
     <string name="tile_subtitle_offline">Çevrimdışı</string>

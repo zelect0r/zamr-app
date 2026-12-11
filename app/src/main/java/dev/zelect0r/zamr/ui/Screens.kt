@@ -431,7 +431,7 @@ fun MainTabs(
                     }
                 }
             }
-            if (tab == MainTab.REPO && state.recentModules.isNotEmpty()) {
+            if (tab == MainTab.REPO && state.recentModulesEnabled && state.recentModules.isNotEmpty()) {
                 val recentRows = state.recentModules.mapNotNull { id -> repoRows.firstOrNull { it.id == id } }
                 if (recentRows.isNotEmpty()) {
                     Row(

@@ -103,6 +103,8 @@
     <string name="settings_language_system">System default</string>
     <string name="settings_widget_accent">Widget accent background</string>
     <string name="settings_widget_accent_sub">Use the accent color as the widget background instead of the banner.</string>
+    <string name="settings_recent_modules">Recently viewed modules</string>
+    <string name="settings_recent_modules_sub">Show the recently viewed row in the repo tab.</string>
     <string name="tile_label">ZAMR updates</string>
     <string name="tile_subtitle_updates">%1$d module update(s)</string>
     <string name="tile_subtitle_uptodate">Up to date</string>
