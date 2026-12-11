@@ -1458,7 +1458,7 @@ class MainViewModel : ViewModel() {
             conn.connectTimeout = 20000
             conn.readTimeout = 30000
             conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", "ZAMR-App")
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
             val code = conn.responseCode
             if (code !in 200..299) return OpResult.Failure("Download failed (HTTP $code)")
             val total = conn.contentLengthLong
@@ -1503,6 +1503,7 @@ class MainViewModel : ViewModel() {
             conn.connectTimeout = 15000
             conn.readTimeout = 20000
             conn.instanceFollowRedirects = true
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
             if (conn.responseCode !in 200..299 || !CertPinner.verify(conn)) {
                 conn.disconnect()
                 return@withContext null
@@ -1526,6 +1527,7 @@ class MainViewModel : ViewModel() {
             conn.connectTimeout = 20000
             conn.readTimeout = 30000
             conn.instanceFollowRedirects = true
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
             val code = conn.responseCode
             if (code !in 200..299) {
                 conn.disconnect()

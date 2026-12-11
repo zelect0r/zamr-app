@@ -153,8 +153,8 @@ private fun renderParagraph(
         Text(inlineText(node, codeColor, linkColor))
         return
     }
-    // Paragraphs containing images are split around the image nodes so the
-    // bitmap can be rendered inline instead of the "[image]" placeholder.
+    // Paragraphs are flattened so images render inline no matter how deeply
+    // they are nested (links, emphasis ...). Formatting wrappers are dropped.
     var buffer = AnnotatedString.Builder()
     @Composable
     fun flush() {
@@ -163,12 +163,17 @@ private fun renderParagraph(
             buffer = AnnotatedString.Builder()
         }
     }
-    for (child in children) {
-        if (child is Image) {
-            flush()
-            MarkdownImage(child.destination, baseUrl)
-        } else {
-            buffer.appendInline(child, codeColor, linkColor)
+    val stack = ArrayDeque<Node>()
+    stack.addAll(children.reversed())
+    while (stack.isNotEmpty()) {
+        when (val n = stack.removeLast()) {
+            is Image -> {
+                flush()
+                MarkdownImage(n.destination, baseUrl)
+            }
+            is Text -> buffer.append(n.literal)
+            is SoftLineBreak, is HardLineBreak -> buffer.append("\n")
+            else -> stack.addAll(n.childNodes().reversed())
         }
     }
     flush()
@@ -191,6 +196,7 @@ private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = M
             withContext(Dispatchers.IO) {
                 val conn = URL(absUrl).openConnection() as HttpURLConnection
                 conn.instanceFollowRedirects = true
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
                 conn.connectTimeout = 15_000
                 conn.readTimeout = 20_000
                 if (conn.responseCode in 200..299 && CertPinner.verify(conn)) {
@@ -309,7 +315,7 @@ private fun AnnotatedString.Builder.appendInline(
         ) {
             node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
         }
-        is Image -> append("[image]")
+        is Image -> Unit // nested images are rendered by the paragraph flattener
         is SoftLineBreak, is HardLineBreak -> append("\n")
         else -> node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
     }

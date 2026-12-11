@@ -489,6 +489,7 @@ private fun ScreenshotDialog(shots: List<String>, initialIndex: Int, onDismiss: 
                         withContext(Dispatchers.IO) {
                             val conn = URL(url).openConnection() as HttpURLConnection
                             conn.instanceFollowRedirects = true
+                            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
                             conn.connectTimeout = 15_000
                             conn.readTimeout = 20_000
                             if (conn.responseCode in 200..299 && CertPinner.verify(conn)) {
