@@ -99,6 +99,8 @@
     <string name="settings_material_you_requires12">Krever Android 12 eller nyere.</string>
     <string name="settings_language">Språk</string>
     <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_widget_accent">Widget med aksentbakgrunn</string>
+    <string name="settings_widget_accent_sub">Bruk aksentfargen som widget-bakgrunn i stedet for banneret.</string>
     <string name="tile_label">ZAMR-oppdateringer</string>
     <string name="tile_subtitle_updates">%1$d modul-oppdatering(er)</string>
     <string name="tile_subtitle_uptodate">Oppdatert</string>

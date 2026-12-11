@@ -99,6 +99,8 @@
     <string name="settings_material_you_requires12">Memerlukan Android 12 atau lebih baru.</string>
     <string name="settings_language">Bahasa</string>
     <string name="settings_language_system">Default sistem</string>
+    <string name="settings_widget_accent">Latar belakang aksen widget</string>
+    <string name="settings_widget_accent_sub">Gunakan warna aksen sebagai latar belakang widget, bukan spanduk.</string>
     <string name="tile_label">Pembaruan ZAMR</string>
     <string name="tile_subtitle_updates">%1$d pembaruan modul</string>
     <string name="tile_subtitle_uptodate">Terbaru</string>

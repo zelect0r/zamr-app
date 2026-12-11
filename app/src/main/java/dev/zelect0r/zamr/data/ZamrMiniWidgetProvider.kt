@@ -37,6 +37,14 @@ class ZamrMiniWidgetProvider : ZamrWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         views.setOnClickPendingIntent(R.id.widget_mini_root, pi)
+        applyAccentIfEnabled(
+            context,
+            views,
+            rootId = R.id.widget_mini_root,
+            bannerId = R.id.widget_mini_banner,
+            countIds = listOf(R.id.widget_mini_count),
+            iconIds = listOf(R.id.widget_mini_icon),
+        )
         return views
     }
 }

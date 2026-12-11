@@ -99,6 +99,8 @@
     <string name="settings_material_you_requires12">Requer Android 12 ou superior.</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_system">Padrão do sistema</string>
+    <string name="settings_widget_accent">Fundo com cor de destaque do widget</string>
+    <string name="settings_widget_accent_sub">Usar a cor de destaque como fundo do widget em vez do banner.</string>
     <string name="tile_label">Atualizações ZAMR</string>
     <string name="tile_subtitle_updates">%1$d atualização(ões) de módulo</string>
     <string name="tile_subtitle_uptodate">Atualizado</string>

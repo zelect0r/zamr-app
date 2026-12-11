@@ -99,6 +99,8 @@
     <string name="settings_material_you_requires12">Потрібен Android 12 або новіший.</string>
     <string name="settings_language">Мова</string>
     <string name="settings_language_system">Системна за замовчуванням</string>
+    <string name="settings_widget_accent">Акцентний фон віджету</string>
+    <string name="settings_widget_accent_sub">Використовувати акцентний колір як фон віджету замість банера.</string>
     <string name="tile_label">Оновлення ZAMR</string>
     <string name="tile_subtitle_updates">%1$d оновлення модуля</string>
     <string name="tile_subtitle_uptodate">Актуально</string>

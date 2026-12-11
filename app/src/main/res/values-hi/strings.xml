@@ -99,6 +99,8 @@
     <string name="settings_material_you_requires12">Android 12 या नया आवश्यक है।</string>
     <string name="settings_language">भाषा</string>
     <string name="settings_language_system">सिस्टम डिफ़ॉल्ट</string>
+    <string name="settings_widget_accent">विजेट एक्सेंट पृष्ठभूमि</string>
+    <string name="settings_widget_accent_sub">बैनर के बजाय एक्सेंट रंग को विजेट पृष्ठभूमि के रूप में उपयोग करें।</string>
     <string name="tile_label">ZAMR अपडेट</string>
     <string name="tile_subtitle_updates">%1$d मॉड्यूल अपडेट</string>
     <string name="tile_subtitle_uptodate">अप टू डेट</string>

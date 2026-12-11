@@ -251,6 +251,7 @@ fun SettingsScreen(vm: MainViewModel) {
                         },
                     )
                     listOf(
+                        "en",
                         "de", "fr", "es", "it", "pt", "nl", "pl", "cs", "tr", "ru", "uk",
                         "da", "no", "fi", "sv", "el", "ar", "hi", "ja", "ko", "zh", "in",
                     ).forEach { code ->
@@ -266,6 +267,21 @@ fun SettingsScreen(vm: MainViewModel) {
                     }
                 }
             }
+        }
+
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_widget_accent), fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.settings_widget_accent_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = state.widgetAccentBackground,
+                onCheckedChange = { vm.setWidgetAccentBackground(it) },
+            )
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)

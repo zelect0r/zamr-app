@@ -99,6 +99,8 @@
     <string name="settings_material_you_requires12">Vyžaduje Android 12 nebo novější.</string>
     <string name="settings_language">Jazyk</string>
     <string name="settings_language_system">Výchozí systém</string>
+    <string name="settings_widget_accent">Akcentové pozadí widgetu</string>
+    <string name="settings_widget_accent_sub">Použít akcentovou barvu jako pozadí widgetu místo banneru.</string>
     <string name="tile_label">Aktualizace ZAMR</string>
     <string name="tile_subtitle_updates">%1$d aktualizace modulu</string>
     <string name="tile_subtitle_uptodate">Aktuální</string>

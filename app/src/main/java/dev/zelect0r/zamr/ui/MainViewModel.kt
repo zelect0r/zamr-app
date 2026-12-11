@@ -38,6 +38,7 @@ import dev.zelect0r.zamr.data.Su
 import dev.zelect0r.zamr.data.UpdateWorker
 import dev.zelect0r.zamr.data.WebUiServer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -144,6 +145,8 @@ data class UiState(
     val updateDownloadedSha256: String? = null,
     // Background module-update notifications (Settings toggle)
     val moduleUpdateNotifications: Boolean = true,
+    // Use the accent color as the widget background (Settings toggle)
+    val widgetAccentBackground: Boolean = false,
     // Post-update "What's new" dialog (populated once after an update)
     val whatsNewVersion: String = "",
     val whatsNewNotes: String = "",
@@ -263,6 +266,10 @@ class MainViewModel : ViewModel() {
             if (savedModuleNotifs != _state.value.moduleUpdateNotifications) {
                 _state.value = _state.value.copy(moduleUpdateNotifications = savedModuleNotifs)
             }
+            val savedWidgetAccent = prefs.getBoolean(KEY_WIDGET_ACCENT, false)
+            if (savedWidgetAccent != _state.value.widgetAccentBackground) {
+                _state.value = _state.value.copy(widgetAccentBackground = savedWidgetAccent)
+            }
             // Detect a completed app update and offer the changelog once.
             val knownVersion = prefs.getString(KEY_KNOWN_VERSION, null)
             if (knownVersion != BuildConfig.VERSION_NAME) {
@@ -295,6 +302,15 @@ class MainViewModel : ViewModel() {
             ?.edit()?.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, enabled)?.apply()
         if (_state.value.moduleUpdateNotifications != enabled) {
             _state.value = _state.value.copy(moduleUpdateNotifications = enabled)
+        }
+    }
+
+    /** Toggles the accent-colored widget background. */
+    fun setWidgetAccentBackground(enabled: Boolean) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean(KEY_WIDGET_ACCENT, enabled)?.apply()
+        if (_state.value.widgetAccentBackground != enabled) {
+            _state.value = _state.value.copy(widgetAccentBackground = enabled)
         }
     }
 
@@ -627,20 +643,29 @@ class MainViewModel : ViewModel() {
                 setModuleProgress(moduleId, 1f, installing = true)
                 val zip = dl.value
                 val expectedSha = version.sha256
-                if (expectedSha != null && !Hashes.matches(zip, expectedSha)) {
+                val shaOk = if (expectedSha != null) {
+                    withContext(Dispatchers.IO) { Hashes.matches(zip, expectedSha) }
+                } else {
+                    true
+                }
+                if (!shaOk) {
                     zip.delete()
                     setModuleProgress(moduleId, null, installing = false)
                     return "SHA-256 verification failed for $moduleId."
                 }
-                val report = ModuleCompatibility.check(
-                    module = module,
-                    zipInfo = ModuleCompatibility.inspectZip(zip),
-                    sdkInt = Build.VERSION.SDK_INT,
-                    abis = Build.SUPPORTED_ABIS.toList(),
-                    installedIds = _state.value.installed.map { it.id }.toSet(),
-                    manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN,
-                    managerVersion = _state.value.rootStatus?.managerVersion,
-                )
+                // Hashing and ZIP inspection can take a long time for large
+                // modules; keep them off the main thread to avoid ANRs.
+                val report = withContext(Dispatchers.IO) {
+                    ModuleCompatibility.check(
+                        module = module,
+                        zipInfo = ModuleCompatibility.inspectZip(zip),
+                        sdkInt = Build.VERSION.SDK_INT,
+                        abis = Build.SUPPORTED_ABIS.toList(),
+                        installedIds = _state.value.installed.map { it.id }.toSet(),
+                        manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN,
+                        managerVersion = _state.value.rootStatus?.managerVersion,
+                    )
+                }
                 if (!report.ok) {
                     zip.delete()
                     setModuleProgress(moduleId, null, installing = false)
@@ -1106,6 +1131,7 @@ class MainViewModel : ViewModel() {
                     .put("dynamicColor", prefs.getBoolean(KEY_DYNAMIC_COLOR, false))
                     .put("language", prefs.getString(KEY_LANGUAGE, null) ?: "system")
                     .put("moduleUpdateNotifications", prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true))
+                    .put("widgetAccentBackground", prefs.getBoolean(KEY_WIDGET_ACCENT, false))
                     .toString(2)
             }
             val ok = withContext(Dispatchers.IO) {
@@ -1144,6 +1170,7 @@ class MainViewModel : ViewModel() {
                 if (obj.has("dynamicColor")) editor.putBoolean(KEY_DYNAMIC_COLOR, obj.optBoolean("dynamicColor"))
                 obj.optString("language").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_LANGUAGE, it) }
                 if (obj.has("moduleUpdateNotifications")) editor.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, obj.optBoolean("moduleUpdateNotifications"))
+                if (obj.has("widgetAccentBackground")) editor.putBoolean(KEY_WIDGET_ACCENT, obj.optBoolean("widgetAccentBackground"))
                 editor.apply()
 
                 val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -1156,6 +1183,7 @@ class MainViewModel : ViewModel() {
                     dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, false),
                     language = prefs.getString(KEY_LANGUAGE, null) ?: "system",
                     moduleUpdateNotifications = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true),
+                    widgetAccentBackground = prefs.getBoolean(KEY_WIDGET_ACCENT, false),
                     snackbar = str(R.string.vm_settings_imported),
                 )
             } catch (e: Exception) {
@@ -1365,8 +1393,10 @@ class MainViewModel : ViewModel() {
             when (result) {
                 is OpResult.Success -> {
                     val apk = result.value
-                    val hashOk = release.sha256 == null || Hashes.matches(apk, release.sha256)
-                    val signerOk = hashOk && ApkVerifier.hasSameSigner(ctx, apk.path)
+                    val hashOk = release.sha256 == null ||
+                        withContext(Dispatchers.IO) { Hashes.matches(apk, release.sha256) }
+                    val signerOk = hashOk &&
+                        withContext(Dispatchers.IO) { ApkVerifier.hasSameSigner(ctx, apk.path) }
                     if (!hashOk || !signerOk) {
                         apk.delete()
                         _state.value = _state.value.copy(
@@ -1405,9 +1435,11 @@ class MainViewModel : ViewModel() {
         val file = _state.value.updateDownloadedFile?.takeIf { it.exists() } ?: return
         // Re-check the cached APK: guards against tampering and truncated files.
         val expectedSha = _state.value.updateDownloadedSha256
-        if ((expectedSha != null && !Hashes.matches(file, expectedSha)) ||
-            !ApkVerifier.hasSameSigner(ctx, file.path)
-        ) {
+        val verifyOk = runBlocking(Dispatchers.IO) {
+            val shaOk = expectedSha == null || Hashes.matches(file, expectedSha)
+            shaOk && ApkVerifier.hasSameSigner(ctx, file.path)
+        }
+        if (!verifyOk) {
             file.delete()
             _state.value = _state.value.copy(
                 updateDownloadedFile = null,
@@ -1640,6 +1672,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
         private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
+        private const val KEY_WIDGET_ACCENT = "widget_accent_background"
         private const val KEY_KNOWN_VERSION = "known_version"
         private const val KEY_PENDING_CHANGELOG_VERSION = "pending_changelog_version"
         private const val KEY_PENDING_CHANGELOG_NOTES = "pending_changelog_notes"

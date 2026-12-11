@@ -105,6 +105,9 @@ private val amoledSchemes: List<ColorScheme> = THEMES.map { amoledSchemeFor(it.p
 /** Returns the (dark) color scheme of the given theme index (clamped). */
 fun themeScheme(index: Int): ColorScheme = darkSchemes.getOrElse(index) { darkSchemes[0] }
 
+/** Returns the accent (primary) color of the given theme index (clamped). */
+fun themePrimary(index: Int): Color = THEMES.getOrElse(index) { THEMES[0] }.primary
+
 @Composable
 fun ZamrTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,

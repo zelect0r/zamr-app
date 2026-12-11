@@ -31,6 +31,7 @@
             android:orientation="vertical">
 
             <ImageView
+                android:id="@+id/widget_icon_repo"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:contentDescription="@string/tab_repo"
@@ -59,6 +60,7 @@
             android:orientation="vertical">
 
             <ImageView
+                android:id="@+id/widget_icon_installed"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:contentDescription="@string/tab_installed"
@@ -87,6 +89,7 @@
             android:orientation="vertical">
 
             <ImageView
+                android:id="@+id/widget_icon_updates"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:contentDescription="@string/tab_updates"
