@@ -1,6 +1,6 @@
 # ZAMR · Module Manager
 
-![](./assets/banner.webp)
+![](./assets/zelect0r-banner.webp)
 
 The companion app for the [**zamr**](https://github.com/zelect0r/zamr) module repository:
 manage your Android root modules directly from your phone.
