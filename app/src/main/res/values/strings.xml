@@ -112,6 +112,10 @@
     <string name="settings_module_logs">Module logs</string>
     <string name="settings_export_list">Export list</string>
     <string name="settings_backup_modules">Backup modules</string>
+    <string name="settings_restore_modules">Restore backup</string>
+    <string name="settings_restore_question">Restore modules?</string>
+    <string name="settings_restore_text">The selected backup will overwrite the installed modules under /data/adb/modules. A reboot is required afterwards.</string>
+    <string name="settings_restore_confirm">Restore</string>
     <string name="settings_export_settings">Export settings</string>
     <string name="settings_import_settings">Import settings</string>
     <string name="settings_safe_mode_btn">Safe mode · disable all modules</string>
@@ -167,6 +171,8 @@
     <string name="vm_backup_failed">Backup failed: %1$s</string>
     <string name="vm_backup_saved">Backup saved (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Could not write the backup file.</string>
+    <string name="vm_backup_restored">Backup restored. A reboot is required.</string>
+    <string name="vm_backup_restore_failed">Could not restore backup.</string>
     <string name="vm_settings_exported">Settings exported.</string>
     <string name="vm_settings_export_failed">Could not export settings: %1$s</string>
     <string name="vm_settings_imported">Settings imported.</string>
@@ -262,6 +268,7 @@
     <string name="notify_channel_desc">Notifies when a new ZAMR version is available.</string>
     <string name="notify_module_title">%1$d module updates available</string>
     <string name="notify_module_text">Tap to open ZAMR and see the updated modules.</string>
+    <string name="notify_update_now">Update now</string>
     <string name="notify_module_channel">Module updates</string>
     <string name="notify_module_channel_desc">Notifies when repository module updates are available.</string>
     <string name="settings_module_update_notif">Module update notifications</string>

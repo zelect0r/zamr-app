@@ -94,6 +94,16 @@ fun SettingsScreen(vm: MainViewModel) {
     val settingsImportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let { vm.importSettings(it) } }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
+    var confirmRestore by remember { mutableStateOf(false) }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            pendingRestoreUri = uri
+            confirmRestore = true
+        }
+    }
     var confirmSafeMode by remember { mutableStateOf(false) }
     val dateStamp = remember { SimpleDateFormat("yyyyMMdd", Locale.getDefault()).format(Date()) }
 
@@ -285,6 +295,11 @@ fun SettingsScreen(vm: MainViewModel) {
                 Icon(Icons.Default.Archive, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_backup_modules))
+            }
+            OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/gzip")) }) {
+                Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_restore_modules))
             }
         }
         FlowRow(
@@ -542,6 +557,22 @@ fun SettingsScreen(vm: MainViewModel) {
                     .padding(4.dp),
             )
         }
+    }
+
+    if (confirmRestore) {
+        AlertDialog(
+            onDismissRequest = { confirmRestore = false },
+            title = { Text(stringResource(R.string.settings_restore_question)) },
+            text = { Text(stringResource(R.string.settings_restore_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRestore = false
+                    pendingRestoreUri?.let { vm.restoreBackup(it) }
+                    pendingRestoreUri = null
+                }) { Text(stringResource(R.string.settings_restore_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRestore = false }) { Text(stringResource(R.string.common_cancel)) } },
+        )
     }
 
     if (confirmSafeMode) {

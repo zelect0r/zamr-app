@@ -82,6 +82,9 @@ class MainActivity : ComponentActivity() {
             "installed" -> vm.selectTab(MainTab.INSTALLED)
             "updates" -> vm.selectTab(MainTab.UPDATES)
         }
+        if (intent?.getBooleanExtra(UpdateWorker.EXTRA_AUTO_UPDATE_ALL, false) == true) {
+            vm.autoUpdateAll()
+        }
         UpdateWorker.ensureChannel(this, description = getString(R.string.notify_channel_desc))
         UpdateWorker.ensureChannel(this, UpdateWorker.MODULE_CHANNEL_ID, "Module updates", getString(R.string.notify_module_channel_desc))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

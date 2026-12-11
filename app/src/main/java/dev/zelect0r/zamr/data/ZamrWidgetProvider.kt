@@ -17,7 +17,7 @@ import kotlinx.coroutines.runBlocking
  * Home-screen widget showing the module update status. The background is
  * intentionally transparent — the launcher applies its own shaping.
  */
-class ZamrWidgetProvider : AppWidgetProvider() {
+open class ZamrWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(
         context: Context,
@@ -38,7 +38,7 @@ class ZamrWidgetProvider : AppWidgetProvider() {
         ids.forEach { mgr.updateAppWidget(it, buildViews(context, status)) }
     }
 
-    private fun buildViews(context: Context, status: WidgetStatus): RemoteViews {
+    protected open fun buildViews(context: Context, status: WidgetStatus): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_zamr)
         views.setTextViewText(R.id.widget_count_repo, status.repoCount.toString())
         views.setTextViewText(R.id.widget_count_installed, status.installedCount.toString())
@@ -59,7 +59,7 @@ class ZamrWidgetProvider : AppWidgetProvider() {
         )
     }
 
-    private fun readStatus(context: Context): WidgetStatus {
+    protected open fun readStatus(context: Context): WidgetStatus {
         val prefs = context.getSharedPreferences("zamr_prefs", Context.MODE_PRIVATE)
         val baseUrl = prefs.getString("repo_base_url", DEFAULT_REPO_URL) ?: DEFAULT_REPO_URL
         val cache = File(context.cacheDir, "repo_index.json")
@@ -83,7 +83,7 @@ class ZamrWidgetProvider : AppWidgetProvider() {
         )
     }
 
-    private data class WidgetStatus(
+    data class WidgetStatus(
         val online: Boolean,
         val repoCount: Int = 0,
         val installedCount: Int = 0,

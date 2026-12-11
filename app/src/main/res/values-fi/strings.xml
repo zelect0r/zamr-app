@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Moduulilokit</string>
     <string name="settings_export_list">Vie lista</string>
     <string name="settings_backup_modules">Varmuuskopioi moduulit</string>
+    <string name="settings_restore_modules">Palauta varmuuskopio</string>
+    <string name="settings_restore_question">Palautetaanko moduulit?</string>
+    <string name="settings_restore_text">Valittu varmuuskopio korvaa asennetut moduulit hakemistossa /data/adb/modules. Sen jälkeen vaaditaan uudelleenkäynnistys.</string>
+    <string name="settings_restore_confirm">Palauta</string>
     <string name="settings_export_settings">Vie asetukset</string>
     <string name="settings_import_settings">Tuo asetukset</string>
     <string name="settings_safe_mode_btn">Turvatila · poista kaikki moduulit käytöstä</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Varmuuskopiointi epäonnistui: %1$s</string>
     <string name="vm_backup_saved">Varmuuskopio tallennettu (%1$.1f Mt).</string>
     <string name="vm_backup_write_failed">Varmuuskopiotiedostoa ei voitu kirjoittaa.</string>
+    <string name="vm_backup_restored">Varmuuskopio palautettu. Uudelleenkäynnistys vaaditaan.</string>
+    <string name="vm_backup_restore_failed">Varmuuskopiota ei voitu palauttaa.</string>
     <string name="vm_settings_exported">Asetukset viety.</string>
     <string name="vm_settings_export_failed">Asetuksia ei voitu viedä: %1$s</string>
     <string name="vm_settings_imported">Asetukset tuotu.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Ilmoittaa, kun uusi ZAMR-versio on saatavilla.</string>
     <string name="notify_module_title">%1$d moduulipäivitystä saatavilla</string>
     <string name="notify_module_text">Napauta avataksesi ZAMR:n ja nähdäksesi päivitetyt moduulit.</string>
+    <string name="notify_update_now">Päivitä nyt</string>
     <string name="notify_module_channel">Moduulipäivitykset</string>
     <string name="notify_module_channel_desc">Ilmoittaa, kun repon moduulipäivityksiä on saatavilla.</string>
     <string name="settings_module_update_notif">Moduulipäivitysilmoitukset</string>

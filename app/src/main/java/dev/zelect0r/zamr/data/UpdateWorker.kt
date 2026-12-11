@@ -49,6 +49,10 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             checkModuleUpdates(prefs)
         }
 
+        // Keep home-screen widgets fresh even when the app is not opened (data
+        // comes from the cached/last network index).
+        ZamrWidgetProvider.updateAll(applicationContext)
+
         return Result.success()
     }
 
@@ -127,6 +131,15 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         }
 
         val pending = mainActivityPendingIntent(ctx)
+        val updateNow = PendingIntent.getActivity(
+            ctx,
+            5,
+            Intent(ctx, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                putExtra(EXTRA_AUTO_UPDATE_ALL, true)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val notification = NotificationCompat.Builder(ctx, MODULE_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(ctx.getString(R.string.notify_module_title, count))
@@ -134,6 +147,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pending)
+            .addAction(R.drawable.ic_notification, ctx.getString(R.string.notify_update_now), updateNow)
             .build()
 
         try {
@@ -158,6 +172,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     companion object {
         const val CHANNEL_ID = "zamr_updates"
         const val MODULE_CHANNEL_ID = "zamr_module_updates"
+        const val EXTRA_AUTO_UPDATE_ALL = "auto_update_all"
         private const val CHANNEL_NAME = "App updates"
         private const val MODULE_CHANNEL_NAME = "Module updates"
         private const val WORK_NAME = "zamr_update_check"

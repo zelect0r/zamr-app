@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Modulloggar</string>
     <string name="settings_export_list">Exportera lista</string>
     <string name="settings_backup_modules">Säkerhetskopiera moduler</string>
+    <string name="settings_restore_modules">Återställ säkerhetskopia</string>
+    <string name="settings_restore_question">Återställa moduler?</string>
+    <string name="settings_restore_text">Den valda säkerhetskopian skriver över de installerade modulerna under /data/adb/modules. Därefter krävs en omstart.</string>
+    <string name="settings_restore_confirm">Återställ</string>
     <string name="settings_export_settings">Exportera inställningar</string>
     <string name="settings_import_settings">Importera inställningar</string>
     <string name="settings_safe_mode_btn">Säkert läge · inaktivera alla moduler</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Säkerhetskopiering misslyckades: %1$s</string>
     <string name="vm_backup_saved">Säkerhetskopia sparad (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Kunde inte skriva säkerhetskopiefilen.</string>
+    <string name="vm_backup_restored">Säkerhetskopian återställd. En omstart krävs.</string>
+    <string name="vm_backup_restore_failed">Det gick inte att återställa säkerhetskopian.</string>
     <string name="vm_settings_exported">Inställningar exporterade.</string>
     <string name="vm_settings_export_failed">Det gick inte att exportera inställningar: %1$s</string>
     <string name="vm_settings_imported">Inställningar importerade.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Meddelar när en ny ZAMR-version är tillgänglig.</string>
     <string name="notify_module_title">%1$d moduluppdateringar tillgängliga</string>
     <string name="notify_module_text">Tryck för att öppna ZAMR och se de uppdaterade modulerna.</string>
+    <string name="notify_update_now">Uppdatera nu</string>
     <string name="notify_module_channel">Moduluppdateringar</string>
     <string name="notify_module_channel_desc">Meddelar när moduluppdateringar i repot är tillgängliga.</string>
     <string name="settings_module_update_notif">Meddelanden om moduluppdateringar</string>

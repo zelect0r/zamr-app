@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Modullogs</string>
     <string name="settings_export_list">Eksportér liste</string>
     <string name="settings_backup_modules">Sikkerhedskopier moduler</string>
+    <string name="settings_restore_modules">Gendan sikkerhedskopi</string>
+    <string name="settings_restore_question">Gendan moduler?</string>
+    <string name="settings_restore_text">Den valgte sikkerhedskopi overskriver de installerede moduler under /data/adb/modules. Bagefter kræves en genstart.</string>
+    <string name="settings_restore_confirm">Gendan</string>
     <string name="settings_export_settings">Eksportér indstillinger</string>
     <string name="settings_import_settings">Importér indstillinger</string>
     <string name="settings_safe_mode_btn">Sikker tilstand · deaktivér alle moduler</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Sikkerhedskopi mislykkedes: %1$s</string>
     <string name="vm_backup_saved">Sikkerhedskopi gemt (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Kunne ikke skrive sikkerhedskopifilen.</string>
+    <string name="vm_backup_restored">Sikkerhedskopi gendannet. En genstart er påkrævet.</string>
+    <string name="vm_backup_restore_failed">Kunne ikke gendanne sikkerhedskopien.</string>
     <string name="vm_settings_exported">Indstillinger eksporteret.</string>
     <string name="vm_settings_export_failed">Kunne ikke eksportere indstillinger: %1$s</string>
     <string name="vm_settings_imported">Indstillinger importeret.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Giver besked, når en ny ZAMR-version er tilgængelig.</string>
     <string name="notify_module_title">%1$d modulopdateringer tilgængelige</string>
     <string name="notify_module_text">Tryk for at åbne ZAMR og se de opdaterede moduler.</string>
+    <string name="notify_update_now">Opdater nu</string>
     <string name="notify_module_channel">Modulopdateringer</string>
     <string name="notify_module_channel_desc">Giver besked, når der er tilgængelige modulopdateringer i repoet.</string>
     <string name="settings_module_update_notif">Modulopdateringsbeskeder</string>

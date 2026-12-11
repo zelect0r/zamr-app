@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Journaux de modules</string>
     <string name="settings_export_list">Exporter la liste</string>
     <string name="settings_backup_modules">Sauvegarder les modules</string>
+    <string name="settings_restore_modules">Restaurer la sauvegarde</string>
+    <string name="settings_restore_question">Restaurer les modules ?</string>
+    <string name="settings_restore_text">La sauvegarde sélectionnée remplacera les modules installés sous /data/adb/modules. Un redémarrage sera nécessaire ensuite.</string>
+    <string name="settings_restore_confirm">Restaurer</string>
     <string name="settings_export_settings">Exporter les paramètres</string>
     <string name="settings_import_settings">Importer les paramètres</string>
     <string name="settings_safe_mode_btn">Mode sans échec · désactiver tous les modules</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Échec de la sauvegarde : %1$s</string>
     <string name="vm_backup_saved">Sauvegarde enregistrée (%1$.1f Mo).</string>
     <string name="vm_backup_write_failed">Impossible d\'écrire le fichier de sauvegarde.</string>
+    <string name="vm_backup_restored">Sauvegarde restaurée. Un redémarrage est requis.</string>
+    <string name="vm_backup_restore_failed">Impossible de restaurer la sauvegarde.</string>
     <string name="vm_settings_exported">Paramètres exportés.</string>
     <string name="vm_settings_export_failed">Impossible d\'exporter les paramètres : %1$s</string>
     <string name="vm_settings_imported">Paramètres importés.</string>
@@ -255,6 +261,7 @@
     <string name="notify_channel_desc">Préviens quand une nouvelle version de ZAMR est disponible.</string>
     <string name="notify_module_title">%1$d mises à jour de modules disponibles</string>
     <string name="notify_module_text">Touchez pour ouvrir ZAMR et voir les modules mis à jour.</string>
+    <string name="notify_update_now">Mettre à jour maintenant</string>
     <string name="notify_module_channel">Mises à jour de modules</string>
     <string name="notify_module_channel_desc">Préviens quand des mises à jour de modules du dépôt sont disponibles.</string>
     <string name="settings_module_update_notif">Notifications de mises à jour de modules</string>

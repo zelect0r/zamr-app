@@ -529,6 +529,25 @@ class MainViewModel : ViewModel() {
     }
 
     /** Installs (or updates) a repo module, showing progress on the module card. */
+    /** Installs every outdated module with a newer feed version. */
+    fun autoUpdateAll() {
+        viewModelScope.launch {
+            loadInstalled()
+            fetchRepo()
+            val byId = _state.value.installed.associateBy { it.id }
+            val ids = _state.value.repoModules.mapNotNull { module ->
+                val installedModule = byId[module.id] ?: return@mapNotNull null
+                val latest = ModuleCompatibility.newestVersion(module) ?: return@mapNotNull null
+                if (ModuleCompatibility.isOutdated(installedModule, latest)) module.id else null
+            }
+            if (ids.isEmpty()) {
+                _state.value = _state.value.copy(snackbar = str(R.string.updates_up_to_date))
+            } else {
+                installModules(ids)
+            }
+        }
+    }
+
     fun installModule(moduleId: String) {
         val module = _state.value.repoModules.firstOrNull { it.id == moduleId }
         val warnings = if (module != null) {
@@ -692,6 +711,39 @@ class MainViewModel : ViewModel() {
             is OpResult.Failure -> {
                 setModuleProgress(moduleId, null, installing = false)
                 dl.message
+            }
+        }
+    }
+
+    /** Restores a module tar.gz backup into /data/adb/modules (root). */
+    fun restoreBackup(uri: Uri) {
+        viewModelScope.launch {
+            val ctx = appContext ?: return@launch
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    val tmp = File(ctx.cacheDir, "zamr_restore.tar.gz")
+                    val input = ctx.contentResolver.openInputStream(uri)
+                    if (input == null) {
+                        false
+                    } else {
+                        input.use { stream -> tmp.outputStream().use { out -> stream.copyTo(out) } }
+                        val r = Su.exec("tar -xzf '${tmp.path}' -C /data/adb/modules && echo RESTORE_OK", 120)
+                        val success = r is OpResult.Success && r.output?.contains("RESTORE_OK") == true
+                        if (success) tmp.delete()
+                        success
+                    }
+                } catch (_: Exception) {
+                    false
+                }
+            }
+            if (ok) {
+                loadInstalled()
+                _state.value = _state.value.copy(
+                    rebootRequired = true,
+                    snackbar = str(R.string.vm_backup_restored),
+                )
+            } else {
+                _state.value = _state.value.copy(snackbar = str(R.string.vm_backup_restore_failed))
             }
         }
     }

@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Log modul</string>
     <string name="settings_export_list">Ekspor daftar</string>
     <string name="settings_backup_modules">Cadangkan modul</string>
+    <string name="settings_restore_modules">Pulihkan cadangan</string>
+    <string name="settings_restore_question">Pulihkan modul?</string>
+    <string name="settings_restore_text">Cadangan yang dipilih akan menimpa modul yang terpasang di /data/adb/modules. Setelah itu diperlukan reboot.</string>
+    <string name="settings_restore_confirm">Pulihkan</string>
     <string name="settings_export_settings">Ekspor pengaturan</string>
     <string name="settings_import_settings">Impor pengaturan</string>
     <string name="settings_safe_mode_btn">Mode aman · nonaktifkan semua modul</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Pencadangan gagal: %1$s</string>
     <string name="vm_backup_saved">Cadangan disimpan (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Tidak dapat menulis berkas cadangan.</string>
+    <string name="vm_backup_restored">Cadangan dipulihkan. Diperlukan reboot.</string>
+    <string name="vm_backup_restore_failed">Tidak dapat memulihkan cadangan.</string>
     <string name="vm_settings_exported">Pengaturan diekspor.</string>
     <string name="vm_settings_export_failed">Tidak dapat mengekspor pengaturan: %1$s</string>
     <string name="vm_settings_imported">Pengaturan diimpor.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Memberi tahu saat versi ZAMR baru tersedia.</string>
     <string name="notify_module_title">%1$d pembaruan modul tersedia</string>
     <string name="notify_module_text">Ketuk untuk membuka ZAMR dan melihat modul yang diperbarui.</string>
+    <string name="notify_update_now">Perbarui sekarang</string>
     <string name="notify_module_channel">Pembaruan modul</string>
     <string name="notify_module_channel_desc">Memberi tahu saat pembaruan modul repositori tersedia.</string>
     <string name="settings_module_update_notif">Notifikasi pembaruan modul</string>

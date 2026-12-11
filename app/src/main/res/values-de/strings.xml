@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Modul-Logs</string>
     <string name="settings_export_list">Liste exportieren</string>
     <string name="settings_backup_modules">Module sichern</string>
+    <string name="settings_restore_modules">Backup wiederherstellen</string>
+    <string name="settings_restore_question">Module wiederherstellen?</string>
+    <string name="settings_restore_text">Das gewählte Backup überschreibt die installierten Module unter /data/adb/modules. Danach ist ein Neustart erforderlich.</string>
+    <string name="settings_restore_confirm">Wiederherstellen</string>
     <string name="settings_export_settings">Einstellungen exportieren</string>
     <string name="settings_import_settings">Einstellungen importieren</string>
     <string name="settings_safe_mode_btn">Sicherheitsmodus · alle Module deaktivieren</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Sicherung fehlgeschlagen: %1$s</string>
     <string name="vm_backup_saved">Sicherung gespeichert (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Sicherungsdatei konnte nicht geschrieben werden.</string>
+    <string name="vm_backup_restored">Backup wiederhergestellt. Ein Neustart ist erforderlich.</string>
+    <string name="vm_backup_restore_failed">Backup konnte nicht wiederhergestellt werden.</string>
     <string name="vm_settings_exported">Einstellungen exportiert.</string>
     <string name="vm_settings_export_failed">Einstellungen konnten nicht exportiert werden: %1$s</string>
     <string name="vm_settings_imported">Einstellungen importiert.</string>
@@ -255,6 +261,7 @@
     <string name="notify_channel_desc">Benachrichtigt, wenn eine neue ZAMR-Version verfügbar ist.</string>
     <string name="notify_module_title">%1$d Modul-Updates verfügbar</string>
     <string name="notify_module_text">Tippe, um ZAMR zu öffnen und die aktualisierten Module anzusehen.</string>
+    <string name="notify_update_now">Jetzt aktualisieren</string>
     <string name="notify_module_channel">Modul-Updates</string>
     <string name="notify_module_channel_desc">Benachrichtigt, wenn Repo-Modul-Updates verfügbar sind.</string>
     <string name="settings_module_update_notif">Modul-Update-Benachrichtigungen</string>

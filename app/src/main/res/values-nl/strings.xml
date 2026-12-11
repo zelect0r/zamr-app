@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Module-logboeken</string>
     <string name="settings_export_list">Lijst exporteren</string>
     <string name="settings_backup_modules">Back-up maken van modules</string>
+    <string name="settings_restore_modules">Back-up herstellen</string>
+    <string name="settings_restore_question">Modules herstellen?</string>
+    <string name="settings_restore_text">De geselecteerde back-up vervangt de geïnstalleerde modules onder /data/adb/modules. Hierna is een herstart nodig.</string>
+    <string name="settings_restore_confirm">Herstellen</string>
     <string name="settings_export_settings">Instellingen exporteren</string>
     <string name="settings_import_settings">Instellingen importeren</string>
     <string name="settings_safe_mode_btn">Veilige modus · alle modules uitschakelen</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Back-up mislukt: %1$s</string>
     <string name="vm_backup_saved">Back-up opgeslagen (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Kon het back-upbestand niet schrijven.</string>
+    <string name="vm_backup_restored">Back-up hersteld. Een herstart is vereist.</string>
+    <string name="vm_backup_restore_failed">Back-up kon niet worden hersteld.</string>
     <string name="vm_settings_exported">Instellingen geëxporteerd.</string>
     <string name="vm_settings_export_failed">Kon instellingen niet exporteren: %1$s</string>
     <string name="vm_settings_imported">Instellingen geïmporteerd.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Meldt wanneer een nieuwe ZAMR-versie beschikbaar is.</string>
     <string name="notify_module_title">%1$d module-updates beschikbaar</string>
     <string name="notify_module_text">Tik om ZAMR te openen en de bijgewerkte modules te bekijken.</string>
+    <string name="notify_update_now">Nu bijwerken</string>
     <string name="notify_module_channel">Module-updates</string>
     <string name="notify_module_channel_desc">Meldt wanneer er module-updates in de repository beschikbaar zijn.</string>
     <string name="settings_module_update_notif">Meldingen voor module-updates</string>

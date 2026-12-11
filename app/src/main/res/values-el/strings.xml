@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Αρχεία καταγραφής μονάδων</string>
     <string name="settings_export_list">Εξαγωγή λίστας</string>
     <string name="settings_backup_modules">Δημιουργία αντιγράφων ασφαλείας μονάδων</string>
+    <string name="settings_restore_modules">Επαναφορά αντιγράφου ασφαλείας</string>
+    <string name="settings_restore_question">Επαναφορά λειτουργικών μονάδων;</string>
+    <string name="settings_restore_text">Το επιλεγμένο αντίγραφο ασφαλείας θα αντικαταστήσει τις εγκατεστημένες μονάδες στο /data/adb/modules. Μετά απαιτείται επανεκκίνηση.</string>
+    <string name="settings_restore_confirm">Επαναφορά</string>
     <string name="settings_export_settings">Εξαγωγή ρυθμίσεων</string>
     <string name="settings_import_settings">Εισαγωγή ρυθμίσεων</string>
     <string name="settings_safe_mode_btn">Ασφαλής λειτουργία · απενεργοποίηση όλων των μονάδων</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Το αντίγραφο ασφαλείας απέτυχε: %1$s</string>
     <string name="vm_backup_saved">Αποθηκεύτηκε αντίγραφο ασφαλείας (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Δεν ήταν δυνατή η εγγραφή του αρχείου αντιγράφου ασφαλείας.</string>
+    <string name="vm_backup_restored">Το αντίγραφο ασφαλείας επαναφέρθηκε. Απαιτείται επανεκκίνηση.</string>
+    <string name="vm_backup_restore_failed">Δεν ήταν δυνατή η επαναφορά του αντιγράφου ασφαλείας.</string>
     <string name="vm_settings_exported">Οι ρυθμίσεις εξήχθησαν.</string>
     <string name="vm_settings_export_failed">Δεν ήταν δυνατή η εξαγωγή των ρυθμίσεων: %1$s</string>
     <string name="vm_settings_imported">Οι ρυθμίσεις εισήχθησαν.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Ειδοποιεί όταν είναι διαθέσιμη μια νέα έκδοση του ZAMR.</string>
     <string name="notify_module_title">%1$d ενημερώσεις μονάδων διαθέσιμες</string>
     <string name="notify_module_text">Πατήστε για να ανοίξετε το ZAMR και να δείτε τις ενημερωμένες μονάδες.</string>
+    <string name="notify_update_now">Ενημέρωση τώρα</string>
     <string name="notify_module_channel">Ενημερώσεις μονάδων</string>
     <string name="notify_module_channel_desc">Ειδοποιεί όταν είναι διαθέσιμες ενημερώσεις μονάδων του αποθετηρίου.</string>
     <string name="settings_module_update_notif">Ειδοποιήσεις ενημερώσεων μονάδων</string>

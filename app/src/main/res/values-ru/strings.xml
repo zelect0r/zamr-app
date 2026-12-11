@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Журналы модулей</string>
     <string name="settings_export_list">Экспортировать список</string>
     <string name="settings_backup_modules">Сделать резервную копию модулей</string>
+    <string name="settings_restore_modules">Восстановить из резервной копии</string>
+    <string name="settings_restore_question">Восстановить модули?</string>
+    <string name="settings_restore_text">Выбранная резервная копия перезапишет установленные модули в /data/adb/modules. После этого потребуется перезагрузка.</string>
+    <string name="settings_restore_confirm">Восстановить</string>
     <string name="settings_export_settings">Экспортировать настройки</string>
     <string name="settings_import_settings">Импортировать настройки</string>
     <string name="settings_safe_mode_btn">Безопасный режим · отключить все модули</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Резервное копирование не удалось: %1$s</string>
     <string name="vm_backup_saved">Резервная копия сохранена (%1$.1f МБ).</string>
     <string name="vm_backup_write_failed">Не удалось записать файл резервной копии.</string>
+    <string name="vm_backup_restored">Резервная копия восстановлена. Требуется перезагрузка.</string>
+    <string name="vm_backup_restore_failed">Не удалось восстановить резервную копию.</string>
     <string name="vm_settings_exported">Настройки экспортированы.</string>
     <string name="vm_settings_export_failed">Не удалось экспортировать настройки: %1$s</string>
     <string name="vm_settings_imported">Настройки импортированы.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Уведомляет, когда доступна новая версия ZAMR.</string>
     <string name="notify_module_title">Доступно %1$d обновление(я/й) модулей</string>
     <string name="notify_module_text">Нажмите, чтобы открыть ZAMR и посмотреть обновлённые модули.</string>
+    <string name="notify_update_now">Обновить сейчас</string>
     <string name="notify_module_channel">Обновления модулей</string>
     <string name="notify_module_channel_desc">Уведомляет, когда доступны обновления модулей в репозитории.</string>
     <string name="settings_module_update_notif">Уведомления об обновлениях модулей</string>

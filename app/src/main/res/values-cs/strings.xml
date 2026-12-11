@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Protokoly modulů</string>
     <string name="settings_export_list">Exportovat seznam</string>
     <string name="settings_backup_modules">Zálohovat moduly</string>
+    <string name="settings_restore_modules">Obnovit zálohu</string>
+    <string name="settings_restore_question">Obnovit moduly?</string>
+    <string name="settings_restore_text">Vybraná záloha přepíše nainstalované moduly v /data/adb/modules. Poté je nutný restart.</string>
+    <string name="settings_restore_confirm">Obnovit</string>
     <string name="settings_export_settings">Exportovat nastavení</string>
     <string name="settings_import_settings">Importovat nastavení</string>
     <string name="settings_safe_mode_btn">Nouzový režim · zakázat všechny moduly</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Záloha selhala: %1$s</string>
     <string name="vm_backup_saved">Záloha uložena (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Nepodařilo se zapsat soubor zálohy.</string>
+    <string name="vm_backup_restored">Záloha obnovena. Je nutný restart.</string>
+    <string name="vm_backup_restore_failed">Zálohu se nepodařilo obnovit.</string>
     <string name="vm_settings_exported">Nastavení exportována.</string>
     <string name="vm_settings_export_failed">Nepodařilo se exportovat nastavení: %1$s</string>
     <string name="vm_settings_imported">Nastavení importována.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Upozorní, když je dostupná nová verze ZAMR.</string>
     <string name="notify_module_title">Dostupných %1$d aktualizace(í) modulů</string>
     <string name="notify_module_text">Klepněte pro otevření aplikace ZAMR a zobrazení aktualizovaných modulů.</string>
+    <string name="notify_update_now">Aktualizovat nyní</string>
     <string name="notify_module_channel">Aktualizace modulů</string>
     <string name="notify_module_channel_desc">Upozorní, když jsou dostupné aktualizace modulů v repozitáři.</string>
     <string name="settings_module_update_notif">Upozornění na aktualizace modulů</string>

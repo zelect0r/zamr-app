@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Logi modułów</string>
     <string name="settings_export_list">Eksportuj listę</string>
     <string name="settings_backup_modules">Utwórz kopię zapasową modułów</string>
+    <string name="settings_restore_modules">Przywróć kopię zapasową</string>
+    <string name="settings_restore_question">Przywrócić moduły?</string>
+    <string name="settings_restore_text">Wybrana kopia zapasowa nadpisze zainstalowane moduły w /data/adb/modules. Po tym wymagany jest restart.</string>
+    <string name="settings_restore_confirm">Przywróć</string>
     <string name="settings_export_settings">Eksportuj ustawienia</string>
     <string name="settings_import_settings">Importuj ustawienia</string>
     <string name="settings_safe_mode_btn">Tryb bezpieczeństwa · wyłącz wszystkie moduły</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Kopia zapasowa nie powiodła się: %1$s</string>
     <string name="vm_backup_saved">Kopia zapasowa zapisana (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Nie udało się zapisać pliku kopii zapasowej.</string>
+    <string name="vm_backup_restored">Kopia przywrócona. Wymagany jest restart.</string>
+    <string name="vm_backup_restore_failed">Nie udało się przywrócić kopii.</string>
     <string name="vm_settings_exported">Ustawienia wyeksportowano.</string>
     <string name="vm_settings_export_failed">Nie udało się wyeksportować ustawień: %1$s</string>
     <string name="vm_settings_imported">Ustawienia zaimportowano.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Powiadamia o dostępności nowej wersji ZAMR.</string>
     <string name="notify_module_title">Dostępne %1$d aktualizacja(e/acje) modułów</string>
     <string name="notify_module_text">Dotknij, aby otworzyć ZAMR i zobaczyć zaktualizowane moduły.</string>
+    <string name="notify_update_now">Aktualizuj teraz</string>
     <string name="notify_module_channel">Aktualizacje modułów</string>
     <string name="notify_module_channel_desc">Powiadamia o dostępności aktualizacji modułów w repozytorium.</string>
     <string name="settings_module_update_notif">Powiadomienia o aktualizacjach modułów</string>

@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Modül günlükleri</string>
     <string name="settings_export_list">Listeyi dışa aktar</string>
     <string name="settings_backup_modules">Modülleri yedekle</string>
+    <string name="settings_restore_modules">Yedekten geri yükle</string>
+    <string name="settings_restore_question">Modüller geri yüklensin mi?</string>
+    <string name="settings_restore_text">Seçilen yedek, /data/adb/modules altındaki kurulu modülleri üzerine yazacaktır. Sonrasında yeniden başlatma gerekir.</string>
+    <string name="settings_restore_confirm">Geri yükle</string>
     <string name="settings_export_settings">Ayarları dışa aktar</string>
     <string name="settings_import_settings">Ayarları içe aktar</string>
     <string name="settings_safe_mode_btn">Güvenli mod · tüm modülleri devre dışı bırak</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Yedekleme başarısız oldu: %1$s</string>
     <string name="vm_backup_saved">Yedek kaydedildi (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Yedek dosyası yazılamadı.</string>
+    <string name="vm_backup_restored">Yedek geri yüklendi. Yeniden başlatma gerekli.</string>
+    <string name="vm_backup_restore_failed">Yedek geri yüklenemedi.</string>
     <string name="vm_settings_exported">Ayarlar dışa aktarıldı.</string>
     <string name="vm_settings_export_failed">Ayarlar dışa aktarılamadı: %1$s</string>
     <string name="vm_settings_imported">Ayarlar içe aktarıldı.</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">Yeni bir ZAMR sürümü mevcut olduğunda bildirir.</string>
     <string name="notify_module_title">%1$d modül güncellemesi mevcut</string>
     <string name="notify_module_text">ZAMR\'ı açıp güncellenen modülleri görmek için dokunun.</string>
+    <string name="notify_update_now">Şimdi güncelle</string>
     <string name="notify_module_channel">Modül güncellemeleri</string>
     <string name="notify_module_channel_desc">Depoda modül güncellemeleri mevcut olduğunda bildirir.</string>
     <string name="settings_module_update_notif">Modül güncelleme bildirimleri</string>

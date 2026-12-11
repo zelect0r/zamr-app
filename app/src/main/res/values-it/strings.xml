@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Log dei moduli</string>
     <string name="settings_export_list">Esporta elenco</string>
     <string name="settings_backup_modules">Backup dei moduli</string>
+    <string name="settings_restore_modules">Ripristina backup</string>
+    <string name="settings_restore_question">Ripristinare i moduli?</string>
+    <string name="settings_restore_text">Il backup selezionato sovrascriverà i moduli installati in /data/adb/modules. Dopo è necessario un riavvio.</string>
+    <string name="settings_restore_confirm">Ripristina</string>
     <string name="settings_export_settings">Esporta impostazioni</string>
     <string name="settings_import_settings">Importa impostazioni</string>
     <string name="settings_safe_mode_btn">Modalità provvisoria · disattiva tutti i moduli</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Backup non riuscito: %1$s</string>
     <string name="vm_backup_saved">Backup salvato (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">Impossibile scrivere il file di backup.</string>
+    <string name="vm_backup_restored">Backup ripristinato. È necessario un riavvio.</string>
+    <string name="vm_backup_restore_failed">Impossibile ripristinare il backup.</string>
     <string name="vm_settings_exported">Impostazioni esportate.</string>
     <string name="vm_settings_export_failed">Impossibile esportare le impostazioni: %1$s</string>
     <string name="vm_settings_imported">Impostazioni importate.</string>
@@ -255,6 +261,7 @@
     <string name="notify_channel_desc">Notifica quando è disponibile una nuova versione di ZAMR.</string>
     <string name="notify_module_title">%1$d aggiornamenti moduli disponibili</string>
     <string name="notify_module_text">Tocca per aprire ZAMR e vedere i moduli aggiornati.</string>
+    <string name="notify_update_now">Aggiorna ora</string>
     <string name="notify_module_channel">Aggiornamenti moduli</string>
     <string name="notify_module_channel_desc">Notifica quando sono disponibili aggiornamenti dei moduli dell\'archivio.</string>
     <string name="settings_module_update_notif">Notifiche aggiornamenti moduli</string>

@@ -110,6 +110,10 @@
     <string name="settings_module_logs">मॉड्यूल लॉग</string>
     <string name="settings_export_list">सूची निर्यात करें</string>
     <string name="settings_backup_modules">मॉड्यूल बैकअप</string>
+    <string name="settings_restore_modules">बैकअप पुनर्स्थापित करें</string>
+    <string name="settings_restore_question">मॉड्यूल पुनर्स्थापित करें?</string>
+    <string name="settings_restore_text">चयनित बैकअप /data/adb/modules के अंतर्गत स्थापित मॉड्यूल को अधिलेखित कर देगा। बाद में रिबूट आवश्यक है।</string>
+    <string name="settings_restore_confirm">पुनर्स्थापित करें</string>
     <string name="settings_export_settings">सेटिंग्स निर्यात करें</string>
     <string name="settings_import_settings">सेटिंग्स आयात करें</string>
     <string name="settings_safe_mode_btn">सेफ़ मोड · सभी मॉड्यूल अक्षम करें</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">बैकअप विफल: %1$s</string>
     <string name="vm_backup_saved">बैकअप सहेजा गया (%1$.1f MB)।</string>
     <string name="vm_backup_write_failed">बैकअप फ़ाइल लिखी नहीं जा सकी।</string>
+    <string name="vm_backup_restored">बैकअप पुनर्स्थापित किया गया। रिबूट आवश्यक है।</string>
+    <string name="vm_backup_restore_failed">बैकअप पुनर्स्थापित नहीं किया जा सका।</string>
     <string name="vm_settings_exported">सेटिंग्स निर्यात की गईं।</string>
     <string name="vm_settings_export_failed">सेटिंग्स निर्यात नहीं की जा सकीं: %1$s</string>
     <string name="vm_settings_imported">सेटिंग्स आयात की गईं।</string>
@@ -254,6 +260,7 @@
     <string name="notify_channel_desc">नया ZAMR संस्करण उपलब्ध होने पर सूचित करता है।</string>
     <string name="notify_module_title">%1$d मॉड्यूल अपडेट उपलब्ध</string>
     <string name="notify_module_text">ZAMR खोलने और अपडेट किए गए मॉड्यूल देखने के लिए टैप करें।</string>
+    <string name="notify_update_now">अभी अपडेट करें</string>
     <string name="notify_module_channel">मॉड्यूल अपडेट</string>
     <string name="notify_module_channel_desc">रिपॉज़िटरी मॉड्यूल अपडेट उपलब्ध होने पर सूचित करता है।</string>
     <string name="settings_module_update_notif">मॉड्यूल अपडेट सूचनाएँ</string>

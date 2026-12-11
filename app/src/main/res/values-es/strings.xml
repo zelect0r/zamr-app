@@ -110,6 +110,10 @@
     <string name="settings_module_logs">Registros de módulos</string>
     <string name="settings_export_list">Exportar lista</string>
     <string name="settings_backup_modules">Respaldar módulos</string>
+    <string name="settings_restore_modules">Restaurar copia de seguridad</string>
+    <string name="settings_restore_question">¿Restaurar módulos?</string>
+    <string name="settings_restore_text">La copia seleccionada sobrescribirá los módulos instalados en /data/adb/modules. Se requiere un reinicio después.</string>
+    <string name="settings_restore_confirm">Restaurar</string>
     <string name="settings_export_settings">Exportar configuración</string>
     <string name="settings_import_settings">Importar configuración</string>
     <string name="settings_safe_mode_btn">Modo seguro · desactivar todos los módulos</string>
@@ -165,6 +169,8 @@
     <string name="vm_backup_failed">Falló el respaldo: %1$s</string>
     <string name="vm_backup_saved">Respaldo guardado (%1$.1f MB).</string>
     <string name="vm_backup_write_failed">No se pudo escribir el archivo de respaldo.</string>
+    <string name="vm_backup_restored">Copia restaurada. Se requiere un reinicio.</string>
+    <string name="vm_backup_restore_failed">No se pudo restaurar la copia.</string>
     <string name="vm_settings_exported">Configuración exportada.</string>
     <string name="vm_settings_export_failed">No se pudo exportar la configuración: %1$s</string>
     <string name="vm_settings_imported">Configuración importada.</string>
@@ -255,6 +261,7 @@
     <string name="notify_channel_desc">Notifica cuando hay una nueva versión de ZAMR disponible.</string>
     <string name="notify_module_title">%1$d actualizaciones de módulos disponibles</string>
     <string name="notify_module_text">Toca para abrir ZAMR y ver los módulos actualizados.</string>
+    <string name="notify_update_now">Actualizar ahora</string>
     <string name="notify_module_channel">Actualizaciones de módulos</string>
     <string name="notify_module_channel_desc">Notifica cuando hay actualizaciones de módulos del repositorio disponibles.</string>
     <string name="settings_module_update_notif">Notificaciones de actualizaciones de módulos</string>
