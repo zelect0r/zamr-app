@@ -16,7 +16,7 @@ import javax.net.ssl.HttpsURLConnection
  * Update entries when GitHub rotates the serving keys.
  */
 object CertPinner {
-    private val PINS = mapOf(
+    internal val PINS = mapOf(
         // zelect0r.github.io (GitHub Pages) — SPKI SHA-256
         "zelect0r.github.io" to "hh8w9scWTKIE1jzFVWrR8UR+k6mwnz51Mz0iTzttIOA=",
         // raw.githubusercontent.com — SPKI SHA-256 (same edge as GitHub Pages)

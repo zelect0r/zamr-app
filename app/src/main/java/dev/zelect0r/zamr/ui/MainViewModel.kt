@@ -35,6 +35,7 @@ import dev.zelect0r.zamr.data.CertPinner
 import dev.zelect0r.zamr.data.SafeModeGuard
 import dev.zelect0r.zamr.data.ZamrWidgetProvider
 import dev.zelect0r.zamr.data.Su
+import dev.zelect0r.zamr.data.TerminalLog
 import dev.zelect0r.zamr.data.UpdateWorker
 import dev.zelect0r.zamr.data.WebUiServer
 import kotlinx.coroutines.Dispatchers
@@ -775,7 +776,10 @@ class MainViewModel : ViewModel() {
     }
 
     private fun refreshWidgets() {
-        appContext?.let { ZamrWidgetProvider.updateAll(it) }
+        val ctx = appContext ?: return
+        // Refreshing reads the repo index (network) — never do that on the main
+        // thread, or large installs could stall the UI.
+        viewModelScope.launch(Dispatchers.IO) { ZamrWidgetProvider.updateAll(ctx) }
     }
 
     /** progress == null removes the entry; otherwise updates it. */
@@ -1620,7 +1624,9 @@ class MainViewModel : ViewModel() {
     }
 
     private fun terminalAppend(line: String) {
-        _state.value = _state.value.copy(terminalLines = _state.value.terminalLines + line)
+        _state.value = _state.value.copy(
+            terminalLines = TerminalLog.append(_state.value.terminalLines, line),
+        )
     }
 
     private fun terminalFinish(status: TerminalStatus) {
