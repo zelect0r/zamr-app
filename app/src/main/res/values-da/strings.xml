@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Ajour</string>
     <string name="widget_offline">Offline</string>
     <string name="settings_tools">Værktøjer</string>
+    <string name="settings_backup_section">Sikkerhedskopi og overførsel</string>
+    <string name="settings_module_data">Moduldata</string>
+    <string name="settings_app_settings">App-indstillinger</string>
     <string name="settings_module_logs">Modullogs</string>
     <string name="settings_export_list">Eksportér liste</string>
     <string name="settings_backup_modules">Sikkerhedskopier moduler</string>

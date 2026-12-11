@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Actueel</string>
     <string name="widget_offline">Offline</string>
     <string name="settings_tools">Hulpmiddelen</string>
+    <string name="settings_backup_section">Back-up en overdracht</string>
+    <string name="settings_module_data">Modulegegevens</string>
+    <string name="settings_app_settings">App-instellingen</string>
     <string name="settings_module_logs">Module-logboeken</string>
     <string name="settings_export_list">Lijst exporteren</string>
     <string name="settings_backup_modules">Back-up maken van modules</string>

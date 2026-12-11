@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Ajan tasalla</string>
     <string name="widget_offline">Offline</string>
     <string name="settings_tools">Työkalut</string>
+    <string name="settings_backup_section">Varmuuskopiointi ja siirto</string>
+    <string name="settings_module_data">Moduulitiedot</string>
+    <string name="settings_app_settings">Sovellusasetukset</string>
     <string name="settings_module_logs">Moduulilokit</string>
     <string name="settings_export_list">Vie lista</string>
     <string name="settings_backup_modules">Varmuuskopioi moduulit</string>

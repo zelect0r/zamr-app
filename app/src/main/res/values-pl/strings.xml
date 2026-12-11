@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Aktualne</string>
     <string name="widget_offline">Offline</string>
     <string name="settings_tools">Narzędzia</string>
+    <string name="settings_backup_section">Kopia zapasowa i transfer</string>
+    <string name="settings_module_data">Dane modułów</string>
+    <string name="settings_app_settings">Ustawienia aplikacji</string>
     <string name="settings_module_logs">Logi modułów</string>
     <string name="settings_export_list">Eksportuj listę</string>
     <string name="settings_backup_modules">Utwórz kopię zapasową modułów</string>

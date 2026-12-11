@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Актуально</string>
     <string name="widget_offline">Офлайн</string>
     <string name="settings_tools">Інструменти</string>
+    <string name="settings_backup_section">Резервне копіювання та передача</string>
+    <string name="settings_module_data">Дані модулів</string>
+    <string name="settings_app_settings">Налаштування застосунку</string>
     <string name="settings_module_logs">Журнали модулів</string>
     <string name="settings_export_list">Експортувати список</string>
     <string name="settings_backup_modules">Створити резервну копію модулів</string>

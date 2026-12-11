@@ -107,6 +107,9 @@
     <string name="widget_uptodate">已是最新</string>
     <string name="widget_offline">离线</string>
     <string name="settings_tools">工具</string>
+    <string name="settings_backup_section">备份与传输</string>
+    <string name="settings_module_data">模块数据</string>
+    <string name="settings_app_settings">应用设置</string>
     <string name="settings_module_logs">模块日志</string>
     <string name="settings_export_list">导出列表</string>
     <string name="settings_backup_modules">备份模块</string>

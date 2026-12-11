@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Ενημερωμένο</string>
     <string name="widget_offline">Εκτός σύνδεσης</string>
     <string name="settings_tools">Εργαλεία</string>
+    <string name="settings_backup_section">Αντίγραφα ασφαλείας και μεταφορά</string>
+    <string name="settings_module_data">Δεδομένα μονάδων</string>
+    <string name="settings_app_settings">Ρυθμίσεις εφαρμογής</string>
     <string name="settings_module_logs">Αρχεία καταγραφής μονάδων</string>
     <string name="settings_export_list">Εξαγωγή λίστας</string>
     <string name="settings_backup_modules">Δημιουργία αντιγράφων ασφαλείας μονάδων</string>

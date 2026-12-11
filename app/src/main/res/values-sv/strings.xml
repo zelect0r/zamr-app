@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Aktuell</string>
     <string name="widget_offline">Offline</string>
     <string name="settings_tools">Verktyg</string>
+    <string name="settings_backup_section">Säkerhetskopia och överföring</string>
+    <string name="settings_module_data">Moduldata</string>
+    <string name="settings_app_settings">Appinställningar</string>
     <string name="settings_module_logs">Modulloggar</string>
     <string name="settings_export_list">Exportera lista</string>
     <string name="settings_backup_modules">Säkerhetskopiera moduler</string>

@@ -270,7 +270,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-        // Tools: logs, backup/export, safe mode
+        // Tools: logs + safe mode
         Text(stringResource(R.string.settings_tools), fontWeight = FontWeight.SemiBold)
         OutlinedButton(
             colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
@@ -281,41 +281,6 @@ fun SettingsScreen(vm: MainViewModel) {
             Icon(Icons.Default.Description, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.settings_module_logs))
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            OutlinedButton(onClick = { exportLauncher.launch("zamr-modules-$dateStamp.json") }) {
-                Icon(Icons.Default.Save, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_export_list))
-            }
-            OutlinedButton(onClick = { backupLauncher.launch("zamr-modules-$dateStamp.tar.gz") }) {
-                Icon(Icons.Default.Archive, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_backup_modules))
-            }
-            OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/gzip")) }) {
-                Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_restore_modules))
-            }
-        }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            OutlinedButton(onClick = { settingsExportLauncher.launch("zamr-settings-$dateStamp.json") }) {
-                Icon(Icons.Default.Save, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_export_settings))
-            }
-            OutlinedButton(onClick = { settingsImportLauncher.launch(arrayOf("application/json")) }) {
-                Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_import_settings))
-            }
         }
         OutlinedButton(
             onClick = { confirmSafeMode = true },
@@ -351,6 +316,56 @@ fun SettingsScreen(vm: MainViewModel) {
                 Icon(Icons.Default.Check, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_reenable_btn))
+            }
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+        // Backup & transfer
+        Text(stringResource(R.string.settings_backup_section), fontWeight = FontWeight.SemiBold)
+        Text(
+            stringResource(R.string.settings_module_data),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedButton(onClick = { exportLauncher.launch("zamr-modules-$dateStamp.json") }) {
+                Icon(Icons.Default.Save, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_export_list))
+            }
+            OutlinedButton(onClick = { backupLauncher.launch("zamr-modules-$dateStamp.tar.gz") }) {
+                Icon(Icons.Default.Archive, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_backup_modules))
+            }
+            OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/gzip")) }) {
+                Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_restore_modules))
+            }
+        }
+        Text(
+            stringResource(R.string.settings_app_settings),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedButton(onClick = { settingsExportLauncher.launch("zamr-settings-$dateStamp.json") }) {
+                Icon(Icons.Default.Save, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_export_settings))
+            }
+            OutlinedButton(onClick = { settingsImportLauncher.launch(arrayOf("application/json")) }) {
+                Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.settings_import_settings))
             }
         }
 

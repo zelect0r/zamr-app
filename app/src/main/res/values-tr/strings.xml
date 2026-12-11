@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Güncel</string>
     <string name="widget_offline">Çevrimdışı</string>
     <string name="settings_tools">Araçlar</string>
+    <string name="settings_backup_section">Yedekleme ve aktarım</string>
+    <string name="settings_module_data">Modül verileri</string>
+    <string name="settings_app_settings">Uygulama ayarları</string>
     <string name="settings_module_logs">Modül günlükleri</string>
     <string name="settings_export_list">Listeyi dışa aktar</string>
     <string name="settings_backup_modules">Modülleri yedekle</string>

@@ -107,6 +107,9 @@
     <string name="widget_uptodate">محدّث</string>
     <string name="widget_offline">غير متصل</string>
     <string name="settings_tools">الأدوات</string>
+    <string name="settings_backup_section">النسخ الاحتياطي والنقل</string>
+    <string name="settings_module_data">بيانات الوحدات</string>
+    <string name="settings_app_settings">إعدادات التطبيق</string>
     <string name="settings_module_logs">سجلات الوحدات</string>
     <string name="settings_export_list">تصدير القائمة</string>
     <string name="settings_backup_modules">نسخ احتياطي للوحدات</string>

@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Oppdatert</string>
     <string name="widget_offline">Frakoblet</string>
     <string name="settings_tools">Verktøy</string>
+    <string name="settings_backup_section">Sikkerhetskopi og overføring</string>
+    <string name="settings_module_data">Moduldata</string>
+    <string name="settings_app_settings">App-innstillinger</string>
     <string name="settings_module_logs">Modullogger</string>
     <string name="settings_export_list">Eksporter liste</string>
     <string name="settings_backup_modules">Sikkerhetskopier moduler</string>

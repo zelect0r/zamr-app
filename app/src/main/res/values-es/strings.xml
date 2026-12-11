@@ -107,6 +107,9 @@
     <string name="widget_uptodate">Al día</string>
     <string name="widget_offline">Sin conexión</string>
     <string name="settings_tools">Herramientas</string>
+    <string name="settings_backup_section">Copia de seguridad y transferencia</string>
+    <string name="settings_module_data">Datos de módulos</string>
+    <string name="settings_app_settings">Ajustes de la aplicación</string>
     <string name="settings_module_logs">Registros de módulos</string>
     <string name="settings_export_list">Exportar lista</string>
     <string name="settings_backup_modules">Respaldar módulos</string>

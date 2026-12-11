@@ -109,6 +109,9 @@
     <string name="widget_uptodate">Up to date</string>
     <string name="widget_offline">Offline</string>
     <string name="settings_tools">Tools</string>
+    <string name="settings_backup_section">Backup &amp; transfer</string>
+    <string name="settings_module_data">Module data</string>
+    <string name="settings_app_settings">App settings</string>
     <string name="settings_module_logs">Module logs</string>
     <string name="settings_export_list">Export list</string>
     <string name="settings_backup_modules">Backup modules</string>
