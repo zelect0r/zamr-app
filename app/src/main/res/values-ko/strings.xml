@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">모듈 선택</string>
     <string name="repo_search_placeholder">검색…</string>
     <string name="repo_category_all">전체</string>
-    <string name="repo_no_modules_loaded">불러온 모듈이 없습니다.\n설정에서 저장소 URL을 확인하세요.</string>
+    <string name="repo_recent_title">최근</string><string name="repo_no_modules_loaded">불러온 모듈이 없습니다.\n설정에서 저장소 URL을 확인하세요.</string>
     <string name="repo_modules_count">저장소의 모듈 %1$d개</string>
     <string name="repo_offline_cache">오프라인 캐시</string>
     <string name="repo_sort_installed_first">설치된 항목 먼저</string>

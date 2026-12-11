@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Modülleri seç</string>
     <string name="repo_search_placeholder">Ara…</string>
     <string name="repo_category_all">Tümü</string>
-    <string name="repo_no_modules_loaded">Modül yüklenmedi.\nAyarlar\'dan repo URL\'sini kontrol edin.</string>
+    <string name="repo_recent_title">Son</string><string name="repo_no_modules_loaded">Modül yüklenmedi.\nAyarlar\'dan repo URL\'sini kontrol edin.</string>
     <string name="repo_modules_count">Repoda %1$d modül</string>
     <string name="repo_offline_cache">çevrimdışı önbellek</string>
     <string name="repo_sort_installed_first">Önce yüklü olanlar</string>

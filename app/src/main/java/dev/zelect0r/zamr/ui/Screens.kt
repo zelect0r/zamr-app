@@ -431,6 +431,31 @@ fun MainTabs(
                     }
                 }
             }
+            if (tab == MainTab.REPO && state.recentModules.isNotEmpty()) {
+                val recentRows = state.recentModules.mapNotNull { id -> repoRows.firstOrNull { it.id == id } }
+                if (recentRows.isNotEmpty()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(R.string.repo_recent_title),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(end = 6.dp),
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(recentRows, key = { it.id }) { row ->
+                                FilterChip(
+                                    selected = false,
+                                    onClick = { vm.navigate(Route.Detail(row.id)) },
+                                    label = { Text(row.name) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             HorizontalPager(state = pagerState) { page ->
                 val pageTab = MainTab.entries[page]
                 when (pageTab) {

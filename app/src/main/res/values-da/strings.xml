@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Vælg moduler</string>
     <string name="repo_search_placeholder">Søg…</string>
     <string name="repo_category_all">Alle</string>
-    <string name="repo_no_modules_loaded">Ingen moduler indlæst.\nTjek repo-URL\'en under Indstillinger.</string>
+    <string name="repo_recent_title">Seneste</string><string name="repo_no_modules_loaded">Ingen moduler indlæst.\nTjek repo-URL\'en under Indstillinger.</string>
     <string name="repo_modules_count">%1$d moduler i repo</string>
     <string name="repo_offline_cache">offline-cache</string>
     <string name="repo_sort_installed_first">Installerede først</string>

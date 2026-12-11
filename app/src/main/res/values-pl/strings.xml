@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Wybierz moduły</string>
     <string name="repo_search_placeholder">Szukaj…</string>
     <string name="repo_category_all">Wszystkie</string>
-    <string name="repo_no_modules_loaded">Nie załadowano żadnych modułów.\nSprawdź adres URL repozytorium w Ustawieniach.</string>
+    <string name="repo_recent_title">Ostatnie</string><string name="repo_no_modules_loaded">Nie załadowano żadnych modułów.\nSprawdź adres URL repozytorium w Ustawieniach.</string>
     <string name="repo_modules_count">%1$d modułów w repozytorium</string>
     <string name="repo_offline_cache">pamięć podręczna offline</string>
     <string name="repo_sort_installed_first">Najpierw zainstalowane</string>

@@ -206,6 +206,8 @@ data class UiState(
     val moduleUpdateNotifications: Boolean = true,
     // Use the accent color as the widget background (Settings toggle)
     val widgetAccentBackground: Boolean = false,
+    // Recently viewed module ids (most recent first, max 10)
+    val recentModules: List<String> = emptyList(),
     // Post-update "What's new" dialog (populated once after an update)
     val whatsNewVersion: String = "",
     val whatsNewNotes: String = "",
@@ -285,6 +287,13 @@ class MainViewModel : ViewModel() {
             if (savedWidgetAccent != _state.value.widgetAccentBackground) {
                 _state.value = _state.value.copy(widgetAccentBackground = savedWidgetAccent)
             }
+            val savedRecent = prefs.getString(KEY_RECENT_MODULES, null)
+            if (!savedRecent.isNullOrBlank()) {
+                val parsed = savedRecent.split("|").filter { it.isNotBlank() }.take(MAX_RECENT_MODULES)
+                if (parsed != _state.value.recentModules) {
+                    _state.value = _state.value.copy(recentModules = parsed)
+                }
+            }
             // Detect a completed app update and offer the changelog once.
             val knownVersion = prefs.getString(KEY_KNOWN_VERSION, null)
             if (knownVersion != BuildConfig.VERSION_NAME) {
@@ -327,6 +336,16 @@ class MainViewModel : ViewModel() {
         if (_state.value.widgetAccentBackground != enabled) {
             _state.value = _state.value.copy(widgetAccentBackground = enabled)
         }
+    }
+
+    /** Remembers a module as recently viewed (deduplicated, most recent first). */
+    fun markRecent(moduleId: String) {
+        val current = _state.value.recentModules
+        if (current.firstOrNull() == moduleId) return
+        val updated = (listOf(moduleId) + current.filter { it != moduleId }).take(MAX_RECENT_MODULES)
+        _state.value = _state.value.copy(recentModules = updated)
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putString(KEY_RECENT_MODULES, updated.joinToString("|"))?.apply()
     }
 
     init {
@@ -476,6 +495,7 @@ class MainViewModel : ViewModel() {
 
     private suspend fun doNavigate(route: Route) {
         val current = _state.value.route
+        if (route is Route.Detail) markRecent(route.moduleId)
         if (route is Route.WebUi) {
             val installed = _state.value.installed.firstOrNull { it.id == route.moduleId }
             val repo = _state.value.repoModules.firstOrNull { it.id == route.moduleId }
@@ -1705,6 +1725,8 @@ class MainViewModel : ViewModel() {
         private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
         private const val KEY_WIDGET_ACCENT = "widget_accent_background"
+        private const val KEY_RECENT_MODULES = "recent_modules"
+        private const val MAX_RECENT_MODULES = 10
         private const val KEY_KNOWN_VERSION = "known_version"
         private const val KEY_PENDING_CHANGELOG_VERSION = "pending_changelog_version"
         private const val KEY_PENDING_CHANGELOG_NOTES = "pending_changelog_notes"

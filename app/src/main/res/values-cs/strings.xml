@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Vybrat moduly</string>
     <string name="repo_search_placeholder">Hledat…</string>
     <string name="repo_category_all">Vše</string>
-    <string name="repo_no_modules_loaded">Žádné moduly nebyly načteny.\nZkontrolujte adresu URL repozitáře v Nastavení.</string>
+    <string name="repo_recent_title">Nedávné</string><string name="repo_no_modules_loaded">Žádné moduly nebyly načteny.\nZkontrolujte adresu URL repozitáře v Nastavení.</string>
     <string name="repo_modules_count">%1$d modulů v repozitáři</string>
     <string name="repo_offline_cache">offline mezipaměť</string>
     <string name="repo_sort_installed_first">Nejprve nainstalované</string>

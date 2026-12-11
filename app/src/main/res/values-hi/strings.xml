@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">मॉड्यूल चुनें</string>
     <string name="repo_search_placeholder">खोजें…</string>
     <string name="repo_category_all">सभी</string>
-    <string name="repo_no_modules_loaded">कोई मॉड्यूल लोड नहीं हुआ।\nसेटिंग्स में रिपॉज़िटरी URL जाँचें।</string>
+    <string name="repo_recent_title">हाल ही के</string><string name="repo_no_modules_loaded">कोई मॉड्यूल लोड नहीं हुआ।\nसेटिंग्स में रिपॉज़िटरी URL जाँचें।</string>
     <string name="repo_modules_count">रिपॉज़िटरी में %1$d मॉड्यूल</string>
     <string name="repo_offline_cache">ऑफ़लाइन कैश</string>
     <string name="repo_sort_installed_first">पहले इंस्टॉल किए गए</string>

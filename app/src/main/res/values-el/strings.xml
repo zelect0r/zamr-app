@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Επιλογή μονάδων</string>
     <string name="repo_search_placeholder">Αναζήτηση…</string>
     <string name="repo_category_all">Όλα</string>
-    <string name="repo_no_modules_loaded">Δεν φορτώθηκαν μονάδες.\nΕλέγξτε τη διεύθυνση URL του αποθετηρίου στις Ρυθμίσεις.</string>
+    <string name="repo_recent_title">Πρόσφατα</string><string name="repo_no_modules_loaded">Δεν φορτώθηκαν μονάδες.\nΕλέγξτε τη διεύθυνση URL του αποθετηρίου στις Ρυθμίσεις.</string>
     <string name="repo_modules_count">%1$d μονάδες στο αποθετήριο</string>
     <string name="repo_offline_cache">προσωρινή μνήμη εκτός σύνδεσης</string>
     <string name="repo_sort_installed_first">Πρώτα τα εγκατεστημένα</string>

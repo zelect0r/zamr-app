@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Modules selecteren</string>
     <string name="repo_search_placeholder">Zoeken…</string>
     <string name="repo_category_all">Alle</string>
-    <string name="repo_no_modules_loaded">Geen modules geladen.\nControleer de repo-URL in Instellingen.</string>
+    <string name="repo_recent_title">Recent</string><string name="repo_no_modules_loaded">Geen modules geladen.\nControleer de repo-URL in Instellingen.</string>
     <string name="repo_modules_count">%1$d modules in repo</string>
     <string name="repo_offline_cache">offline-cache</string>
     <string name="repo_sort_installed_first">Eerst geïnstalleerd</string>

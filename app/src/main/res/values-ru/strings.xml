@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Выбрать модули</string>
     <string name="repo_search_placeholder">Поиск…</string>
     <string name="repo_category_all">Все</string>
-    <string name="repo_no_modules_loaded">Модули не загружены.\nПроверьте URL репозитория в настройках.</string>
+    <string name="repo_recent_title">Недавние</string><string name="repo_no_modules_loaded">Модули не загружены.\nПроверьте URL репозитория в настройках.</string>
     <string name="repo_modules_count">%1$d модулей в репозитории</string>
     <string name="repo_offline_cache">офлайн-кэш</string>
     <string name="repo_sort_installed_first">Сначала установленные</string>

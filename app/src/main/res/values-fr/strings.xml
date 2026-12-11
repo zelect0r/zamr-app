@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">Sélectionner les modules</string>
     <string name="repo_search_placeholder">Rechercher…</string>
     <string name="repo_category_all">Tout</string>
-    <string name="repo_no_modules_loaded">Aucun module chargé.\nVérifiez l\'URL du dépôt dans les paramètres.</string>
+    <string name="repo_recent_title">Récents</string><string name="repo_no_modules_loaded">Aucun module chargé.\nVérifiez l\'URL du dépôt dans les paramètres.</string>
     <string name="repo_modules_count">%1$d modules dans le dépôt</string>
     <string name="repo_offline_cache">cache hors ligne</string>
     <string name="repo_sort_installed_first">Installés en premier</string>

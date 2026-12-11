@@ -26,7 +26,7 @@
     <string name="repo_select_modules_cd">选择模块</string>
     <string name="repo_search_placeholder">搜索…</string>
     <string name="repo_category_all">全部</string>
-    <string name="repo_no_modules_loaded">未加载任何模块。\n请在设置中检查仓库 URL。</string>
+    <string name="repo_recent_title">最近</string><string name="repo_no_modules_loaded">未加载任何模块。\n请在设置中检查仓库 URL。</string>
     <string name="repo_modules_count">仓库中有 %1$d 个模块</string>
     <string name="repo_offline_cache">离线缓存</string>
     <string name="repo_sort_installed_first">已安装优先</string>

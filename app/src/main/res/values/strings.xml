@@ -27,6 +27,7 @@
     <string name="repo_select_modules_cd">Select modules</string>
     <string name="repo_search_placeholder">Search…</string>
     <string name="repo_category_all">All</string>
+    <string name="repo_recent_title">Recent</string>
     <string name="repo_no_modules_loaded">No modules loaded.\nCheck the repo URL in Settings.</string>
     <string name="repo_modules_count">%1$d modules in repo</string>
     <string name="repo_offline_cache">offline cache</string>
