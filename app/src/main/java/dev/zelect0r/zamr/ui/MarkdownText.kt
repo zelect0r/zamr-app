@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -232,14 +233,25 @@ private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = M
     val painter = coil.compose.rememberAsyncImagePainter(imageRequest, imageLoader)
     when (val state = painter.state) {
         is coil.compose.AsyncImagePainter.State.Success -> {
-            Image(
-                painter = painter,
-                contentDescription = null,
-                modifier = modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 1200.dp),
-                contentScale = ContentScale.Fit,
-            )
+            val intrinsic = painter.intrinsicSize
+            // Badges and small inline SVGs have a very flat aspect ratio; keep
+            // them at their natural size instead of stretching them full width.
+            val isBadge = intrinsic.width > 0f && intrinsic.height / intrinsic.width < 0.25f
+            Box(
+                modifier = modifier.fillMaxWidth(),
+                contentAlignment = if (isBadge) Alignment.CenterStart else Alignment.Center,
+            ) {
+                Image(
+                    painter = painter,
+                    contentDescription = null,
+                    modifier = if (isBadge) {
+                        Modifier.widthIn(max = 320.dp).heightIn(max = 80.dp)
+                    } else {
+                        Modifier.fillMaxWidth().heightIn(max = 1200.dp)
+                    },
+                    contentScale = ContentScale.Fit,
+                )
+            }
         }
         is coil.compose.AsyncImagePainter.State.Loading -> {
             Box(
