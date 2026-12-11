@@ -30,6 +30,7 @@ class KsuBridge(
         private const val TAG = "ZAMR-WebUI"
         private const val TIMEOUT = 120L
         private val CB_IDENTIFIER = Regex("^[A-Za-z_$][A-Za-z0-9_$]*$")
+        private val ENV_KEY = Regex("^[A-Za-z_][A-Za-z0-9_]*$")
     }
 
     // ---- exec ------------------------------------------------------------
@@ -165,6 +166,9 @@ class KsuBridge(
                 val keys = env.keys()
                 while (keys.hasNext()) {
                     val k = keys.next()
+                    // Env names become shell identifiers; reject anything that
+                    // could inject commands (e.g. "x;rm -rf /").
+                    if (!ENV_KEY.matches(k)) continue
                     sb.append("export ").append(k).append('=').append(quoteShell(env.optString(k))).append("; ")
                 }
             }

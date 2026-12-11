@@ -689,6 +689,13 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     }
 
     override fun serve(session: IHTTPSession): Response {
+        // Only plain reads are served; anything else (POST/PUT/DELETE)
+        // is rejected before touching the filesystem.
+        if (session.method != Method.GET && session.method != Method.HEAD) {
+            Log.w(TAG, "WebUI ${session.method} ${session.uri} rejected (GET/HEAD only)")
+            return respond(session, session.uri, "method not allowed",
+                newFixedLengthResponse(Response.Status.METHOD_NOT_ALLOWED, MIME_PLAINTEXT, "method not allowed"))
+        }
         val uri = session.uri.trimStart('/')
         val slash = uri.indexOf('/')
         val moduleId = if (slash > 0) uri.substring(0, slash) else null
@@ -770,6 +777,8 @@ class WebUiServer : NanoHTTPD("127.0.0.1", 0) {
     }
 
     private fun respond(session: IHTTPSession, uri: String, note: String?, response: Response): Response {
+        response.addHeader("X-Content-Type-Options", "nosniff")
+        response.addHeader("Referrer-Policy", "no-referrer")
         Log.i(TAG, "serve ${session.method} $uri -> ${response.status}${note?.let { " ($it)" } ?: ""}")
         return response
     }
