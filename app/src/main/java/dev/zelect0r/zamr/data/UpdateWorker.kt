@@ -63,17 +63,8 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val index = (indexResult as? OpResult.Success)?.value ?: return
         val installed = runCatching { InstalledModules.list() }.getOrNull() ?: return
 
-        val updates = installed.mapNotNull { m ->
-            val repo = index.modules.firstOrNull { it.id == m.id }
-                ?: index.modules.firstOrNull { (it.versionCode ?: 0) == m.versionCode && (it.versionCode ?: 0) > 0 }
-                ?: return@mapNotNull null
-            val latest = ModuleCompatibility.newestVersion(repo) ?: return@mapNotNull null
-            if (ModuleCompatibility.isOutdated(m, latest)) {
-                repo.id to (latest.versionCode ?: 0)
-            } else {
-                null
-            }
-        }
+        val updates = ModuleUpdates.compute(installed, index.modules)
+            .map { it.moduleId to it.latestVersionCode }
 
         if (updates.isEmpty()) {
             prefs.edit().putString(KEY_MODULE_NOTIFIED_SIG, "").apply()

@@ -4,6 +4,24 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Home-screen widgets (full-size and 1×1 mini) showing installed module counts and
+  available updates; widgets refresh in the background and can open the app on the
+  Updates tab.
+- "Update now" action on module-update notifications that directly updates all
+  outdated modules.
+- Backup & restore: module list export (JSON), full module backup/restore
+  (`tar.gz`), and app settings export/import (JSON).
+- Readme images are now loaded and rendered inline (Coil), including SVG badges.
+- Certificate pinning extended to the GitHub hosts used for releases and readmes.
+- Compatibility warnings for module `depends=` entries that reference missing modules.
+- Fullscreen screenshot gallery with swipe navigation and a page counter.
+- Settings are grouped into clear sections (Appearance, Tools, Backup & transfer,
+  Root status).
+
 ## [0.1.12] - 2026-12-11
 
 ### Fixed

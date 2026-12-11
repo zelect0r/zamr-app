@@ -46,16 +46,12 @@ class QuickSettingsTile : TileService() {
                     else -> emptyList()
                 }
                 val installed = runCatching { InstalledModules.list() }.getOrDefault(emptyList())
-                val updates = modules.count { repo ->
-                    val inst = installed.firstOrNull { it.id == repo.id } ?: return@count false
-                    val latest = ModuleCompatibility.newestVersion(repo) ?: return@count false
-                    ModuleCompatibility.isOutdated(inst, latest)
-                }
+                val updates = ModuleUpdates.compute(installed, modules)
                 tile.label = getString(R.string.tile_label)
                 tile.icon = Icon.createWithResource(this@QuickSettingsTile, R.drawable.ic_notification)
-                if (updates > 0) {
+                if (updates.isNotEmpty()) {
                     tile.state = Tile.STATE_ACTIVE
-                    setSubtitle(tile, getString(R.string.tile_subtitle_updates, updates))
+                    setSubtitle(tile, getString(R.string.tile_subtitle_updates, updates.size))
                 } else {
                     tile.state = Tile.STATE_INACTIVE
                     setSubtitle(tile, getString(R.string.tile_subtitle_uptodate))

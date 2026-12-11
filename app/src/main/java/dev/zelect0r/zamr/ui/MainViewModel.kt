@@ -1352,6 +1352,10 @@ class MainViewModel : ViewModel() {
         _state.value = _state.value.copy(updateDownloading = true, updateProgress = 0f)
         viewModelScope.launch {
             val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
+            // Drop stale downloads so the cache does not grow unboundedly.
+            runCatching {
+                dir.listFiles()?.filter { it.isFile && it.name.endsWith(".apk") }?.forEach { it.delete() }
+            }
             val target = File(dir, "zamr-app-${release.version}.apk")
             val result = withContext(Dispatchers.IO) {
                 downloadApk(release.apkUrl, target) { progress ->

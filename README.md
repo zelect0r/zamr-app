@@ -38,6 +38,10 @@ manage your Android root modules directly from your phone.
 | Background updates | Checks GitHub every 6 hours and sends a notification when a new app release is available |
 | In-app updates | Checks GitHub Releases at most every 6 hours (and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
 | Quick Settings tile | Android Quick Settings tile showing the count of available module updates; tapping it opens the app on the Updates tab |
+| Widgets | Home-screen widgets (full-size and 1×1 mini) with module counts and available updates; they refresh in the background |
+| Restore | Re-import a module backup (`tar.gz`) or app settings (JSON) from a file |
+| Update now | Module-update notifications carry an action that directly updates all outdated modules |
+| Screenshot gallery | Fullscreen image viewer with swipe navigation for module screenshots |
 | Verified downloads | Module ZIPs are checked against their published SHA-256 hash; app updates must match the release digest and the app's signing certificate |
 | Compatibility check | Before installing, the module's min/max API level, ABI (32/64-bit), conflicts and props are validated against your device |
 | Startup optimization | A baseline profile is compiled into the APK, cutting cold-start time noticeably |
