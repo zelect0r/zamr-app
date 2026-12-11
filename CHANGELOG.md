@@ -4,6 +4,15 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.12] - 2026-12-11
+
+### Fixed
+
+- Module installs on APatch devices now use the APatch CLI (`apd module install`)
+  instead of dropping the ZIP into `/data/adb/modules_update`, which APatch does
+  not process. Updates are now actually applied on APatch devices; Magisk and
+  KernelSU keep the previous `modules_update` path.
+
 ## [0.1.11] - 2026-12-10
 
 ### Fixed
