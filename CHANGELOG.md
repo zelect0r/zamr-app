@@ -4,6 +4,14 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.15] - 2026-12-11
+
+### Added
+
+- Deep links: `zamr://module/<id>` (e.g. `zamr://module/stevenblock`) opens the
+  module detail screen directly from a browser or any other app.
+- Regenerated the baseline profile for the current app build (faster cold start).
+
 ## [0.1.14] - 2026-12-11
 
 ### Fixed
