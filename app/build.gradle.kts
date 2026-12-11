@@ -135,5 +135,6 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.commonmark)
-    implementation(libs.androidsvg)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
 }

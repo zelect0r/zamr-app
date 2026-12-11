@@ -190,56 +190,41 @@ private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = M
         }.getOrNull()
     }
     if (absUrl == null) return
-    var bitmap by remember(absUrl) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-    LaunchedEffect(absUrl) {
-        bitmap = runCatching {
-            withContext(Dispatchers.IO) {
-                val conn = URL(absUrl).openConnection() as HttpURLConnection
-                conn.instanceFollowRedirects = true
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 20_000
-                if (conn.responseCode in 200..299 && CertPinner.verify(conn)) {
-                    val stream = conn.inputStream
-                    // Raster images decode directly; SVG badges need AndroidSVG.
-                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                        ?: runCatching {
-                            val svg = com.caverock.androidsvg.SVG.getFromInputStream(stream)
-                            val w = svg.documentWidth.toInt().coerceAtLeast(200)
-                            val h = svg.documentHeight.toInt().coerceAtLeast(100)
-                            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-                            svg.renderToCanvas(android.graphics.Canvas(bmp))
-                            bmp.asImageBitmap()
-                        }.getOrNull()
-                } else {
-                    null
-                }
-            }
-        }.getOrNull()
+    val context = LocalContext.current
+    val imageRequest = remember(absUrl) {
+        coil.request.ImageRequest.Builder(context)
+            .data(absUrl)
+            .crossfade(true)
+            .build()
     }
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap!!,
-            contentDescription = null,
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(max = 400.dp),
-            contentScale = ContentScale.Fit,
-        )
-    } else {
-        // The image could not be fetched; keep it accessible by opening it
-        // externally (e.g. relative paths that only exist on the remote side).
-        val context = LocalContext.current
-        Text(
-            "[image]",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textDecoration = TextDecoration.Underline,
-            modifier = modifier.clickable {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(absUrl)))
-                }
-            },
-        )
+    val painter = coil.compose.rememberAsyncImagePainter(imageRequest)
+    when (val state = painter.state) {
+        is coil.compose.AsyncImagePainter.State.Success -> {
+            Image(
+                painter = painter,
+                contentDescription = null,
+                modifier = modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp),
+                contentScale = ContentScale.Fit,
+            )
+        }
+        is coil.compose.AsyncImagePainter.State.Error -> {
+            // The image could not be fetched; keep it accessible by opening it
+            // externally (e.g. relative paths that only exist on the remote side).
+            val context = LocalContext.current
+            Text(
+                "[image]",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textDecoration = TextDecoration.Underline,
+                modifier = modifier.clickable {
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(absUrl)))
+                    }
+                },
+            )
+        }
+        else -> Unit
     }
 }
 

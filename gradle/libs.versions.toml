@@ -13,7 +13,7 @@ work = "2.12.0"
 junit = "4.13.2"
 coreSplashscreen = "1.0.1"
 commonmark = "0.33.0"
-androidsvg = "1.4"
+coil = "2.7.0"
 profileinstaller = "1.4.1"
 benchmark = "1.3.1"
 androidxTestJunit = "1.2.1"
@@ -40,7 +40,8 @@ androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx"
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 commonmark = { group = "org.commonmark", name = "commonmark", version.ref = "commonmark" }
-androidsvg = { group = "com.caverock", name = "androidsvg", version.ref = "androidsvg" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
 androidx-benchmark-macro = { group = "androidx.benchmark", name = "benchmark-macro", version.ref = "benchmark" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmark" }
