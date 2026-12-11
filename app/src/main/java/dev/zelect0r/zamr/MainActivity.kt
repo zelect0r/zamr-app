@@ -77,8 +77,10 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         vm.attach(this)
-        if (intent?.getStringExtra("open_tab") == "updates") {
-            vm.selectTab(MainTab.UPDATES)
+        when (intent?.getStringExtra("open_tab")) {
+            "repo" -> vm.selectTab(MainTab.REPO)
+            "installed" -> vm.selectTab(MainTab.INSTALLED)
+            "updates" -> vm.selectTab(MainTab.UPDATES)
         }
         UpdateWorker.ensureChannel(this, description = getString(R.string.notify_channel_desc))
         UpdateWorker.ensureChannel(this, UpdateWorker.MODULE_CHANNEL_ID, "Module updates", getString(R.string.notify_module_channel_desc))

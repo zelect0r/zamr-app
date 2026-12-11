@@ -1,5 +1,7 @@
 package dev.zelect0r.zamr.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,14 +9,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -25,6 +34,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.commonmark.node.BlockQuote
 import org.commonmark.node.BulletList
 import org.commonmark.node.Code
@@ -45,6 +56,8 @@ import org.commonmark.node.StrongEmphasis
 import org.commonmark.node.Text
 import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * Renders a Markdown string into a column of Material 3 text elements.
@@ -90,7 +103,7 @@ private fun renderBlocks(
             )
         }
 
-        is Paragraph -> Text(inlineText(node, codeColor, linkColor))
+        is Paragraph -> renderParagraph(node, codeColor, linkColor)
 
         is FencedCodeBlock -> CodeBlock(node.literal ?: "", codeColor, codeBackground)
         is IndentedCodeBlock -> CodeBlock(node.literal ?: "", codeColor, codeBackground)
@@ -119,6 +132,71 @@ private fun renderBlocks(
         is ThematicBreak -> HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
         else -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor) }
+    }
+}
+
+@Composable
+private fun renderParagraph(
+    node: Node,
+    codeColor: androidx.compose.ui.graphics.Color,
+    linkColor: androidx.compose.ui.graphics.Color,
+) {
+    val children = node.childNodes()
+    if (children.none { it is Image }) {
+        Text(inlineText(node, codeColor, linkColor))
+        return
+    }
+    // Paragraphs containing images are split around the image nodes so the
+    // bitmap can be rendered inline instead of the "[image]" placeholder.
+    var buffer = AnnotatedString.Builder()
+    @Composable
+    fun flush() {
+        if (buffer.toAnnotatedString().isNotEmpty()) {
+            Text(buffer.toAnnotatedString())
+            buffer = AnnotatedString.Builder()
+        }
+    }
+    for (child in children) {
+        if (child is Image) {
+            flush()
+            MarkdownImage(child.destination)
+        } else {
+            buffer.appendInline(child, codeColor, linkColor)
+        }
+    }
+    flush()
+}
+
+@Composable
+private fun MarkdownImage(url: String?, modifier: Modifier = Modifier) {
+    if (url.isNullOrBlank()) return
+    var bitmap by remember(url) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(url) {
+        bitmap = runCatching {
+            withContext(Dispatchers.IO) {
+                val conn = URL(url).openConnection() as HttpURLConnection
+                conn.instanceFollowRedirects = true
+                conn.connectTimeout = 15_000
+                conn.readTimeout = 20_000
+                if (conn.responseCode in 200..299) {
+                    BitmapFactory.decodeStream(conn.inputStream)?.asImageBitmap()
+                } else {
+                    null
+                }
+            }
+        }.getOrNull()
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap!!,
+            contentDescription = null,
+            modifier = modifier
+                .fillMaxWidth()
+                .heightIn(max = 400.dp),
+            contentScale = ContentScale.Fit,
+        )
+    } else {
+        Text("[image]", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

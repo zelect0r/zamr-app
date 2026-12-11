@@ -43,16 +43,20 @@ class ZamrWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.widget_count_repo, status.repoCount.toString())
         views.setTextViewText(R.id.widget_count_installed, status.installedCount.toString())
         views.setTextViewText(R.id.widget_count_updates, status.updateCount.toString())
-        val open = Intent(context, MainActivity::class.java)
-            .putExtra("open_tab", "updates")
-        val pi = PendingIntent.getActivity(
+        views.setOnClickPendingIntent(R.id.widget_col_repo, openPendingIntent(context, "repo", 1))
+        views.setOnClickPendingIntent(R.id.widget_col_installed, openPendingIntent(context, "installed", 2))
+        views.setOnClickPendingIntent(R.id.widget_col_updates, openPendingIntent(context, "updates", 3))
+        return views
+    }
+
+    private fun openPendingIntent(context: Context, tab: String, requestCode: Int): PendingIntent {
+        val open = Intent(context, MainActivity::class.java).putExtra("open_tab", tab)
+        return PendingIntent.getActivity(
             context,
-            0,
+            requestCode,
             open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        views.setOnClickPendingIntent(R.id.widget_root, pi)
-        return views
     }
 
     private fun readStatus(context: Context): WidgetStatus {
