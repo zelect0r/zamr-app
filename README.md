@@ -68,7 +68,7 @@ page-load time.
 
 📄 **Changelog** – [CHANGELOG.md](CHANGELOG.md)
 
-Latest release: **v0.1.12** · The APK is built via GitHub Actions. Pushing a tag
+Latest release: **v0.1.13** · The APK is built via GitHub Actions. Pushing a tag
 `v*` automatically creates a release with the APK attached. The app can also
 update itself: it checks the latest GitHub release (automatically at most every
 6 hours, or via **Settings → App updates**), verifies the downloaded APK's
