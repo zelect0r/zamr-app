@@ -200,7 +200,17 @@ private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = M
                 conn.connectTimeout = 15_000
                 conn.readTimeout = 20_000
                 if (conn.responseCode in 200..299 && CertPinner.verify(conn)) {
-                    BitmapFactory.decodeStream(conn.inputStream)?.asImageBitmap()
+                    val stream = conn.inputStream
+                    // Raster images decode directly; SVG badges need AndroidSVG.
+                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                        ?: runCatching {
+                            val svg = com.caverock.androidsvg.SVG.getFromInputStream(stream)
+                            val w = svg.documentWidth.toInt().coerceAtLeast(200)
+                            val h = svg.documentHeight.toInt().coerceAtLeast(100)
+                            val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                            svg.renderToCanvas(android.graphics.Canvas(bmp))
+                            bmp.asImageBitmap()
+                        }.getOrNull()
                 } else {
                     null
                 }
