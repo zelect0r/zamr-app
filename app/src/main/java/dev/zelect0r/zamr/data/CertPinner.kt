@@ -16,6 +16,10 @@ object CertPinner {
     private val PINS = listOf(
         // zelect0r.github.io (GitHub Pages) — SPKI SHA-256
         "hh8w9scWTKIE1jzFVWrR8UR+k6mwnz51Mz0iTzttIOA=",
+        // raw.githubusercontent.com — SPKI SHA-256 (same edge as GitHub Pages)
+        "hh8w9scWTKIE1jzFVWrR8UR+k6mwnz51Mz0iTzttIOA=",
+        // api.github.com — SPKI SHA-256
+        "P5437A6f5e2OnunPOzNhRV2iWeOE1XGTN9xskQ53yTk=",
     )
 
     /** Returns true if the connection's server certificate matches a pinned key. */

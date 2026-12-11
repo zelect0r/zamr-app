@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.zelect0r.zamr.data.CertPinner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.commonmark.node.BlockQuote
@@ -178,7 +179,7 @@ private fun MarkdownImage(url: String?, modifier: Modifier = Modifier) {
                 conn.instanceFollowRedirects = true
                 conn.connectTimeout = 15_000
                 conn.readTimeout = 20_000
-                if (conn.responseCode in 200..299) {
+                if (conn.responseCode in 200..299 && CertPinner.verify(conn)) {
                     BitmapFactory.decodeStream(conn.inputStream)?.asImageBitmap()
                 } else {
                     null

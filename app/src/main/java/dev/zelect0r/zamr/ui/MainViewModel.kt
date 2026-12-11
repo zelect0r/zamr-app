@@ -31,6 +31,7 @@ import dev.zelect0r.zamr.data.RepoModule
 import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.RootStatus
+import dev.zelect0r.zamr.data.CertPinner
 import dev.zelect0r.zamr.data.SafeModeGuard
 import dev.zelect0r.zamr.data.ZamrWidgetProvider
 import dev.zelect0r.zamr.data.Su
@@ -1502,7 +1503,7 @@ class MainViewModel : ViewModel() {
             conn.connectTimeout = 15000
             conn.readTimeout = 20000
             conn.instanceFollowRedirects = true
-            if (conn.responseCode !in 200..299) {
+            if (conn.responseCode !in 200..299 || !CertPinner.verify(conn)) {
                 conn.disconnect()
                 return@withContext null
             }
@@ -1529,6 +1530,10 @@ class MainViewModel : ViewModel() {
             if (code !in 200..299) {
                 conn.disconnect()
                 return@withContext OpResult.Failure("HTTP $code")
+            }
+            if (!CertPinner.verify(conn)) {
+                conn.disconnect()
+                return@withContext OpResult.Failure("Certificate verification failed.")
             }
             val file = File(ctx.cacheDir, fileName)
             val total = conn.contentLengthLong

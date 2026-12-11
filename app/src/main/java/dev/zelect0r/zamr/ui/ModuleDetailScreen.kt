@@ -1,5 +1,6 @@
 package dev.zelect0r.zamr.ui
 import dev.zelect0r.zamr.R
+import dev.zelect0r.zamr.data.CertPinner
 import dev.zelect0r.zamr.data.ModuleCompatibility
 import androidx.compose.ui.res.stringResource
 
@@ -479,7 +480,7 @@ private fun ScreenshotDialog(url: String, onDismiss: () -> Unit) {
                 conn.instanceFollowRedirects = true
                 conn.connectTimeout = 15_000
                 conn.readTimeout = 20_000
-                if (conn.responseCode in 200..299) BitmapFactory.decodeStream(conn.inputStream) else null
+                if (conn.responseCode in 200..299 && CertPinner.verify(conn)) BitmapFactory.decodeStream(conn.inputStream) else null
             }
         }.getOrNull()
     }

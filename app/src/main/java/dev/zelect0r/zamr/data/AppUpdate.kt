@@ -63,6 +63,9 @@ object AppUpdateChecker {
             if (code !in 200..299) {
                 return@withContext OpResult.Failure("Update check failed (HTTP $code)")
             }
+            if (!CertPinner.verify(conn)) {
+                return@withContext OpResult.Failure("Certificate verification failed.")
+            }
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             val dto = json.decodeFromString<ReleaseDto>(body)
             val tag = dto.tag_name?.takeIf { it.isNotBlank() }

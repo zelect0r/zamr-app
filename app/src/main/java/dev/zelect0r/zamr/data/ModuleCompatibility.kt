@@ -147,6 +147,15 @@ object ModuleCompatibility {
                 warnings += "Declares conflicts with installed module(s): ${conflicts.joinToString(", ")}."
             }
 
+        props["depends"]
+            ?.split(CONFLICT_SPLIT)
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() && it !in installedIds }
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { missing ->
+                warnings += "Declares a dependency on missing module(s): ${missing.joinToString(", ")}."
+            }
+
         val zipCode = props["versionCode"]?.toIntOrNull()
         if (zipCode != null && module.versionCode != null && zipCode != module.versionCode) {
             warnings += "ZIP versionCode $zipCode differs from the repo versionCode ${module.versionCode}."
