@@ -351,7 +351,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                     Spacer(Modifier.height(16.dp))
                     Text(stringResource(R.string.detail_readme_section), fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    MarkdownText(content)
+                    MarkdownText(content, baseUrl = readmeUrl)
                 }
 
                 Spacer(Modifier.height(16.dp))

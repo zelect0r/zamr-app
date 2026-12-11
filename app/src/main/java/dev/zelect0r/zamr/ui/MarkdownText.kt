@@ -1,8 +1,11 @@
 package dev.zelect0r.zamr.ui
 
+import android.content.Intent
 import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -67,7 +71,7 @@ import java.net.URL
  * thematic breaks. Unsupported constructs fall back to rendering their children.
  */
 @Composable
-fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
+fun MarkdownText(markdown: String, modifier: Modifier = Modifier, baseUrl: String? = null) {
     val parser = remember { Parser.builder().build() }
     val document = remember(markdown) { parser.parse(markdown) }
     val codeColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -75,7 +79,7 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier) {
     val linkColor = MaterialTheme.colorScheme.secondary
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        renderBlocks(document, codeColor, codeBackground, linkColor)
+        renderBlocks(document, codeColor, codeBackground, linkColor, baseUrl)
     }
 }
 
@@ -86,9 +90,10 @@ private fun renderBlocks(
     codeColor: androidx.compose.ui.graphics.Color,
     codeBackground: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
+    baseUrl: String?,
 ) {
     when (node) {
-        is Document -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor) }
+        is Document -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
 
         is Heading -> {
             Spacer(Modifier.height(4.dp))
@@ -104,17 +109,17 @@ private fun renderBlocks(
             )
         }
 
-        is Paragraph -> renderParagraph(node, codeColor, linkColor)
+        is Paragraph -> renderParagraph(node, codeColor, linkColor, baseUrl)
 
         is FencedCodeBlock -> CodeBlock(node.literal ?: "", codeColor, codeBackground)
         is IndentedCodeBlock -> CodeBlock(node.literal ?: "", codeColor, codeBackground)
 
-        is BulletList -> node.childNodes().forEach { renderListItem(it, "\u2022  ", codeColor, codeBackground, linkColor) }
+        is BulletList -> node.childNodes().forEach { renderListItem(it, "\u2022  ", codeColor, codeBackground, linkColor, baseUrl) }
 
         is OrderedList -> {
             var number = node.startNumber
             node.childNodes().forEach {
-                renderListItem(it, "$number. ", codeColor, codeBackground, linkColor)
+                renderListItem(it, "$number. ", codeColor, codeBackground, linkColor, baseUrl)
                 number++
             }
         }
@@ -126,13 +131,13 @@ private fun renderBlocks(
                     .background(codeBackground)
                     .padding(10.dp),
             ) {
-                node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor) }
+                node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
             }
         }
 
         is ThematicBreak -> HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        else -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor) }
+        else -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
     }
 }
 
@@ -141,6 +146,7 @@ private fun renderParagraph(
     node: Node,
     codeColor: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
+    baseUrl: String?,
 ) {
     val children = node.childNodes()
     if (children.none { it is Image }) {
@@ -160,7 +166,7 @@ private fun renderParagraph(
     for (child in children) {
         if (child is Image) {
             flush()
-            MarkdownImage(child.destination)
+            MarkdownImage(child.destination, baseUrl)
         } else {
             buffer.appendInline(child, codeColor, linkColor)
         }
@@ -169,13 +175,21 @@ private fun renderParagraph(
 }
 
 @Composable
-private fun MarkdownImage(url: String?, modifier: Modifier = Modifier) {
+private fun MarkdownImage(url: String?, baseUrl: String?, modifier: Modifier = Modifier) {
     if (url.isNullOrBlank()) return
-    var bitmap by remember(url) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
-    LaunchedEffect(url) {
+    val absUrl = remember(url, baseUrl) {
+        runCatching {
+            if (url.startsWith("http://") || url.startsWith("https://")) url
+            else if (baseUrl != null) java.net.URI(baseUrl).resolve(url).toString()
+            else null
+        }.getOrNull()
+    }
+    if (absUrl == null) return
+    var bitmap by remember(absUrl) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(absUrl) {
         bitmap = runCatching {
             withContext(Dispatchers.IO) {
-                val conn = URL(url).openConnection() as HttpURLConnection
+                val conn = URL(absUrl).openConnection() as HttpURLConnection
                 conn.instanceFollowRedirects = true
                 conn.connectTimeout = 15_000
                 conn.readTimeout = 20_000
@@ -197,7 +211,19 @@ private fun MarkdownImage(url: String?, modifier: Modifier = Modifier) {
             contentScale = ContentScale.Fit,
         )
     } else {
-        Text("[image]", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // The image could not be fetched; keep it accessible by opening it
+        // externally (e.g. relative paths that only exist on the remote side).
+        val context = LocalContext.current
+        Text(
+            "[image]",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textDecoration = TextDecoration.Underline,
+            modifier = modifier.clickable {
+                runCatching {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(absUrl)))
+                }
+            },
+        )
     }
 }
 
@@ -208,11 +234,12 @@ private fun renderListItem(
     codeColor: androidx.compose.ui.graphics.Color,
     codeBackground: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
+    baseUrl: String?,
 ) {
     Row(Modifier.fillMaxWidth()) {
         Text(prefix, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
-            item.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor) }
+            item.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
         }
     }
 }
