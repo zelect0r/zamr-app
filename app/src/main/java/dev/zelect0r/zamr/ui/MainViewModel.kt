@@ -72,7 +72,7 @@ enum class TerminalStatus { RUNNING, SUCCESS, FAILED }
 private val BUILTIN_WEBUI_MODULES = setOf("zygisk_vector")
 
 /** Strips Unicode/emoji styling so names like ".𝙄𝙣𝙩𝙚𝙜𝙧𝙞𝙩𝙮 𝘽𝙤𝙭 📦" can be compared. */
-private fun normalizeModuleName(s: String): String =
+internal fun normalizeModuleName(s: String): String =
     s.lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
 
 /** Combined view for the UI: repo module + installation status. */
@@ -185,11 +185,14 @@ data class UiState(
 
             // 1) Prefer an unambiguous match by normalized name – the user-visible
             //    identity (e.g. Integrity Box installed under a legacy folder id).
+            //    Names that normalize to nothing (pure symbols/unicode) never match.
             for (m in installed) {
                 if (m.id in usedInstalledIds) continue
+                val normName = normalizeModuleName(m.name)
+                if (normName.isEmpty()) continue
                 val byName = repoModules.filter {
                     it.id !in usedRepoIds &&
-                        normalizeModuleName(it.name ?: "") == normalizeModuleName(m.name)
+                        normalizeModuleName(it.name ?: "") == normName
                 }
                 if (byName.size == 1) pair(byName.single().id, m)
             }

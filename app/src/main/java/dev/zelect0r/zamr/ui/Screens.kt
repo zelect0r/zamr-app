@@ -164,7 +164,13 @@ fun MainTabs(
             }
             when (sortMode) {
                 RepoSort.INSTALLED_FIRST -> filtered.sortedWith(
-                    compareBy<ModuleRow> { !it.isInstalled }.thenBy { it.name.lowercase() },
+                    compareBy<ModuleRow> { r ->
+                        when {
+                            r.isInstalled && r.repo != null -> 0
+                            r.isInstalled -> 1
+                            else -> 2
+                        }
+                    }.thenBy { it.name.lowercase() },
                 )
                 RepoSort.NAME -> filtered.sortedBy { it.name.lowercase() }
                 RepoSort.RECENT -> filtered.sortedByDescending {
