@@ -186,6 +186,7 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── InstalledModule.kt   # Reading installed modules (size, install date)
 │   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Action/Reboot
 │   ├── ModuleLogs.kt        # Discovering and reading system/module logs
+│   ├── ModuleUpdates.kt     # Pure logic for detecting outdated installed modules
 │   ├── SafeModeGuard.kt     # Safe-mode marker + boot count guard
 │   ├── BootReceiver.kt      # Re-enables modules after boot in safe mode
 │   ├── QuickSettingsTile.kt # Quick settings tile with update count
