@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -97,7 +99,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
     var askRebootAfterUninstall by remember { mutableStateOf(false) }
     var reinstallConfirm by remember { mutableStateOf(false) }
     var expandedVersion by remember { mutableStateOf<String?>(null) }
-    var fullscreenShot by remember { mutableStateOf<String?>(null) }
+    var fullscreenShot by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
     val zipLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.installFromZip(uri)
     }
@@ -329,7 +331,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                             it.forEachIndexed { index, url ->
                                 FilterChip(
                                     selected = false,
-                                    onClick = { fullscreenShot = url },
+                                    onClick = { fullscreenShot = it to index },
                                     label = { Text(stringResource(R.string.detail_screenshot_n, index + 1)) },
                                 )
                             }
@@ -464,40 +466,67 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
         )
     }
 
-    fullscreenShot?.let { url ->
-        ScreenshotDialog(url = url, onDismiss = { fullscreenShot = null })
+    fullscreenShot?.let { (shots, index) ->
+        ScreenshotDialog(shots, index) { fullscreenShot = null }
     }
 }
 
-/** Full-screen viewer for a module screenshot loaded from the given URL. */
+/** Full-screen gallery for a module's screenshots (swipeable pager). */
 @Composable
-private fun ScreenshotDialog(url: String, onDismiss: () -> Unit) {
-    var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(url) {
-        bitmap = runCatching {
-            withContext(Dispatchers.IO) {
-                val conn = URL(url).openConnection() as HttpURLConnection
-                conn.instanceFollowRedirects = true
-                conn.connectTimeout = 15_000
-                conn.readTimeout = 20_000
-                if (conn.responseCode in 200..299 && CertPinner.verify(conn)) BitmapFactory.decodeStream(conn.inputStream) else null
-            }
-        }.getOrNull()
-    }
+private fun ScreenshotDialog(shots: List<String>, initialIndex: Int, onDismiss: () -> Unit) {
+    val pagerState = rememberPagerState(initialPage = initialIndex.coerceIn(0, shots.size - 1)) { shots.size }
     Dialog(onDismissRequest = onDismiss) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black)
-                .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.Center,
+                .background(Color.Black),
         ) {
-            val bmp = bitmap
-            if (bmp != null) {
-                Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxWidth())
-            } else {
-                CircularProgressIndicator(color = Color.White)
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                val url = shots[page]
+                var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
+                LaunchedEffect(url) {
+                    bitmap = runCatching {
+                        withContext(Dispatchers.IO) {
+                            val conn = URL(url).openConnection() as HttpURLConnection
+                            conn.instanceFollowRedirects = true
+                            conn.connectTimeout = 15_000
+                            conn.readTimeout = 20_000
+                            if (conn.responseCode in 200..299 && CertPinner.verify(conn)) {
+                                BitmapFactory.decodeStream(conn.inputStream)
+                            } else {
+                                null
+                            }
+                        }
+                    }.getOrNull()
+                }
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .clickable(onClick = onDismiss),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val bmp = bitmap
+                    if (bmp != null) {
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        CircularProgressIndicator(color = Color.White)
+                    }
+                }
             }
+            Text(
+                text = "${pagerState.currentPage + 1} / ${shots.size}",
+                color = Color.White,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 24.dp)
+                    .background(Color(0x99000000), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            )
         }
     }
 }
