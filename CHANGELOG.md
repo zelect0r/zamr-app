@@ -4,6 +4,22 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.14] - 2026-12-11
+
+### Fixed
+
+- Large module downloads (e.g. the OP camera module) no longer freeze the UI:
+  SHA-256 verification and ZIP inspection now run off the main thread (fixes a
+  recurring "Wait / Force close" ANR dialog).
+- The install terminal auto-scrolls to the newest output while a module is
+  installing.
+
+### Added
+
+- Optional accent-colored widget background (Settings → Appearance) replacing
+  the banner; text and icons automatically switch to a contrasting color.
+- "English" is now an explicit choice in the in-app language selector.
+
 ## [0.1.13] - 2026-12-11
 
 ### Added
