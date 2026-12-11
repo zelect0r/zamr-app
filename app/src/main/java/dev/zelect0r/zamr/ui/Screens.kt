@@ -106,6 +106,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.zelect0r.zamr.data.RootManager
+import dev.zelect0r.zamr.data.ModuleCompatibility
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -157,7 +158,7 @@ fun MainTabs(
             )
             RepoSort.NAME -> filtered.sortedBy { it.name.lowercase() }
             RepoSort.RECENT -> filtered.sortedByDescending {
-                it.repo?.versions?.firstOrNull()?.timestamp ?: it.repo?.added ?: 0.0
+                it.repo?.let(ModuleCompatibility::newestVersion)?.timestamp ?: it.repo?.added ?: 0.0
             }
             RepoSort.SIZE -> filtered.sortedByDescending { it.repoSizeBytes }
         }

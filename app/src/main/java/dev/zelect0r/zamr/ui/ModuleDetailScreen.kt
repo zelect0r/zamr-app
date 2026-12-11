@@ -1,5 +1,6 @@
 package dev.zelect0r.zamr.ui
 import dev.zelect0r.zamr.R
+import dev.zelect0r.zamr.data.ModuleCompatibility
 import androidx.compose.ui.res.stringResource
 
 import android.content.Context
@@ -163,7 +164,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
 
             // Latest changelog for an available update
             if (row.updateAvailable) {
-                repo?.versions?.firstOrNull()?.changelog?.takeIf { it.isNotBlank() }?.let { changelog ->
+                repo?.let(ModuleCompatibility::newestVersion)?.changelog?.takeIf { it.isNotBlank() }?.let { changelog ->
                     Spacer(Modifier.height(12.dp))
                     Column(
                         Modifier
@@ -268,7 +269,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                 Spacer(Modifier.height(16.dp))
                 MetaRow(stringResource(R.string.detail_meta_category), (repo.categories ?: listOf(repo.category ?: "")).filter { it.isNotBlank() }.joinToString(" · "))
                 repo.license?.let { Spacer(Modifier.height(6.dp)); MetaRow(stringResource(R.string.detail_meta_license), it) }
-                repo.versions.firstOrNull()?.size?.let {
+                ModuleCompatibility.newestVersion(repo)?.size?.let {
                     Spacer(Modifier.height(6.dp))
                     MetaRow(stringResource(R.string.detail_meta_latest_size), formatSize(it))
                 }

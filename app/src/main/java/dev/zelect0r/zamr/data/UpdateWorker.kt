@@ -63,10 +63,9 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             val repo = index.modules.firstOrNull { it.id == m.id }
                 ?: index.modules.firstOrNull { (it.versionCode ?: 0) == m.versionCode && (it.versionCode ?: 0) > 0 }
                 ?: return@mapNotNull null
-            val latest = repo.versions.firstOrNull() ?: return@mapNotNull null
-            val latestCode = latest.versionCode ?: 0
-            if (latestCode > 0 && m.versionCode in 0 until latestCode) {
-                repo.id to latestCode
+            val latest = ModuleCompatibility.newestVersion(repo) ?: return@mapNotNull null
+            if (ModuleCompatibility.isOutdated(m, latest)) {
+                repo.id to (latest.versionCode ?: 0)
             } else {
                 null
             }

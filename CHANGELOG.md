@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of dropping the ZIP into `/data/adb/modules_update`, which APatch does
   not process. Updates are now actually applied on APatch devices; Magisk and
   KernelSU keep the previous `modules_update` path.
+- Modules could stay flagged as "update available" forever even after installing
+  the newest release: the update check used the first `versions` entry
+  (highest versionCode), which is not necessarily the newest release. The latest
+  version is now picked by timestamp, and modules without a `versionCode` in
+  their `module.prop` fall back to a version-string comparison instead of being
+  treated as permanently outdated.
 
 ## [0.1.11] - 2026-12-10
 

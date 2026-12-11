@@ -87,17 +87,21 @@ data class ModuleRow(
     val hasWebUi: Boolean get() = installed?.hasWebUi == true
     val hasAction: Boolean get() = installed?.hasAction == true || repo?.features?.action == true
     val installedVersion: String get() = installed?.version ?: ""
-    val latestVersion: String get() = repo?.versions?.firstOrNull()?.version ?: ""
-    val latestVersionCode: Int get() = repo?.versions?.firstOrNull()?.versionCode ?: 0
+    val latestVersion: String get() = repo?.let(ModuleCompatibility::newestVersion)?.version ?: ""
+    val latestVersionCode: Int get() = repo?.let(ModuleCompatibility::newestVersion)?.versionCode ?: 0
     val installedSizeBytes: Long get() = installed?.sizeBytes ?: 0L
     val installedAt: Long get() = installed?.installedAt ?: 0L
-    val repoSizeBytes: Long get() = repo?.size ?: repo?.versions?.firstOrNull()?.size ?: 0L
+    val repoSizeBytes: Long get() = repo?.size ?: repo?.let(ModuleCompatibility::newestVersion)?.size ?: 0L
     val categories: List<String>
         get() = (repo?.categories ?: listOfNotNull(repo?.category))
             .filter { it.isNotBlank() }
             .distinct()
     val updateAvailable: Boolean
-        get() = isInstalled && repo != null && latestVersionCode > 0 && (installed?.versionCode ?: 0) < latestVersionCode
+        get() {
+            if (!isInstalled || repo == null) return false
+            val latest = ModuleCompatibility.newestVersion(repo) ?: return false
+            return ModuleCompatibility.isOutdated(installed!!, latest)
+        }
 }
 
 /** A single-module install paused until the user accepts compatibility warnings. */
@@ -590,7 +594,7 @@ class MainViewModel : ViewModel() {
     private suspend fun installOne(moduleId: String): String? {
         val module = _state.value.repoModules.firstOrNull { it.id == moduleId }
             ?: return "module not found"
-        val version = module.versions.firstOrNull() ?: return "no downloadable version"
+        val version = ModuleCompatibility.newestVersion(module) ?: return "no downloadable version"
         val url = version.zipUrl ?: return "no ZIP URL"
         if (moduleId in _state.value.installingModules) return "already installing"
         setModuleProgress(moduleId, 0f, installing = true)

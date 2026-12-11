@@ -155,6 +155,33 @@ object ModuleCompatibility {
         return CompatibilityReport(errors.distinct(), warnings.distinct())
     }
 
+    /**
+     * The newest published version of a repo module. The index lists every
+     * historical release, so the "latest" is the entry with the most recent
+     * timestamp — NOT necessarily the one with the highest versionCode (e.g.
+     * a module may publish a stable release after a high build number, or the
+     * feed may list entries in descending versionCode order). Falls back to
+     * the first entry when timestamps are missing.
+     */
+    fun newestVersion(repo: RepoModule): ModuleVersion? =
+        repo.versions.maxByOrNull { it.timestamp ?: 0.0 } ?: repo.versions.firstOrNull()
+
+    /**
+     * True when [installed] is older than [latest]. Compares versionCode when
+     * both sides carry one; otherwise falls back to a numeric version-string
+     * comparison (modules without a versionCode in their `module.prop` read as
+     * 0 and would otherwise be flagged as eternally outdated).
+     */
+    fun isOutdated(installed: InstalledModule, latest: ModuleVersion): Boolean {
+        val installedCode = installed.versionCode
+        val latestCode = latest.versionCode ?: 0
+        if (installedCode > 0 && latestCode > 0) return installedCode < latestCode
+        val installedVersion = installed.version.trim()
+        val latestVersion = latest.version?.trim().orEmpty()
+        if (installedVersion.isEmpty() || latestVersion.isEmpty()) return false
+        return compareVersions(installedVersion, latestVersion) < 0
+    }
+
     /** Numeric dot-separated version comparison; non-numeric parts count as 0. */
     fun compareVersions(a: String, b: String): Int {
         fun parts(value: String) = value.trim()
