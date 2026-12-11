@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Button
@@ -89,6 +91,7 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
                     .padding(12.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .verticalScroll(scrollState)
+                    .horizontalScroll(rememberScrollState())
                     .padding(12.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -98,6 +101,8 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
                             fontFamily = FontFamily.Monospace,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface,
+                            softWrap = false,
+                            overflow = TextOverflow.Clip,
                         )
                     }
                 }

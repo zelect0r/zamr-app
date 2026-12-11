@@ -43,4 +43,35 @@ class TerminalLogTest {
         assertEquals("line5000", lines.last())
         assertTrue(lines.first().startsWith("line490"))
     }
+
+    @Test
+    fun `sanitize strips simple ANSI color codes`() {
+        assertEquals("green", TerminalLog.sanitize("\u001B[32mgreen\u001B[0m"))
+    }
+
+    @Test
+    fun `sanitize strips extended ANSI sequences`() {
+        assertEquals("bold", TerminalLog.sanitize("\u001B[1;38;5;196mbold\u001B[0m"))
+    }
+
+    @Test
+    fun `sanitize strips OSC title sequences`() {
+        assertEquals("text", TerminalLog.sanitize("\u001B]0;window title\u0007text"))
+    }
+
+    @Test
+    fun `sanitize removes carriage returns but keeps newlines`() {
+        assertEquals("progress 50%\n", TerminalLog.sanitize("progress 50%\r\n"))
+    }
+
+    @Test
+    fun `sanitize strips cursor movement codes`() {
+        assertEquals("line", TerminalLog.sanitize("\u001B[2K\u001B[1Aline"))
+    }
+
+    @Test
+    fun `append sanitizes ANSI and carriage returns`() {
+        val result = TerminalLog.append(emptyList(), "\u001B[31mOK\u001B[0m\r")
+        assertEquals(listOf("OK"), result)
+    }
 }

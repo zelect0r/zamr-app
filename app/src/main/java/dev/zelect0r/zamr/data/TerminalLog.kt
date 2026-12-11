@@ -8,6 +8,13 @@ object TerminalLog {
 
     const val DEFAULT_MAX_LINES = 2000
 
+    /** Strips ANSI escape sequences and carriage returns from a terminal line. */
+    fun sanitize(line: String): String =
+        line.replace(ANSI_REGEX, "").replace("\r", "")
+
     fun append(lines: List<String>, line: String, maxLines: Int = DEFAULT_MAX_LINES): List<String> =
-        (lines + line).takeLast(maxLines)
+        (lines + sanitize(line)).takeLast(maxLines)
+
+    private val ANSI_REGEX =
+        Regex("\u001B\\[[0-9;?]*[a-zA-Z]|\u001B\\].*?\u0007|\u001B")
 }
