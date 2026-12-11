@@ -89,6 +89,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -144,32 +145,42 @@ fun MainTabs(
     val scope = rememberCoroutineScope()
 
     val rows = remember(state.repoModules, state.installed) { state.rows }
-    val allCategories = remember(rows) { rows.flatMap { it.categories }.distinct().sorted() }
-    val repoRows = remember(rows, repoSearch, categoryFilter, sortMode) {
-        val q = repoSearch.trim().lowercase()
-        val filtered = rows.filter { r ->
-            (q.isBlank() || r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
-                r.author.lowercase().contains(q) || r.id.lowercase().contains(q)) &&
-                (categoryFilter == null || r.categories.contains(categoryFilter))
-        }
-        when (sortMode) {
-            RepoSort.INSTALLED_FIRST -> filtered.sortedWith(
-                compareBy<ModuleRow> { !it.isInstalled }.thenBy { it.name.lowercase() },
-            )
-            RepoSort.NAME -> filtered.sortedBy { it.name.lowercase() }
-            RepoSort.RECENT -> filtered.sortedByDescending {
-                it.repo?.let(ModuleCompatibility::newestVersion)?.timestamp ?: it.repo?.added ?: 0.0
+    val allCategories by remember(rows) {
+        derivedStateOf { rows.flatMap { it.categories }.distinct().sorted() }
+    }
+    val repoRows by remember(rows) {
+        derivedStateOf {
+            val q = repoSearch.trim().lowercase()
+            val filtered = rows.filter { r ->
+                (q.isBlank() || r.name.lowercase().contains(q) || r.description.lowercase().contains(q) ||
+                    r.author.lowercase().contains(q) || r.id.lowercase().contains(q)) &&
+                    (categoryFilter == null || r.categories.contains(categoryFilter))
             }
-            RepoSort.SIZE -> filtered.sortedByDescending { it.repoSizeBytes }
+            when (sortMode) {
+                RepoSort.INSTALLED_FIRST -> filtered.sortedWith(
+                    compareBy<ModuleRow> { !it.isInstalled }.thenBy { it.name.lowercase() },
+                )
+                RepoSort.NAME -> filtered.sortedBy { it.name.lowercase() }
+                RepoSort.RECENT -> filtered.sortedByDescending {
+                    it.repo?.let(ModuleCompatibility::newestVersion)?.timestamp ?: it.repo?.added ?: 0.0
+                }
+                RepoSort.SIZE -> filtered.sortedByDescending { it.repoSizeBytes }
+            }
         }
     }
-    val installedRows = remember(repoRows) { repoRows.filter { it.isInstalled } }
-    val updatesRows = remember(rows) { rows.filter { it.updateAvailable } }
-    val selectableRows = remember(tab, repoRows, installedRows) {
-        when (tab) {
-            MainTab.REPO -> repoRows.filter { it.repo != null }
-            MainTab.INSTALLED -> installedRows
-            else -> emptyList()
+    val installedRows by remember(repoRows) {
+        derivedStateOf { repoRows.filter { it.isInstalled } }
+    }
+    val updatesRows by remember(rows) {
+        derivedStateOf { rows.filter { it.updateAvailable } }
+    }
+    val selectableRows by remember(tab) {
+        derivedStateOf {
+            when (tab) {
+                MainTab.REPO -> repoRows.filter { it.repo != null }
+                MainTab.INSTALLED -> installedRows
+                else -> emptyList()
+            }
         }
     }
 

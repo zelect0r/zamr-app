@@ -114,6 +114,29 @@ class ModuleCompatibilityTest {
     }
 
     @Test
+    fun `check warns on missing dependencies`() {
+        val report = ModuleCompatibility.check(
+            module = module(id = "demo", versionCode = 99),
+            zipInfo = ZipModuleInfo(
+                props = mapOf(
+                    "id" to "demo",
+                    "depends" to "zygisk,riru",
+                    "versionCode" to "99",
+                ),
+            ),
+            sdkInt = 35,
+            abis = listOf("arm64-v8a"),
+            installedIds = setOf("zygisk"),
+            manager = RootManager.MAGISK,
+            managerVersion = "27000",
+        )
+        assertTrue(report.ok)
+        val joined = report.warnings.joinToString("\n")
+        assertTrue(joined.contains("Declares a dependency on missing module(s): riru"))
+        assertFalse(joined.contains("zygisk"))
+    }
+
+    @Test
     fun `check is quiet for a matching module`() {
         val report = ModuleCompatibility.check(
             module = module(id = "demo", maxApi = 36, versionCode = 100),
