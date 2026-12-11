@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,13 @@ fun TerminalScreen(vm: MainViewModel, title: String, onBack: () -> Unit) {
     val scrollState = rememberScrollState()
     var confirmReboot by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
+
+    // Auto-scroll to the newest output while the install is running.
+    LaunchedEffect(state.terminalLines.size, state.terminalStatus) {
+        if (state.terminalStatus == TerminalStatus.RUNNING && state.terminalLines.isNotEmpty()) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        }
+    }
 
     Scaffold(
         topBar = {
