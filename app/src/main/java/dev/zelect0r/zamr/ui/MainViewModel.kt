@@ -75,6 +75,64 @@ private val BUILTIN_WEBUI_MODULES = setOf("zygisk_vector")
 internal fun normalizeModuleName(s: String): String =
     s.lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
 
+/**
+ * Builds the displayed rows by pairing feed modules with installed modules.
+ * Matching order: unambiguous normalized name (ASCII only, empty names never
+ * match) → exact folder id → unambiguous versionCode. Installed modules that
+ * pair with nothing become standalone third-party rows (repo == null).
+ */
+internal fun buildRows(
+    repoModules: List<RepoModule>,
+    installed: List<InstalledModule>,
+): List<ModuleRow> {
+    val usedRepoIds = mutableSetOf<String>()
+    val usedInstalledIds = mutableSetOf<String>()
+    val paired = mutableMapOf<String, InstalledModule>() // repoId -> installed
+
+    fun pair(repoId: String, m: InstalledModule) {
+        paired[repoId] = m
+        usedRepoIds += repoId
+        usedInstalledIds += m.id
+    }
+
+    // 1) Prefer an unambiguous match by normalized name – the user-visible
+    //    identity (e.g. Integrity Box installed under a legacy folder id).
+    //    Names that normalize to nothing (pure symbols/unicode) never match.
+    for (m in installed) {
+        if (m.id in usedInstalledIds) continue
+        val normName = normalizeModuleName(m.name)
+        if (normName.isEmpty()) continue
+        val byName = repoModules.filter {
+            it.id !in usedRepoIds &&
+                normalizeModuleName(it.name ?: "") == normName
+        }
+        if (byName.size == 1) pair(byName.single().id, m)
+    }
+
+    // 2) Exact folder id match for everything left over.
+    for (m in installed) {
+        if (m.id in usedInstalledIds) continue
+        val byId = repoModules.firstOrNull { it.id == m.id && it.id !in usedRepoIds }
+        if (byId != null) pair(byId.id, m)
+    }
+
+    // 3) Last resort: unambiguous versionCode match.
+    for (m in installed) {
+        if (m.id in usedInstalledIds) continue
+        if (m.versionCode <= 0) continue
+        val byVersion = repoModules.filter {
+            it.id !in usedRepoIds && it.versionCode == m.versionCode && it.versionCode > 0
+        }
+        if (byVersion.size == 1) pair(byVersion.single().id, m)
+    }
+
+    val rows = repoModules.map { ModuleRow(it, paired[it.id]) }.toMutableList()
+    for (m in installed) {
+        if (m.id !in usedInstalledIds) rows += ModuleRow(null, m)
+    }
+    return rows.sortedBy { it.name.lowercase() }
+}
+
 /** Combined view for the UI: repo module + installation status. */
 @Immutable
 data class ModuleRow(
@@ -172,54 +230,7 @@ data class UiState(
     val loadingLogs: Boolean = false,
 ) {
     val rows: List<ModuleRow>
-        get() {
-            val usedRepoIds = mutableSetOf<String>()
-            val usedInstalledIds = mutableSetOf<String>()
-            val paired = mutableMapOf<String, InstalledModule>() // repoId -> installed
-
-            fun pair(repoId: String, m: InstalledModule) {
-                paired[repoId] = m
-                usedRepoIds += repoId
-                usedInstalledIds += m.id
-            }
-
-            // 1) Prefer an unambiguous match by normalized name – the user-visible
-            //    identity (e.g. Integrity Box installed under a legacy folder id).
-            //    Names that normalize to nothing (pure symbols/unicode) never match.
-            for (m in installed) {
-                if (m.id in usedInstalledIds) continue
-                val normName = normalizeModuleName(m.name)
-                if (normName.isEmpty()) continue
-                val byName = repoModules.filter {
-                    it.id !in usedRepoIds &&
-                        normalizeModuleName(it.name ?: "") == normName
-                }
-                if (byName.size == 1) pair(byName.single().id, m)
-            }
-
-            // 2) Exact folder id match for everything left over.
-            for (m in installed) {
-                if (m.id in usedInstalledIds) continue
-                val byId = repoModules.firstOrNull { it.id == m.id && it.id !in usedRepoIds }
-                if (byId != null) pair(byId.id, m)
-            }
-
-            // 3) Last resort: unambiguous versionCode match.
-            for (m in installed) {
-                if (m.id in usedInstalledIds) continue
-                if (m.versionCode <= 0) continue
-                val byVersion = repoModules.filter {
-                    it.id !in usedRepoIds && it.versionCode == m.versionCode && it.versionCode > 0
-                }
-                if (byVersion.size == 1) pair(byVersion.single().id, m)
-            }
-
-            val rows = repoModules.map { ModuleRow(it, paired[it.id]) }.toMutableList()
-            for (m in installed) {
-                if (m.id !in usedInstalledIds) rows += ModuleRow(null, m)
-            }
-            return rows.sortedBy { it.name.lowercase() }
-        }
+        get() = buildRows(repoModules, installed)
 }
 
 class MainViewModel : ViewModel() {

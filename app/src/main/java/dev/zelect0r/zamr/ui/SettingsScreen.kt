@@ -66,6 +66,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import dev.zelect0r.zamr.BuildConfig
 import dev.zelect0r.zamr.R
 import dev.zelect0r.zamr.data.RootManager
@@ -191,6 +194,10 @@ fun SettingsScreen(vm: MainViewModel) {
                                     Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                                 }
                             )
+                            .semantics {
+                                contentDescription = theme.name
+                                this.selected = selected
+                            }
                             .clickable { vm.setTheme(index) },
                     )
                 }
@@ -218,6 +225,7 @@ fun SettingsScreen(vm: MainViewModel) {
                 checked = state.dynamicColor,
                 onCheckedChange = { vm.setDynamicColor(it) },
                 enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
+                modifier = Modifier.semantics { contentDescription = appContext.getString(R.string.settings_material_you) },
             )
         }
 
@@ -281,6 +289,7 @@ fun SettingsScreen(vm: MainViewModel) {
             Switch(
                 checked = state.widgetAccentBackground,
                 onCheckedChange = { vm.setWidgetAccentBackground(it) },
+                modifier = Modifier.semantics { contentDescription = appContext.getString(R.string.settings_widget_accent) },
             )
         }
 
@@ -537,6 +546,7 @@ fun SettingsScreen(vm: MainViewModel) {
             Switch(
                 checked = state.moduleUpdateNotifications,
                 onCheckedChange = { vm.setModuleUpdateNotifications(it) },
+                modifier = Modifier.semantics { contentDescription = appContext.getString(R.string.settings_module_update_notif) },
             )
         }
 

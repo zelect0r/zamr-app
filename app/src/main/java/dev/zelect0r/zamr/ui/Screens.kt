@@ -164,13 +164,7 @@ fun MainTabs(
             }
             when (sortMode) {
                 RepoSort.INSTALLED_FIRST -> filtered.sortedWith(
-                    compareBy<ModuleRow> { r ->
-                        when {
-                            r.isInstalled && r.repo != null -> 0
-                            r.isInstalled -> 1
-                            else -> 2
-                        }
-                    }.thenBy { it.name.lowercase() },
+                    compareBy<ModuleRow>(::installedFirstGroup).thenBy { it.name.lowercase() },
                 )
                 RepoSort.NAME -> filtered.sortedBy { it.name.lowercase() }
                 RepoSort.RECENT -> filtered.sortedByDescending {
@@ -511,6 +505,16 @@ enum class RepoSort(@StringRes val label: Int) {
     NAME(R.string.repo_sort_name),
     RECENT(R.string.repo_sort_recent),
     SIZE(R.string.repo_sort_size),
+}
+
+/**
+ * Group rank for the "Installed first" sorting: installed repo modules (0),
+ * then third-party-only modules (1), then everything else (2).
+ */
+internal fun installedFirstGroup(row: ModuleRow): Int = when {
+    row.isInstalled && row.repo != null -> 0
+    row.isInstalled -> 1
+    else -> 2
 }
 
 @Composable
