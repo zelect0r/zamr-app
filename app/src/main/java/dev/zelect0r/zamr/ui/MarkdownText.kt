@@ -154,36 +154,58 @@ private fun renderParagraph(
     linkColor: androidx.compose.ui.graphics.Color,
     baseUrl: String?,
 ) {
-    val children = node.childNodes()
-    if (children.none { it is Image }) {
-        val links = mutableListOf<LinkRange>()
-        val annotated = buildAnnotatedString { appendInline(node, codeColor, linkColor, links) }
-        ClickableLinks(annotated, links)
-        return
-    }
-    // Paragraphs are flattened so images render inline no matter how deeply
-    // they are nested (links, emphasis ...). Formatting wrappers are dropped.
+    // One recursive emitter for all paragraphs: it preserves formatting
+    // (bold, italic, code, links) and also places images inline in the
+    // original order, no matter how deeply the elements are nested.
     var buffer = AnnotatedString.Builder()
+    val links = mutableListOf<LinkRange>()
+
     @Composable
     fun flush() {
         if (buffer.toAnnotatedString().isNotEmpty()) {
-            Text(buffer.toAnnotatedString())
+            ClickableLinks(buffer.toAnnotatedString(), links.toList())
             buffer = AnnotatedString.Builder()
+            links.clear()
         }
     }
-    val stack = ArrayDeque<Node>()
-    stack.addAll(children.reversed())
-    while (stack.isNotEmpty()) {
-        when (val n = stack.removeLast()) {
+
+    @Composable
+    fun emit(child: Node, style: SpanStyle? = null) {
+        when (child) {
             is Image -> {
                 flush()
-                MarkdownImage(n.destination, baseUrl)
+                MarkdownImage(child.destination, baseUrl)
             }
-            is Text -> buffer.append(n.literal)
+            is Text -> {
+                if (style != null) buffer.withStyle(style) { append(child.literal) }
+                else buffer.append(child.literal)
+            }
+            is Emphasis -> child.childNodes().forEach {
+                emit(it, (style ?: SpanStyle()).merge(SpanStyle(fontStyle = FontStyle.Italic)))
+            }
+            is StrongEmphasis -> child.childNodes().forEach {
+                emit(it, (style ?: SpanStyle()).merge(SpanStyle(fontWeight = FontWeight.Bold)))
+            }
+            is Code -> {
+                val codeStyle = (style ?: SpanStyle()).merge(
+                    SpanStyle(fontFamily = FontFamily.Monospace, color = codeColor),
+                )
+                buffer.withStyle(codeStyle) { append(child.literal) }
+            }
+            is Link -> {
+                val start = buffer.length
+                val linkStyle = (style ?: SpanStyle()).merge(
+                    SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
+                )
+                child.childNodes().forEach { emit(it, linkStyle) }
+                child.destination?.let { links.add(LinkRange(start, buffer.length, it)) }
+            }
             is SoftLineBreak, is HardLineBreak -> buffer.append("\n")
-            else -> stack.addAll(n.childNodes().reversed())
+            else -> child.childNodes().forEach { emit(it, style) }
         }
     }
+
+    node.childNodes().forEach { emit(it) }
     flush()
 }
 
