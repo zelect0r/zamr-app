@@ -40,14 +40,9 @@ class ZamrWidgetProvider : AppWidgetProvider() {
 
     private fun buildViews(context: Context, status: WidgetStatus): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_zamr)
-        val sub = when {
-            !status.online -> context.getString(R.string.widget_offline)
-            status.updateCount > 0 ->
-                context.getString(R.string.widget_updates_format, status.updateCount)
-            else -> context.getString(R.string.widget_uptodate)
-        }
-        views.setTextViewText(R.id.widget_text_main, context.getString(R.string.app_name))
-        views.setTextViewText(R.id.widget_text_sub, sub)
+        views.setTextViewText(R.id.widget_count_repo, status.repoCount.toString())
+        views.setTextViewText(R.id.widget_count_installed, status.installedCount.toString())
+        views.setTextViewText(R.id.widget_count_updates, status.updateCount.toString())
         val open = Intent(context, MainActivity::class.java)
             .putExtra("open_tab", "updates")
         val pi = PendingIntent.getActivity(
@@ -76,11 +71,18 @@ class ZamrWidgetProvider : AppWidgetProvider() {
             val latest = ModuleCompatibility.newestVersion(module) ?: continue
             if (ModuleCompatibility.isOutdated(m, latest)) updates++
         }
-        return WidgetStatus(online = true, updateCount = updates)
+        return WidgetStatus(
+            online = true,
+            repoCount = index.modules.size,
+            installedCount = installed.size,
+            updateCount = updates,
+        )
     }
 
     private data class WidgetStatus(
         val online: Boolean,
+        val repoCount: Int = 0,
+        val installedCount: Int = 0,
         val updateCount: Int = 0,
     )
 
