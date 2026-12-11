@@ -649,7 +649,16 @@ class MainViewModel : ViewModel() {
                     }
                     terminalAppend("ROOT_CHECK: ${detail.take(300)}")
                 }
-                runInteractive(
+                val manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN
+                // APatch installs modules through its own CLI (`apd module install`);
+                // Magisk/KernelSU pick up a ZIP copied to /data/adb/modules_update
+                // on the next boot. Keep both paths working.
+                val installCmd = if (manager == RootManager.APATCH) {
+                    """
+                    echo ROOT_UID=$(id -u)
+                    if apd module install '${zip.path}'; then echo INSTALL_OK; else echo INSTALL_FAILED; exit 1; fi
+                    """.trimIndent()
+                } else {
                     """
                     set -e
                     echo ROOT_UID=$(id -u)
@@ -658,8 +667,9 @@ class MainViewModel : ViewModel() {
                     cat '${zip.path}' > /data/adb/modules_update/$moduleId.zip
                     chmod 644 /data/adb/modules_update/$moduleId.zip
                     [ -f /data/adb/modules_update/$moduleId.zip ] && echo INSTALL_OK || { echo INSTALL_FAILED; exit 1; }
-                    """.trimIndent(),
-                ) { ok ->
+                    """.trimIndent()
+                }
+                runInteractive(installCmd) { ok ->
                     loadInstalled()
                     setModuleProgress(moduleId, null, installing = false)
                     if (ok) {
