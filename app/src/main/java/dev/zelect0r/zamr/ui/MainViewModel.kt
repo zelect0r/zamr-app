@@ -738,16 +738,31 @@ class MainViewModel : ViewModel() {
             }
             val name = props["name"] ?: id
             terminalAppend(str(R.string.term_module_id_line, name, id))
-            terminalAppend("Copying to /data/adb/modules_update/$id.zip …")
-            when (val inst = ModuleService.installZipToModulesUpdate(target, id)) {
-                is OpResult.Success -> {
-                    loadInstalled()
-                    terminalAppend("Installation successful.")
-                    terminalAppend("A reboot is required for the module to take effect.")
+            val manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN
+            val installCmd = if (manager == RootManager.APATCH) {
+                // APatch installs modules through its own CLI; Magisk/KernelSU
+                // pick up a ZIP copied to /data/adb/modules_update on boot.
+                """
+                if apd module install '${target.path}'; then echo INSTALL_OK; else echo INSTALL_FAILED; exit 1; fi
+                """.trimIndent()
+            } else {
+                """
+                mkdir -p /data/adb/modules_update
+                rm -f /data/adb/modules_update/$id.zip
+                cat '${target.path}' > /data/adb/modules_update/$id.zip
+                chmod 644 /data/adb/modules_update/$id.zip
+                [ -f /data/adb/modules_update/$id.zip ] && echo INSTALL_OK || { echo INSTALL_FAILED; exit 1; }
+                """.trimIndent()
+            }
+            terminalAppend("Copying to modules directory …")
+            runInteractive(installCmd) { ok ->
+                target.delete()
+                loadInstalled()
+                if (ok) {
+                    terminalAppend(str(R.string.term_success_reboot))
                     terminalFinish(TerminalStatus.SUCCESS)
-                }
-                is OpResult.Failure -> {
-                    terminalAppend("Installation failed: ${inst.message}")
+                } else {
+                    terminalAppend(str(R.string.term_failed))
                     terminalFinish(TerminalStatus.FAILED)
                 }
             }
