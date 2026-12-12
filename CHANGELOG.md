@@ -4,6 +4,26 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- ZIP imports are verified against the repository feed: SHA-256 of the archive is
+  checked against the newest version when available, followed by the compatibility
+  check (API level, ABI, conflicts); third-party archives are skipped with a hint.
+- Downloads (modules and app updates) can resume: interrupted transfers continue
+  from the last byte using HTTP Range requests; the download progress stays correct.
+- Saving a log file shows a confirmation toast; exports are timestamped
+  (`zamr-log-<date>-<source>.txt`).
+- The language list in Settings is now sorted alphabetically.
+
+### Changed
+
+- The package ID is now `dev.zelect0r.zamrm` (was `dev.zelect0r.zamr`).
+  This is a new installation: it cannot be applied as an in-app update over
+  v0.1.18 and earlier — install the new version manually, then remove the old
+  app. Afterwards the in-app updater works as usual (same signature).
+
 ## [0.1.18] - 2026-12-12
 
 ### Added
