@@ -33,7 +33,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -81,9 +83,13 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier, baseUrl: Strin
     val codeColor = MaterialTheme.colorScheme.onSurfaceVariant
     val codeBackground = MaterialTheme.colorScheme.surfaceVariant
     val linkColor = MaterialTheme.colorScheme.secondary
+    val context = LocalContext.current
+    val openLink: (String) -> Unit = { url ->
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        renderBlocks(document, codeColor, codeBackground, linkColor, baseUrl)
+        renderBlocks(document, codeColor, codeBackground, linkColor, baseUrl, openLink)
     }
 }
 
@@ -95,14 +101,15 @@ private fun renderBlocks(
     codeBackground: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
     baseUrl: String?,
+    openLink: (String) -> Unit,
 ) {
     when (node) {
-        is Document -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
+        is Document -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl, openLink) }
 
         is Heading -> {
             Spacer(Modifier.height(4.dp))
             Text(
-                inlineText(node, codeColor, linkColor),
+                inlineText(node, codeColor, linkColor, openLink),
                 fontSize = when (node.level) {
                     1 -> 21.sp
                     2 -> 18.sp
@@ -113,17 +120,17 @@ private fun renderBlocks(
             )
         }
 
-        is Paragraph -> renderParagraph(node, codeColor, linkColor, baseUrl)
+        is Paragraph -> renderParagraph(node, codeColor, linkColor, baseUrl, openLink)
 
         is FencedCodeBlock -> CodeBlock(node.literal ?: "", codeColor, codeBackground)
         is IndentedCodeBlock -> CodeBlock(node.literal ?: "", codeColor, codeBackground)
 
-        is BulletList -> node.childNodes().forEach { renderListItem(it, "\u2022  ", codeColor, codeBackground, linkColor, baseUrl) }
+        is BulletList -> node.childNodes().forEach { renderListItem(it, "\u2022  ", codeColor, codeBackground, linkColor, baseUrl, openLink) }
 
         is OrderedList -> {
             var number = node.startNumber
             node.childNodes().forEach {
-                renderListItem(it, "$number. ", codeColor, codeBackground, linkColor, baseUrl)
+                renderListItem(it, "$number. ", codeColor, codeBackground, linkColor, baseUrl, openLink)
                 number++
             }
         }
@@ -135,13 +142,13 @@ private fun renderBlocks(
                     .background(codeBackground)
                     .padding(10.dp),
             ) {
-                node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
+                node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl, openLink) }
             }
         }
 
         is ThematicBreak -> HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        else -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
+        else -> node.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl, openLink) }
     }
 }
 
@@ -151,10 +158,11 @@ private fun renderParagraph(
     codeColor: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
     baseUrl: String?,
+    openLink: (String) -> Unit,
 ) {
     val children = node.childNodes()
     if (children.none { it is Image }) {
-        Text(inlineText(node, codeColor, linkColor))
+        Text(inlineText(node, codeColor, linkColor, openLink))
         return
     }
     // Paragraphs are flattened so images render inline no matter how deeply
@@ -258,11 +266,12 @@ private fun renderListItem(
     codeBackground: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
     baseUrl: String?,
+    openLink: (String) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth()) {
         Text(prefix, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
-            item.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl) }
+            item.childNodes().forEach { renderBlocks(it, codeColor, codeBackground, linkColor, baseUrl, openLink) }
         }
     }
 }
@@ -299,22 +308,24 @@ private fun inlineText(
     node: Node,
     codeColor: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
+    openLink: (String) -> Unit,
 ): AnnotatedString = buildAnnotatedString {
-    appendInline(node, codeColor, linkColor)
+    appendInline(node, codeColor, linkColor, openLink)
 }
 
 private fun AnnotatedString.Builder.appendInline(
     node: Node,
     codeColor: androidx.compose.ui.graphics.Color,
     linkColor: androidx.compose.ui.graphics.Color,
+    openLink: (String) -> Unit,
 ) {
     when (node) {
         is Text -> append(node.literal)
         is Emphasis -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
-            node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
+            node.childNodes().forEach { appendInline(it, codeColor, linkColor, openLink) }
         }
         is StrongEmphasis -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-            node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
+            node.childNodes().forEach { appendInline(it, codeColor, linkColor, openLink) }
         }
         is Code -> withStyle(
             SpanStyle(
@@ -324,16 +335,30 @@ private fun AnnotatedString.Builder.appendInline(
         ) {
             append(node.literal)
         }
-        is Link -> withStyle(
-            SpanStyle(
-                color = linkColor,
-                textDecoration = TextDecoration.Underline,
-            ),
-        ) {
-            node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
+        is Link -> {
+            val url = node.destination
+            val start = length
+            node.childNodes().forEach { appendInline(it, codeColor, linkColor, openLink) }
+            val end = length
+            if (url != null && start < end) {
+                addLink(
+                    LinkAnnotation.Clickable(
+                        tag = url,
+                        styles = TextLinkStyles(
+                            style = SpanStyle(
+                                color = linkColor,
+                                textDecoration = TextDecoration.Underline,
+                            ),
+                        ),
+                        linkInteractionListener = { openLink((it as LinkAnnotation.Clickable).tag) },
+                    ),
+                    start,
+                    end,
+                )
+            }
         }
         is Image -> Unit // nested images are rendered by the paragraph flattener
         is SoftLineBreak, is HardLineBreak -> append("\n")
-        else -> node.childNodes().forEach { appendInline(it, codeColor, linkColor) }
+        else -> node.childNodes().forEach { appendInline(it, codeColor, linkColor, openLink) }
     }
 }

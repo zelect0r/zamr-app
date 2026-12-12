@@ -28,7 +28,7 @@ manage your Android root modules directly from your phone.
 | Sorting | Installed first, name, most recent or size |
 | Multi-select | Long-press a card (or use the checklist icon) for batch install/update, enable/disable and uninstall |
 | Install progress | A per-module progress bar in the list; a reboot prompt follows an install |
-| Module details | Size, install date, license, API level, permissions, changelog, version history and readme |
+| Module details | Size, install date, license, API level, permissions, changelog, version history and readme with clickable links (opened in an external browser) |
 | Backup / Export | Save the installed module list as JSON or back up module data as `tar.gz` |
 | Safe mode | Disable all modules at once from Settings, with confirmation; after a reboot a boot-count guard restores all modules automatically unless deactivated |
 | Bootloop protection | While safe mode is active, the app counts boots via a boot receiver and re-enables all modules after 3 boots |
