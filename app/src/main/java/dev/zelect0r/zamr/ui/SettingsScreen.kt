@@ -566,6 +566,37 @@ fun SettingsScreen(vm: MainViewModel) {
             )
         }
 
+        var intervalMenuOpen by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_check_interval), fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.settings_check_interval_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Box {
+                OutlinedButton(onClick = { intervalMenuOpen = true }) {
+                    Text(checkIntervalLabel(state.updateCheckIntervalHours))
+                }
+                DropdownMenu(
+                    expanded = intervalMenuOpen,
+                    onDismissRequest = { intervalMenuOpen = false },
+                ) {
+                    updaterIntervals.forEach { hours ->
+                        DropdownMenuItem(
+                            text = { Text(checkIntervalLabel(hours)) },
+                            onClick = {
+                                intervalMenuOpen = false
+                                vm.setUpdateCheckInterval(hours)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
         Image(
@@ -658,4 +689,18 @@ private fun managerLabel(m: RootManager) = when (m) {
     RootManager.KERNELSU -> "KernelSU"
     RootManager.APATCH -> "APatch"
     RootManager.UNKNOWN -> "unknown"
+}
+
+private val updaterIntervals: List<Long> = (1L..23L).toList() + listOf(24L, 72L, 168L, 336L, 720L)
+
+@Composable
+private fun checkIntervalLabel(hours: Long): String = when (hours) {
+    1L -> stringResource(R.string.interval_hour_1)
+    in 2L..23L -> stringResource(R.string.interval_hours, hours)
+    24L -> stringResource(R.string.interval_day_1)
+    72L -> stringResource(R.string.interval_days, 3L)
+    168L -> stringResource(R.string.interval_days, 7L)
+    336L -> stringResource(R.string.interval_weeks_2)
+    720L -> stringResource(R.string.interval_month_1)
+    else -> stringResource(R.string.interval_hours, hours)
 }

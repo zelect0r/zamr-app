@@ -282,6 +282,14 @@
     <string name="notify_module_channel_desc">Notifies when repository module updates are available.</string>
     <string name="settings_module_update_notif">Module update notifications</string>
     <string name="settings_module_update_notif_sub">Check the repository in the background and notify when module updates are available.</string>
+    <string name="settings_check_interval">Background check interval</string>
+    <string name="settings_check_interval_sub">How often the app checks for updates in the background (Wi-Fi only).</string>
+    <string name="interval_hour_1">1 hour</string>
+    <string name="interval_hours">%1$d hours</string>
+    <string name="interval_day_1">1 day</string>
+    <string name="interval_days">%1$d days</string>
+    <string name="interval_weeks_2">2 weeks</string>
+    <string name="interval_month_1">1 month</string>
     <string name="whatsnew_title">What\'s new in v%1$s</string>
     <string name="whatsnew_gotit">Got it</string>
     <string name="vm_everything_up_to_date">Everything is up to date</string>

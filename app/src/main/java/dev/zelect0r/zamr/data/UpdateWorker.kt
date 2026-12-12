@@ -172,6 +172,9 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         private const val PREFS_NAME = "zamr_prefs"
         private const val KEY_NOTIFIED_VERSION = "update_notified_version"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
+        private const val KEY_UPDATE_CHECK_INTERVAL = "update_check_interval"
+        private const val KEY_SCHEDULED_INTERVAL = "scheduled_check_interval"
+        private const val DEFAULT_UPDATE_CHECK_INTERVAL_HOURS = 6L
         private const val KEY_MODULE_NOTIFIED_SIG = "module_notified_sig"
         private const val KEY_REPO_URL = "repo_base_url"
         private const val DEFAULT_REPO_URL = "https://zelect0r.github.io/zamr"
@@ -191,21 +194,35 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             }
         }
 
-        /** Enqueues the periodic worker (idempotent thanks to KEEP). */
+        /** Enqueues the periodic worker with the user-chosen interval (default 6 h). */
         fun schedule(context: Context) {
             ensureChannel(context, description = context.getString(R.string.notify_channel_desc))
             ensureChannel(context, MODULE_CHANNEL_ID, MODULE_CHANNEL_NAME, context.getString(R.string.notify_module_channel_desc))
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val intervalHours = prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, DEFAULT_UPDATE_CHECK_INTERVAL_HOURS)
+                .coerceAtLeast(1L)
+            // Reschedule only when the interval actually changed; KEEP otherwise so
+            // the period is not reset on every app start.
+            val scheduled = prefs.getLong(KEY_SCHEDULED_INTERVAL, -1L)
+            val policy = if (scheduled == intervalHours) {
+                ExistingPeriodicWorkPolicy.KEEP
+            } else {
+                ExistingPeriodicWorkPolicy.UPDATE
+            }
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiredNetworkType(NetworkType.UNMETERED)
                 .build()
-            val request = PeriodicWorkRequestBuilder<UpdateWorker>(6, TimeUnit.HOURS)
+            val request = PeriodicWorkRequestBuilder<UpdateWorker>(intervalHours, TimeUnit.HOURS)
                 .setConstraints(constraints)
                 .build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                policy,
                 request,
             )
+            if (policy == ExistingPeriodicWorkPolicy.UPDATE) {
+                prefs.edit().putLong(KEY_SCHEDULED_INTERVAL, intervalHours).apply()
+            }
         }
     }
 }

@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">저장소 모듈 업데이트가 사용 가능할 때 알립니다.</string>
     <string name="settings_module_update_notif">모듈 업데이트 알림</string>
     <string name="settings_module_update_notif_sub">백그라운드에서 저장소를 확인하고 모듈 업데이트가 사용 가능할 때 알립니다.</string>
+    <string name="settings_check_interval">백그라운드 확인 간격</string>
+    <string name="settings_check_interval_sub">앱이 백그라운드에서 업데이트를 확인하는 빈도(Wi-Fi 전용).</string>
+    <string name="interval_hour_1">1시간</string>
+    <string name="interval_hours">%1$d시간</string>
+    <string name="interval_day_1">1일</string>
+    <string name="interval_days">%1$d일</string>
+    <string name="interval_weeks_2">2주</string>
+    <string name="interval_month_1">1개월</string>
     <string name="whatsnew_title">v%1$s 의 새로운 기능</string>
     <string name="whatsnew_gotit">확인</string>
     <string name="vm_everything_up_to_date">모든 것이 최신 상태입니다</string>

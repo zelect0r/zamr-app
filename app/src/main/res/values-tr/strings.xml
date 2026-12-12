@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">Depoda modül güncellemeleri mevcut olduğunda bildirir.</string>
     <string name="settings_module_update_notif">Modül güncelleme bildirimleri</string>
     <string name="settings_module_update_notif_sub">Arka planda depoyu denetleyin ve modül güncellemeleri mevcut olduğunda bildirin.</string>
+    <string name="settings_check_interval">Arka plan denetim aralığı</string>
+    <string name="settings_check_interval_sub">Uygulamanın arka planda güncelleme denetimi yapma sıklığı (yalnızca Wi-Fi).</string>
+    <string name="interval_hour_1">1 saat</string>
+    <string name="interval_hours">%1$d saat</string>
+    <string name="interval_day_1">1 gün</string>
+    <string name="interval_days">%1$d gün</string>
+    <string name="interval_weeks_2">2 hafta</string>
+    <string name="interval_month_1">1 ay</string>
     <string name="whatsnew_title">v%1$s sürümündeki yenilikler</string>
     <string name="whatsnew_gotit">Anladım</string>
     <string name="vm_everything_up_to_date">Her şey güncel</string>

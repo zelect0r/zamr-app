@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">リポジトリのモジュールアップデートが利用可能になったときに通知します。</string>
     <string name="settings_module_update_notif">モジュールアップデート通知</string>
     <string name="settings_module_update_notif_sub">バックグラウンドでリポジトリを確認し、モジュールアップデートが利用可能なときに通知します。</string>
+    <string name="settings_check_interval">バックグラウンド確認の間隔</string>
+    <string name="settings_check_interval_sub">アプリがバックグラウンドでアップデートを確認する頻度（Wi-Fiのみ）。</string>
+    <string name="interval_hour_1">1時間</string>
+    <string name="interval_hours">%1$d時間</string>
+    <string name="interval_day_1">1日</string>
+    <string name="interval_days">%1$d日</string>
+    <string name="interval_weeks_2">2週間</string>
+    <string name="interval_month_1">1か月</string>
     <string name="whatsnew_title">v%1$s の新機能</string>
     <string name="whatsnew_gotit">了解</string>
     <string name="vm_everything_up_to_date">すべて最新です</string>

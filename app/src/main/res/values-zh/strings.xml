@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">仓库中有模块更新时通知。</string>
     <string name="settings_module_update_notif">模块更新通知</string>
     <string name="settings_module_update_notif_sub">在后台检查仓库，并在有模块更新时通知。</string>
+    <string name="settings_check_interval">后台检查间隔</string>
+    <string name="settings_check_interval_sub">应用在后台检查更新的频率（仅 Wi-Fi）。</string>
+    <string name="interval_hour_1">1小时</string>
+    <string name="interval_hours">%1$d小时</string>
+    <string name="interval_day_1">1天</string>
+    <string name="interval_days">%1$d天</string>
+    <string name="interval_weeks_2">2周</string>
+    <string name="interval_month_1">1个月</string>
     <string name="whatsnew_title">v%1$s 的新内容</string>
     <string name="whatsnew_gotit">知道了</string>
     <string name="vm_everything_up_to_date">一切均为最新</string>

@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">रिपॉज़िटरी मॉड्यूल अपडेट उपलब्ध होने पर सूचित करता है।</string>
     <string name="settings_module_update_notif">मॉड्यूल अपडेट सूचनाएँ</string>
     <string name="settings_module_update_notif_sub">पृष्ठभूमि में रिपॉज़िटरी जाँचें और मॉड्यूल अपडेट उपलब्ध होने पर सूचित करें।</string>
+    <string name="settings_check_interval">बैकग्राउंड जाँच अंतराल</string>
+    <string name="settings_check_interval_sub">ऐप बैकग्राउंड में कितनी बार अपडेट जाँचता है (केवल Wi-Fi)।</string>
+    <string name="interval_hour_1">1 घंटा</string>
+    <string name="interval_hours">%1$d घंटे</string>
+    <string name="interval_day_1">1 दिन</string>
+    <string name="interval_days">%1$d दिन</string>
+    <string name="interval_weeks_2">2 सप्ताह</string>
+    <string name="interval_month_1">1 महीना</string>
     <string name="whatsnew_title">v%1$s में नया क्या है</string>
     <string name="whatsnew_gotit">समझ गया</string>
     <string name="vm_everything_up_to_date">सब कुछ नवीनतम है</string>

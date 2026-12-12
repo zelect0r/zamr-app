@@ -204,6 +204,8 @@ data class UiState(
     val updateDownloadedSha256: String? = null,
     // Background module-update notifications (Settings toggle)
     val moduleUpdateNotifications: Boolean = true,
+    // Background update check interval in hours (Settings dropdown)
+    val updateCheckIntervalHours: Long = 6L,
     // Use the accent color as the widget background (Settings toggle)
     val widgetAccentBackground: Boolean = false,
     // Recently viewed module ids (most recent first, max 10)
@@ -285,6 +287,10 @@ class MainViewModel : ViewModel() {
             if (savedModuleNotifs != _state.value.moduleUpdateNotifications) {
                 _state.value = _state.value.copy(moduleUpdateNotifications = savedModuleNotifs)
             }
+            val savedIntervalHours = prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L)
+            if (savedIntervalHours != _state.value.updateCheckIntervalHours) {
+                _state.value = _state.value.copy(updateCheckIntervalHours = savedIntervalHours)
+            }
             val savedWidgetAccent = prefs.getBoolean(KEY_WIDGET_ACCENT, false)
             if (savedWidgetAccent != _state.value.widgetAccentBackground) {
                 _state.value = _state.value.copy(widgetAccentBackground = savedWidgetAccent)
@@ -333,6 +339,16 @@ class MainViewModel : ViewModel() {
         if (_state.value.moduleUpdateNotifications != enabled) {
             _state.value = _state.value.copy(moduleUpdateNotifications = enabled)
         }
+    }
+
+    /** Sets the background update-check interval and reschedules the worker. */
+    fun setUpdateCheckInterval(hours: Long) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putLong(KEY_UPDATE_CHECK_INTERVAL, hours)?.apply()
+        if (_state.value.updateCheckIntervalHours != hours) {
+            _state.value = _state.value.copy(updateCheckIntervalHours = hours)
+        }
+        appContext?.let { UpdateWorker.schedule(it) }
     }
 
     /** Toggles the accent-colored widget background. */
@@ -1196,6 +1212,7 @@ class MainViewModel : ViewModel() {
                     .put("dynamicColor", prefs.getBoolean(KEY_DYNAMIC_COLOR, false))
                     .put("language", prefs.getString(KEY_LANGUAGE, null) ?: "system")
                     .put("moduleUpdateNotifications", prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true))
+                    .put("updateCheckIntervalHours", prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L))
                     .put("widgetAccentBackground", prefs.getBoolean(KEY_WIDGET_ACCENT, false))
                     .put("recentModulesEnabled", prefs.getBoolean(KEY_RECENT_MODULES_ENABLED, true))
                     .toString(2)
@@ -1236,6 +1253,7 @@ class MainViewModel : ViewModel() {
                 if (obj.has("dynamicColor")) editor.putBoolean(KEY_DYNAMIC_COLOR, obj.optBoolean("dynamicColor"))
                 obj.optString("language").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_LANGUAGE, it) }
                 if (obj.has("moduleUpdateNotifications")) editor.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, obj.optBoolean("moduleUpdateNotifications"))
+                if (obj.has("updateCheckIntervalHours")) editor.putLong(KEY_UPDATE_CHECK_INTERVAL, obj.optLong("updateCheckIntervalHours", 6L))
                 if (obj.has("widgetAccentBackground")) editor.putBoolean(KEY_WIDGET_ACCENT, obj.optBoolean("widgetAccentBackground"))
                 if (obj.has("recentModulesEnabled")) editor.putBoolean(KEY_RECENT_MODULES_ENABLED, obj.optBoolean("recentModulesEnabled"))
                 editor.apply()
@@ -1250,6 +1268,7 @@ class MainViewModel : ViewModel() {
                     dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, false),
                     language = prefs.getString(KEY_LANGUAGE, null) ?: "system",
                     moduleUpdateNotifications = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true),
+                    updateCheckIntervalHours = prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L),
                     widgetAccentBackground = prefs.getBoolean(KEY_WIDGET_ACCENT, false),
                     recentModulesEnabled = prefs.getBoolean(KEY_RECENT_MODULES_ENABLED, true),
                     snackbar = str(R.string.vm_settings_imported),
@@ -1741,6 +1760,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_ROOT_METHOD = "root_method"
         private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
         private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
+        private const val KEY_UPDATE_CHECK_INTERVAL = "update_check_interval"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
         private const val KEY_WIDGET_ACCENT = "widget_accent_background"
         private const val KEY_RECENT_MODULES = "recent_modules"

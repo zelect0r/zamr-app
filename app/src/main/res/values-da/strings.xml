@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">Giver besked, når der er tilgængelige modulopdateringer i repoet.</string>
     <string name="settings_module_update_notif">Modulopdateringsbeskeder</string>
     <string name="settings_module_update_notif_sub">Tjek repoet i baggrunden og giv besked, når der er modulopdateringer tilgængelige.</string>
+    <string name="settings_check_interval">Interval for baggrundstjek</string>
+    <string name="settings_check_interval_sub">Hvor ofte appen tjekker efter opdateringer i baggrunden (kun Wi-Fi).</string>
+    <string name="interval_hour_1">1 time</string>
+    <string name="interval_hours">%1$d timer</string>
+    <string name="interval_day_1">1 dag</string>
+    <string name="interval_days">%1$d dage</string>
+    <string name="interval_weeks_2">2 uger</string>
+    <string name="interval_month_1">1 måned</string>
     <string name="whatsnew_title">Hvad er nyt i v%1$s</string>
     <string name="whatsnew_gotit">Forstået</string>
     <string name="vm_everything_up_to_date">Alt er opdateret</string>

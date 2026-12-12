@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">Upozorní, když jsou dostupné aktualizace modulů v repozitáři.</string>
     <string name="settings_module_update_notif">Upozornění na aktualizace modulů</string>
     <string name="settings_module_update_notif_sub">Kontrolujte repozitář na pozadí a upozorněte, když jsou dostupné aktualizace modulů.</string>
+    <string name="settings_check_interval">Interval kontroly na pozadí</string>
+    <string name="settings_check_interval_sub">Jak často aplikace kontroluje aktualizace na pozadí (pouze Wi-Fi).</string>
+    <string name="interval_hour_1">1 hodina</string>
+    <string name="interval_hours">%1$d hodin</string>
+    <string name="interval_day_1">1 den</string>
+    <string name="interval_days">%1$d dní</string>
+    <string name="interval_weeks_2">2 týdny</string>
+    <string name="interval_month_1">1 měsíc</string>
     <string name="whatsnew_title">Co je nového ve verzi v%1$s</string>
     <string name="whatsnew_gotit">Rozumím</string>
     <string name="vm_everything_up_to_date">Vše je aktuální</string>

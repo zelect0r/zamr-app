@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">Powiadamia o dostępności aktualizacji modułów w repozytorium.</string>
     <string name="settings_module_update_notif">Powiadomienia o aktualizacjach modułów</string>
     <string name="settings_module_update_notif_sub">Sprawdzaj repozytorium w tle i powiadamiaj o dostępności aktualizacji modułów.</string>
+    <string name="settings_check_interval">Interwał sprawdzania w tle</string>
+    <string name="settings_check_interval_sub">Jak często aplikacja sprawdza aktualizacje w tle (tylko Wi-Fi).</string>
+    <string name="interval_hour_1">1 godzina</string>
+    <string name="interval_hours">%1$d godzin</string>
+    <string name="interval_day_1">1 dzień</string>
+    <string name="interval_days">%1$d dni</string>
+    <string name="interval_weeks_2">2 tygodnie</string>
+    <string name="interval_month_1">1 miesiąc</string>
     <string name="whatsnew_title">Co nowego w wersji v%1$s</string>
     <string name="whatsnew_gotit">Zrozumiałem</string>
     <string name="vm_everything_up_to_date">Wszystko jest aktualne</string>

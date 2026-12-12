@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">Meldt wanneer er module-updates in de repository beschikbaar zijn.</string>
     <string name="settings_module_update_notif">Meldingen voor module-updates</string>
     <string name="settings_module_update_notif_sub">Controleer de repository op de achtergrond en meld wanneer er module-updates beschikbaar zijn.</string>
+    <string name="settings_check_interval">Interval voor achtergrondcontrole</string>
+    <string name="settings_check_interval_sub">Hoe vaak de app op de achtergrond controleert op updates (alleen Wi-Fi).</string>
+    <string name="interval_hour_1">1 uur</string>
+    <string name="interval_hours">%1$d uur</string>
+    <string name="interval_day_1">1 dag</string>
+    <string name="interval_days">%1$d dagen</string>
+    <string name="interval_weeks_2">2 weken</string>
+    <string name="interval_month_1">1 maand</string>
     <string name="whatsnew_title">Wat is er nieuw in v%1$s</string>
     <string name="whatsnew_gotit">Begrepen</string>
     <string name="vm_everything_up_to_date">Alles is up-to-date</string>

@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">Уведомляет, когда доступны обновления модулей в репозитории.</string>
     <string name="settings_module_update_notif">Уведомления об обновлениях модулей</string>
     <string name="settings_module_update_notif_sub">Проверяйте репозиторий в фоне и уведомляйте, когда доступны обновления модулей.</string>
+    <string name="settings_check_interval">Интервал проверки в фоне</string>
+    <string name="settings_check_interval_sub">Как часто приложение проверяет обновления в фоне (только Wi-Fi).</string>
+    <string name="interval_hour_1">1 час</string>
+    <string name="interval_hours">%1$d часов</string>
+    <string name="interval_day_1">1 день</string>
+    <string name="interval_days">%1$d дней</string>
+    <string name="interval_weeks_2">2 недели</string>
+    <string name="interval_month_1">1 месяц</string>
     <string name="whatsnew_title">Что нового в v%1$s</string>
     <string name="whatsnew_gotit">Понятно</string>
     <string name="vm_everything_up_to_date">Всё актуально</string>

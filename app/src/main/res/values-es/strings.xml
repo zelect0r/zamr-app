@@ -271,6 +271,14 @@
     <string name="notify_module_channel_desc">Notifica cuando hay actualizaciones de módulos del repositorio disponibles.</string>
     <string name="settings_module_update_notif">Notificaciones de actualizaciones de módulos</string>
     <string name="settings_module_update_notif_sub">Comprueba el repositorio en segundo plano y notifica cuando hay actualizaciones de módulos disponibles.</string>
+    <string name="settings_check_interval">Intervalo de comprobación en segundo plano</string>
+    <string name="settings_check_interval_sub">Con qué frecuencia la aplicación busca actualizaciones en segundo plano (solo Wi-Fi).</string>
+    <string name="interval_hour_1">1 hora</string>
+    <string name="interval_hours">%1$d horas</string>
+    <string name="interval_day_1">1 día</string>
+    <string name="interval_days">%1$d días</string>
+    <string name="interval_weeks_2">2 semanas</string>
+    <string name="interval_month_1">1 mes</string>
     <string name="whatsnew_title">Novedades de v%1$s</string>
     <string name="whatsnew_gotit">Entendido</string>
     <string name="vm_everything_up_to_date">Todo está al día</string>

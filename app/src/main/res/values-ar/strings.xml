@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">يُعلم عند توفر تحديثات لوحدات المستودع.</string>
     <string name="settings_module_update_notif">إشعارات تحديث الوحدات</string>
     <string name="settings_module_update_notif_sub">تحقق من المستودع في الخلفية وأعلم عند توفر تحديثات للوحدات.</string>
+    <string name="settings_check_interval">فترة التحقق في الخلفية</string>
+    <string name="settings_check_interval_sub">كم مرة يتحقق التطبيق من التحديثات في الخلفية (عبر Wi-Fi فقط).</string>
+    <string name="interval_hour_1">ساعة واحدة</string>
+    <string name="interval_hours">%1$d ساعات</string>
+    <string name="interval_day_1">يوم واحد</string>
+    <string name="interval_days">%1$d أيام</string>
+    <string name="interval_weeks_2">أسبوعان</string>
+    <string name="interval_month_1">شهر واحد</string>
     <string name="whatsnew_title">ما الجديد في v%1$s</string>
     <string name="whatsnew_gotit">حسناً</string>
     <string name="vm_everything_up_to_date">كل شيء محدث</string>

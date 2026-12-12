@@ -270,6 +270,14 @@
     <string name="notify_module_channel_desc">Ilmoittaa, kun repon moduulipäivityksiä on saatavilla.</string>
     <string name="settings_module_update_notif">Moduulipäivitysilmoitukset</string>
     <string name="settings_module_update_notif_sub">Tarkista repo taustalla ja ilmoita, kun moduulipäivityksiä on saatavilla.</string>
+    <string name="settings_check_interval">Taustatarkistuksen väli</string>
+    <string name="settings_check_interval_sub">Kuinka usein sovellus tarkistaa päivitykset taustalla (vain Wi-Fi).</string>
+    <string name="interval_hour_1">1 tunti</string>
+    <string name="interval_hours">%1$d tuntia</string>
+    <string name="interval_day_1">1 päivä</string>
+    <string name="interval_days">%1$d päivää</string>
+    <string name="interval_weeks_2">2 viikkoa</string>
+    <string name="interval_month_1">1 kuukausi</string>
     <string name="whatsnew_title">Mitä uutta versiossa v%1$s</string>
     <string name="whatsnew_gotit">Selvä</string>
     <string name="vm_everything_up_to_date">Kaikki on ajan tasalla</string>
