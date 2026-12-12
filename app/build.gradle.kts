@@ -12,7 +12,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.zelect0r.zamr"
+        applicationId = "dev.zelect0r.zamrm"
         minSdk = 26
         targetSdk = 35
         versionCode = 19
