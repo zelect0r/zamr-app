@@ -315,7 +315,7 @@ fun MainTabs(
                                     onClick = { confirmBatchUninstall = true },
                                     enabled = ids.isNotEmpty(),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.error,
+                                        containerColor = StrongErrorRed,
                                         contentColor = Color.White,
                                     ),
                                     modifier = Modifier.weight(1f),
@@ -856,7 +856,7 @@ private fun InstalledList(
                         }
                         OutlinedButton(
                             onClick = { uninstallTarget = row },
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = StrongErrorRed, contentColor = Color.White),
                             border = BorderStroke(0.dp, Color.Transparent),
                             modifier = Modifier.weight(1f).height(40.dp),
                         ) {

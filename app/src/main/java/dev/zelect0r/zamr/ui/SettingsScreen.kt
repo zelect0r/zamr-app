@@ -331,7 +331,7 @@ fun SettingsScreen(vm: MainViewModel) {
         }
         OutlinedButton(
             onClick = { confirmSafeMode = true },
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = StrongErrorRed, contentColor = Color.White),
             border = BorderStroke(0.dp, Color.Transparent),
             modifier = Modifier.fillMaxWidth(),
         ) {

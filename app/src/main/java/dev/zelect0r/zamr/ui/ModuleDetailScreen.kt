@@ -237,7 +237,7 @@ fun ModuleDetailScreen(vm: MainViewModel, moduleId: String, onBack: () -> Unit, 
                     OutlinedButton(
                         onClick = { uninstallConfirm = true },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = Color.White),
+                        colors = ButtonDefaults.outlinedButtonColors(containerColor = StrongErrorRed, contentColor = Color.White),
         border = BorderStroke(0.dp, Color.Transparent),
                     ) {
                         Icon(Icons.Default.Delete, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.common_uninstall))
