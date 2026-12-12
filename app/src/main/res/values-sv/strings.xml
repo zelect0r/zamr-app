@@ -352,7 +352,7 @@
     <string name="home_storage">Lagring</string>
     <string name="home_storage_caption">%1$s av %2$s används av moduler och appen</string>
     <string name="home_support">Stöd mig</string>
-    <string name="home_support_text">ZAMR och ZAMRM är öppen källkod – om du gillar dem, överväg att stödja utvecklingen.</string>
+    <string name="home_support_text">ZAMR och ZAMRM är öppen källkod - om du gillar dem, överväg att stödja utvecklingen.</string>
     <string name="home_link_zamr">ZAMR-repo</string>
     <string name="home_link_zamrm">ZAMR Manager</string>
     <string name="home_link_kofi">Ko-fi</string>

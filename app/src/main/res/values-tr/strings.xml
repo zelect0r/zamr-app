@@ -352,7 +352,7 @@
     <string name="home_storage">Depolama</string>
     <string name="home_storage_caption">Modüller ve uygulama tarafından %2$s üzerinden %1$s kullanılıyor</string>
     <string name="home_support">Destekle</string>
-    <string name="home_support_text">ZAMR ve ZAMRM açık kaynak kodludur — beğendiyseniz geliştirmeyi desteklemeyi düşünün.</string>
+    <string name="home_support_text">ZAMR ve ZAMRM açık kaynak kodludur - beğendiyseniz geliştirmeyi desteklemeyi düşünün.</string>
     <string name="home_link_zamr">ZAMR deposu</string>
     <string name="home_link_zamrm">ZAMR Yöneticisi</string>
     <string name="home_link_kofi">Ko-fi</string>

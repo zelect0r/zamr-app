@@ -352,7 +352,7 @@
     <string name="home_storage">Lagerplads</string>
     <string name="home_storage_caption">%1$s af %2$s brugt af moduler og app</string>
     <string name="home_support">Støt mig</string>
-    <string name="home_support_text">ZAMR og ZAMRM er open source – hvis du kan lide dem, så overvej at støtte udviklingen.</string>
+    <string name="home_support_text">ZAMR og ZAMRM er open source - hvis du kan lide dem, så overvej at støtte udviklingen.</string>
     <string name="home_link_zamr">ZAMR-repo</string>
     <string name="home_link_zamrm">ZAMR Manager</string>
     <string name="home_link_kofi">Ko-fi</string>
