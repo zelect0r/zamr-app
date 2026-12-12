@@ -352,7 +352,7 @@
     <string name="home_storage">Хранилище</string>
     <string name="home_storage_caption">%1$s из %2$s занято модулями и приложением</string>
     <string name="home_support">Поддержи меня</string>
-    <string name="home_support_text">ZAMR — open source. Если вам нравится проект, поддержите его разработку.</string>
+    <string name="home_support_text">ZAMR и ZAMRM — открытый исходный код.</string>
     <string name="home_link_zamr">Репозиторий ZAMR</string>
     <string name="home_link_zamrm">Менеджер ZAMR</string>
     <string name="home_link_kofi">Ko-fi</string>

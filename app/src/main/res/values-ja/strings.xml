@@ -352,7 +352,7 @@
     <string name="home_storage">ストレージ</string>
     <string name="home_storage_caption">モジュールとアプリで %2$s 中 %1$s 使用中</string>
     <string name="home_support">サポートする</string>
-    <string name="home_support_text">ZAMRはオープンソースです。気に入ったら開発をサポートしてください。</string>
+    <string name="home_support_text">ZAMRとZAMRMはオープンソースです。</string>
     <string name="home_link_zamr">ZAMRリポジトリ</string>
     <string name="home_link_zamrm">ZAMRマネージャー</string>
     <string name="home_link_kofi">Ko-fi</string>

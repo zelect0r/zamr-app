@@ -354,7 +354,7 @@
     <string name="home_storage">Archiviazione</string>
     <string name="home_storage_caption">%1$s di %2$s usati da moduli e app</string>
     <string name="home_support">Sostienimi</string>
-    <string name="home_support_text">ZAMR è open source — se ti piace, valuta di sostenere lo sviluppo.</string>
+    <string name="home_support_text">ZAMR e ZAMRM sono open source.</string>
     <string name="home_link_zamr">Repository ZAMR</string>
     <string name="home_link_zamrm">Gestore ZAMR</string>
     <string name="home_link_kofi">Ko-fi</string>

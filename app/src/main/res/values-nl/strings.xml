@@ -352,7 +352,7 @@
     <string name="home_storage">Opslag</string>
     <string name="home_storage_caption">%1$s van %2$s gebruikt door modules en app</string>
     <string name="home_support">Steun mij</string>
-    <string name="home_support_text">ZAMR is open source — als je het leuk vindt, overweeg dan de ontwikkeling te steunen.</string>
+    <string name="home_support_text">ZAMR en ZAMRM zijn open source.</string>
     <string name="home_link_zamr">ZAMR-repository</string>
     <string name="home_link_zamrm">ZAMR Manager</string>
     <string name="home_link_kofi">Ko-fi</string>

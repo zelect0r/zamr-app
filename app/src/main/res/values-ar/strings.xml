@@ -352,7 +352,7 @@
     <string name="home_storage">التخزين</string>
     <string name="home_storage_caption">%1$s من %2$s مستخدمة بواسطة الوحدات والتطبيق</string>
     <string name="home_support">ادعمني</string>
-    <string name="home_support_text">ZAMR مفتوح المصدر — إذا أعجبك، فكر في دعم التطوير.</string>
+    <string name="home_support_text">ZAMR وZAMRM مفتوحان المصدر.</string>
     <string name="home_link_zamr">مستودع ZAMR</string>
     <string name="home_link_zamrm">مدير ZAMR</string>
     <string name="home_link_kofi">كوفي</string>

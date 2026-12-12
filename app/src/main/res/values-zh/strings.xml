@@ -352,7 +352,7 @@
     <string name="home_storage">存储</string>
     <string name="home_storage_caption">模块和应用已使用 %2$s 中的 %1$s</string>
     <string name="home_support">支持我</string>
-    <string name="home_support_text">ZAMR 是开源的——如果您喜欢它，请考虑支持开发。</string>
+    <string name="home_support_text">ZAMR和ZAMRM是开源的。</string>
     <string name="home_link_zamr">ZAMR 仓库</string>
     <string name="home_link_zamrm">ZAMR 管理器</string>
     <string name="home_link_kofi">Ko-fi</string>
