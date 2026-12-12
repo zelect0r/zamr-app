@@ -348,7 +348,7 @@ fun MainTabs(
                                 MainTab.INSTALLED -> stringResource(R.string.tab_installed)
                                 MainTab.UPDATES -> stringResource(R.string.tab_updates)
                                 MainTab.SETTINGS -> stringResource(R.string.tab_settings)
-                            }) },
+                            }, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         )
                     }
                 }
