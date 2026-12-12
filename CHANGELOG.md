@@ -4,11 +4,24 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.18] - 2026-12-12
 
 ### Added
 
 - Links in rendered module readmes are now clickable and open in an external browser.
+- Configurable background check interval (1/2/3/4/6/8/12 hours, 1–6 days, 1/2 weeks, 1 month; default 6 hours).
+- Wi-Fi-only toggle for background checks (unmetered network constraint, default on).
+- Widget accent background option (use the accent color as the widget background instead of the banner).
+- Explicit English language entry in the in-app language selector.
+- Six new Material palette accent colors (24 total) with a dropdown color picker in Settings.
+- Strong, theme-independent red for destructive buttons; differentiated borders for installed repo cards.
+- Narrow right-aligned settings dropdowns (fixed width, same distance from the screen's right edge).
+
+### Fixed
+
+- ANR ("wait or force close") when installing very large modules (hash and ZIP checks moved off the main thread).
+- Install terminal now auto-scrolls to the newest output while running.
+- Bottom navigation labels stay on a single line.
 
 ## [0.1.17] - 2026-12-12
 

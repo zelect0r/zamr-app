@@ -36,8 +36,8 @@ manage your Android root modules directly from your phone.
 | Offline cache | The last repo index is cached and shown when there is no connection |
 | Verified feed | The repo index carries an RSA/SHA-256 signature that the app verifies before accepting network or cached data |
 | Material You | Optional dynamic colors derived from the wallpaper (Android 12+) |
-| Background updates | Checks GitHub every 6 hours and sends a notification when a new app release is available |
-| In-app updates | Checks GitHub Releases at most every 6 hours (and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
+| Background updates | Checks GitHub on a configurable schedule (1 h – 1 month, Wi-Fi-only option) and notifies about new app and module releases |
+| In-app updates | Checks GitHub Releases on a configurable interval (default 6 h, and on demand in Settings), shows the changelog, downloads the APK and installs it directly |
 | Quick Settings tile | Android Quick Settings tile showing the count of available module updates; tapping it opens the app on the Updates tab |
 | Widgets | Home-screen widgets (full-size and 1×1 mini) with module counts and available updates; they refresh in the background |
 | Restore | Re-import a module backup (`tar.gz`) or app settings (JSON) from a file |
@@ -52,7 +52,7 @@ manage your Android root modules directly from your phone.
 | 22 languages | Fully translated UI (System + 22 languages, in-app selector) |
 | Accessibility | Touch targets and semantics are audited so screen readers announce cards, buttons, switches and progress across all tabs |
 | Scrollbar | Accent-colored scrollbar in all lists that fades out shortly after scrolling stops |
-| Themes | Light, Dark, AMOLED and 18 accent colors (including Black and White) |
+| Themes | Light, Dark, AMOLED and 24 accent colors (including Black, White and Material palette colors) |
 
 The WebUI layer mirrors the official KernelSU / APatch implementation: pages are
 served verbatim over a synthetic `https://mui.kernelsu.org` origin via a
@@ -70,7 +70,7 @@ page-load time.
 
 📄 **Changelog** – [CHANGELOG.md](CHANGELOG.md)
 
-Latest release: **v0.1.17** · The APK is built via GitHub Actions. Pushing a tag
+Latest release: **v0.1.18** · The APK is built via GitHub Actions. Pushing a tag
 `v*` automatically creates a release with the APK attached. The app can also
 update itself: it checks the latest GitHub release (automatically at most every
 6 hours, or via **Settings → App updates**), verifies the downloaded APK's
@@ -198,7 +198,7 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── UpdateWorker.kt      # 6-hour background update check + notification
 │   └── AppUpdate.kt         # GitHub release check + APK metadata
 └── ui/
-    ├── Theme.kt             # Light/Dark/AMOLED, Material You + 18 accent colors
+    ├── Theme.kt             # Light/Dark/AMOLED, Material You + 24 accent colors
     ├── MainViewModel.kt     # State + operations
     ├── Screens.kt           # Tabs (pager), lists, search, filters, selection
     ├── ModuleDetailScreen.kt
