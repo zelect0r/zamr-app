@@ -199,38 +199,31 @@ fun SettingsScreen(vm: MainViewModel) {
                         expanded = accentMenuOpen,
                         onDismissRequest = { accentMenuOpen = false },
                     ) {
-                        Column(
-                            Modifier
-                                .height(360.dp)
-                                .verticalScroll(rememberScrollState())
-                                .padding(vertical = 8.dp),
-                        ) {
-                            THEME_DISPLAY_ORDER.forEach { index ->
-                                val theme = THEMES[index]
-                                val onlyDark = theme.name == "Black"
-                                val onlyLight = theme.name == "White"
-                                val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
-                                if (show) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Box(
-                                                    Modifier
-                                                        .size(18.dp)
-                                                        .clip(CircleShape)
-                                                        .background(theme.primary)
-                                                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                                                )
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(theme.name)
-                                            }
-                                        },
-                                        onClick = {
-                                            accentMenuOpen = false
-                                            vm.setTheme(index)
-                                        },
-                                    )
-                                }
+                        THEME_DISPLAY_ORDER.forEach { index ->
+                            val theme = THEMES[index]
+                            val onlyDark = theme.name == "White"
+                            val onlyLight = theme.name == "Black"
+                            val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
+                            if (show) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(
+                                                Modifier
+                                                    .size(18.dp)
+                                                    .clip(CircleShape)
+                                                    .background(theme.primary)
+                                                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(theme.name)
+                                        }
+                                    },
+                                    onClick = {
+                                        accentMenuOpen = false
+                                        vm.setTheme(index)
+                                    },
+                                )
                             }
                         }
                     }
@@ -625,21 +618,14 @@ fun SettingsScreen(vm: MainViewModel) {
                     expanded = intervalMenuOpen,
                     onDismissRequest = { intervalMenuOpen = false },
                 ) {
-                    Column(
-                        Modifier
-                            .height(360.dp)
-                            .verticalScroll(rememberScrollState())
-                            .padding(vertical = 8.dp),
-                    ) {
-                        updaterIntervals.forEach { hours ->
-                            DropdownMenuItem(
-                                text = { Text(checkIntervalLabel(hours)) },
-                                onClick = {
-                                    intervalMenuOpen = false
-                                    vm.setUpdateCheckInterval(hours)
-                                },
-                            )
-                        }
+                    updaterIntervals.forEach { hours ->
+                        DropdownMenuItem(
+                            text = { Text(checkIntervalLabel(hours)) },
+                            onClick = {
+                                intervalMenuOpen = false
+                                vm.setUpdateCheckInterval(hours)
+                            },
+                        )
                     }
                 }
             }
