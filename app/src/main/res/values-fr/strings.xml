@@ -278,7 +278,7 @@
     <string name="interval_day_1">1 jour</string>
     <string name="interval_days">%1$d jours</string>
     <string name="interval_weeks_2">2 semaines</string>
-    <string name="interval_month_1">1 mois</string>
+    <string name="interval_week_1">1 semaine</string><string name="interval_month_1">1 mois</string>
     <string name="settings_wifi_only">Wi-Fi uniquement</string>
     <string name="settings_wifi_only_sub">Exécuter les vérifications de mise à jour en arrière-plan uniquement sur les réseaux non limités (Wi-Fi).</string>
     <string name="whatsnew_title">Nouveautés de v%1$s</string>

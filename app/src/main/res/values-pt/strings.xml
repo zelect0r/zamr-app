@@ -278,7 +278,7 @@
     <string name="interval_day_1">1 dia</string>
     <string name="interval_days">%1$d dias</string>
     <string name="interval_weeks_2">2 semanas</string>
-    <string name="interval_month_1">1 mês</string>
+    <string name="interval_week_1">1 semana</string><string name="interval_month_1">1 mês</string>
     <string name="settings_wifi_only">Apenas Wi-Fi</string>
     <string name="settings_wifi_only_sub">Executar verificações de atualização em segundo plano apenas em redes sem medição (Wi-Fi).</string>
     <string name="whatsnew_title">Novidades em v%1$s</string>

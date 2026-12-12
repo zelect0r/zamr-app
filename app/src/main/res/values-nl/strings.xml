@@ -277,7 +277,7 @@
     <string name="interval_day_1">1 dag</string>
     <string name="interval_days">%1$d dagen</string>
     <string name="interval_weeks_2">2 weken</string>
-    <string name="interval_month_1">1 maand</string>
+    <string name="interval_week_1">1 week</string><string name="interval_month_1">1 maand</string>
     <string name="settings_wifi_only">Alleen Wi-Fi</string>
     <string name="settings_wifi_only_sub">Voer achtergrondcontroles op updates alleen uit op niet-gemeten (Wi-Fi) netwerken.</string>
     <string name="whatsnew_title">Wat is er nieuw in v%1$s</string>

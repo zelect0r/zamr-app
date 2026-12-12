@@ -277,7 +277,7 @@
     <string name="interval_day_1">1일</string>
     <string name="interval_days">%1$d일</string>
     <string name="interval_weeks_2">2주</string>
-    <string name="interval_month_1">1개월</string>
+    <string name="interval_week_1">1주</string><string name="interval_month_1">1개월</string>
     <string name="settings_wifi_only">Wi-Fi만</string>
     <string name="settings_wifi_only_sub">백그라운드 업데이트 확인은 측정되지 않은(Wi-Fi) 네트워크에서만 실행합니다.</string>
     <string name="whatsnew_title">v%1$s 의 새로운 기능</string>

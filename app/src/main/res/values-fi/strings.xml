@@ -277,7 +277,7 @@
     <string name="interval_day_1">1 päivä</string>
     <string name="interval_days">%1$d päivää</string>
     <string name="interval_weeks_2">2 viikkoa</string>
-    <string name="interval_month_1">1 kuukausi</string>
+    <string name="interval_week_1">1 viikko</string><string name="interval_month_1">1 kuukausi</string>
     <string name="settings_wifi_only">Vain Wi-Fi</string>
     <string name="settings_wifi_only_sub">Suorita taustapäivitysten tarkistukset vain rajaamattomissa (Wi-Fi) verkoissa.</string>
     <string name="whatsnew_title">Mitä uutta versiossa v%1$s</string>

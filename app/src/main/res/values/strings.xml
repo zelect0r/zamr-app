@@ -289,6 +289,7 @@
     <string name="interval_day_1">1 day</string>
     <string name="interval_days">%1$d days</string>
     <string name="interval_weeks_2">2 weeks</string>
+    <string name="interval_week_1">1 week</string>
     <string name="interval_month_1">1 month</string>
     <string name="settings_wifi_only">Wi-Fi only</string>
     <string name="settings_wifi_only_sub">Only run background update checks on unmetered (Wi-Fi) networks.</string>

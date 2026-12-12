@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -42,12 +43,14 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,6 +69,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -190,42 +195,40 @@ fun SettingsScreen(vm: MainViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Box {
-                OutlinedButton(onClick = { accentMenuOpen = true }) {
-                    Text(THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name)
-                }
-                if (accentMenuOpen) {
-                    DropdownMenu(
-                        expanded = accentMenuOpen,
-                        onDismissRequest = { accentMenuOpen = false },
-                    ) {
-                        THEME_DISPLAY_ORDER.forEach { index ->
-                            val theme = THEMES[index]
-                            val onlyDark = theme.name == "White"
-                            val onlyLight = theme.name == "Black"
-                            val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
-                            if (show) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Box(
-                                                Modifier
-                                                    .size(18.dp)
-                                                    .clip(CircleShape)
-                                                    .background(theme.primary)
-                                                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                                            )
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(theme.name)
-                                        }
-                                    },
-                                    onClick = {
-                                        accentMenuOpen = false
-                                        vm.setTheme(index)
-                                    },
-                                )
-                            }
-                        }
+            RightAlignedMenu(
+                expanded = accentMenuOpen,
+                onDismissRequest = { accentMenuOpen = false },
+                button = {
+                    OutlinedButton(onClick = { accentMenuOpen = true }) {
+                        Text(THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name)
+                    }
+                },
+            ) {
+                THEME_DISPLAY_ORDER.forEach { index ->
+                    val theme = THEMES[index]
+                    val onlyDark = theme.name == "White"
+                    val onlyLight = theme.name == "Black"
+                    val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
+                    if (show) {
+                        DropdownMenuItem(
+                            text = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        Modifier
+                                            .size(18.dp)
+                                            .clip(CircleShape)
+                                            .background(theme.primary)
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(theme.name)
+                                }
+                            },
+                            onClick = {
+                                accentMenuOpen = false
+                                vm.setTheme(index)
+                            },
+                        )
                     }
                 }
             }
@@ -267,34 +270,37 @@ fun SettingsScreen(vm: MainViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Box {
-                OutlinedButton(onClick = { languageMenuOpen = true }) {
-                    Text(languageLabel)
-                }
-                DropdownMenu(expanded = languageMenuOpen, onDismissRequest = { languageMenuOpen = false }) {
+            RightAlignedMenu(
+                expanded = languageMenuOpen,
+                onDismissRequest = { languageMenuOpen = false },
+                button = {
+                    OutlinedButton(onClick = { languageMenuOpen = true }) {
+                        Text(languageLabel)
+                    }
+                },
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.settings_language_system)) },
+                    onClick = {
+                        languageMenuOpen = false
+                        vm.setLanguage("system")
+                        (appContext as? Activity)?.recreate()
+                    },
+                )
+                listOf(
+                    "en",
+                    "de", "fr", "es", "it", "pt", "nl", "pl", "cs", "tr", "ru", "uk",
+                    "da", "no", "fi", "sv", "el", "ar", "hi", "ja", "ko", "zh", "in",
+                ).forEach { code ->
+                    val displayName = Locale.forLanguageTag(code).getDisplayName(Locale.forLanguageTag(code))
                     DropdownMenuItem(
-                        text = { Text(stringResource(R.string.settings_language_system)) },
+                        text = { Text(displayName) },
                         onClick = {
                             languageMenuOpen = false
-                            vm.setLanguage("system")
+                            vm.setLanguage(code)
                             (appContext as? Activity)?.recreate()
                         },
                     )
-                    listOf(
-                        "en",
-                        "de", "fr", "es", "it", "pt", "nl", "pl", "cs", "tr", "ru", "uk",
-                        "da", "no", "fi", "sv", "el", "ar", "hi", "ja", "ko", "zh", "in",
-                    ).forEach { code ->
-                        val displayName = Locale.forLanguageTag(code).getDisplayName(Locale.forLanguageTag(code))
-                        DropdownMenuItem(
-                            text = { Text(displayName) },
-                            onClick = {
-                                languageMenuOpen = false
-                                vm.setLanguage(code)
-                                (appContext as? Activity)?.recreate()
-                            },
-                        )
-                    }
                 }
             }
         }
@@ -610,23 +616,23 @@ fun SettingsScreen(vm: MainViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Box {
-                OutlinedButton(onClick = { intervalMenuOpen = true }) {
-                    Text(checkIntervalLabel(state.updateCheckIntervalHours))
-                }
-                DropdownMenu(
-                    expanded = intervalMenuOpen,
-                    onDismissRequest = { intervalMenuOpen = false },
-                ) {
-                    updaterIntervals.forEach { hours ->
-                        DropdownMenuItem(
-                            text = { Text(checkIntervalLabel(hours)) },
-                            onClick = {
-                                intervalMenuOpen = false
-                                vm.setUpdateCheckInterval(hours)
-                            },
-                        )
+            RightAlignedMenu(
+                expanded = intervalMenuOpen,
+                onDismissRequest = { intervalMenuOpen = false },
+                button = {
+                    OutlinedButton(onClick = { intervalMenuOpen = true }) {
+                        Text(checkIntervalLabel(state.updateCheckIntervalHours))
                     }
+                },
+            ) {
+                updaterIntervals.forEach { hours ->
+                    DropdownMenuItem(
+                        text = { Text(checkIntervalLabel(hours)) },
+                        onClick = {
+                            intervalMenuOpen = false
+                            vm.setUpdateCheckInterval(hours)
+                        },
+                    )
                 }
             }
         }
@@ -734,6 +740,38 @@ fun SettingsScreen(vm: MainViewModel) {
     }
 }
 
+/** Opens a dropdown-style popup flushed to the right edge of the row, so all
+ *  menus in settings end at the same distance from the screen's right edge. */
+@Composable
+private fun RightAlignedMenu(
+    expanded: Boolean,
+    onDismissRequest: () -> Unit,
+    button: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Box(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            button()
+        }
+        if (expanded) {
+            Popup(
+                onDismissRequest = onDismissRequest,
+                alignment = Alignment.TopEnd,
+                properties = PopupProperties(focusable = true),
+            ) {
+                Surface(
+                    shape = MenuDefaults.shape,
+                    color = MenuDefaults.containerColor,
+                    tonalElevation = MenuDefaults.TonalElevation,
+                    shadowElevation = MenuDefaults.ShadowElevation,
+                ) {
+                    Column(content = content)
+                }
+            }
+        }
+    }
+}
+
 private fun managerLabel(m: RootManager) = when (m) {
     RootManager.MAGISK -> "Magisk"
     RootManager.KERNELSU -> "KernelSU"
@@ -741,16 +779,16 @@ private fun managerLabel(m: RootManager) = when (m) {
     RootManager.UNKNOWN -> "unknown"
 }
 
-private val updaterIntervals: List<Long> = (1L..23L).toList() + listOf(24L, 72L, 168L, 336L)
+private val updaterIntervals: List<Long> =
+    listOf(1L, 2L, 3L, 4L, 6L, 8L, 12L, 24L, 48L, 72L, 96L, 120L, 144L, 168L, 336L, 720L)
 
 @Composable
 private fun checkIntervalLabel(hours: Long): String = when (hours) {
     1L -> stringResource(R.string.interval_hour_1)
-    in 2L..23L -> stringResource(R.string.interval_hours, hours)
     24L -> stringResource(R.string.interval_day_1)
-    72L -> stringResource(R.string.interval_days, 3L)
-    168L -> stringResource(R.string.interval_days, 7L)
+    168L -> stringResource(R.string.interval_week_1)
     336L -> stringResource(R.string.interval_weeks_2)
     720L -> stringResource(R.string.interval_month_1)
-    else -> stringResource(R.string.interval_hours, hours)
+    else -> if (hours < 24L) stringResource(R.string.interval_hours, hours)
+    else stringResource(R.string.interval_days, hours / 24L)
 }

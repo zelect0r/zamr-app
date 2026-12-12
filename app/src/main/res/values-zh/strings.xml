@@ -277,7 +277,7 @@
     <string name="interval_day_1">1天</string>
     <string name="interval_days">%1$d天</string>
     <string name="interval_weeks_2">2周</string>
-    <string name="interval_month_1">1个月</string>
+    <string name="interval_week_1">1周</string><string name="interval_month_1">1个月</string>
     <string name="settings_wifi_only">仅 Wi-Fi</string>
     <string name="settings_wifi_only_sub">仅在非计量（Wi-Fi）网络上运行后台更新检查。</string>
     <string name="whatsnew_title">v%1$s 的新内容</string>

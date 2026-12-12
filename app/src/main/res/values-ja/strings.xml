@@ -277,7 +277,7 @@
     <string name="interval_day_1">1日</string>
     <string name="interval_days">%1$d日</string>
     <string name="interval_weeks_2">2週間</string>
-    <string name="interval_month_1">1か月</string>
+    <string name="interval_week_1">1週間</string><string name="interval_month_1">1か月</string>
     <string name="settings_wifi_only">Wi-Fiのみ</string>
     <string name="settings_wifi_only_sub">バックグラウンドの更新チェックは、従量制ではない（Wi-Fi）ネットワークでのみ実行します。</string>
     <string name="whatsnew_title">v%1$s の新機能</string>
