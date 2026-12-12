@@ -28,11 +28,25 @@ data class ThemeOption(
     val secondary: Color,
 )
 
+/**
+ * Picks a readable foreground color for an accent color: dark navy on
+ * near-white accents, white on near-black accents, otherwise the given
+ * default (preserves the existing look for regular accents).
+ */
+private fun onAccent(accent: Color, default: Color): Color {
+    val lightness = 0.2126f * accent.red + 0.7152f * accent.green + 0.0722f * accent.blue
+    return when {
+        lightness >= 0.75f -> Color(0xFF081225)
+        lightness <= 0.12f -> Color(0xFFFFFFFF)
+        else -> default
+    }
+}
+
 private fun darkSchemeFor(primary: Color, secondary: Color) = darkColorScheme(
     primary = primary,
-    onPrimary = Color(0xFF081225),
+    onPrimary = onAccent(primary, Color(0xFF081225)),
     secondary = secondary,
-    onSecondary = Color(0xFF04241A),
+    onSecondary = onAccent(secondary, Color(0xFF04241A)),
     background = Color(0xFF0B1020),
     onBackground = Color(0xFFEDF3FF),
     surface = Color(0xFF121A2D),
@@ -46,9 +60,9 @@ private fun darkSchemeFor(primary: Color, secondary: Color) = darkColorScheme(
 
 private fun lightSchemeFor(primary: Color, secondary: Color) = lightColorScheme(
     primary = primary,
-    onPrimary = Color(0xFFFFFFFF),
+    onPrimary = onAccent(primary, Color(0xFFFFFFFF)),
     secondary = secondary,
-    onSecondary = Color(0xFFFFFFFF),
+    onSecondary = onAccent(secondary, Color(0xFFFFFFFF)),
     background = Color(0xFFF2F5FC),
     onBackground = Color(0xFF0B1020),
     surface = Color(0xFFFFFFFF),
@@ -62,9 +76,9 @@ private fun lightSchemeFor(primary: Color, secondary: Color) = lightColorScheme(
 
 private fun amoledSchemeFor(primary: Color, secondary: Color) = darkColorScheme(
     primary = primary,
-    onPrimary = Color(0xFF081225),
+    onPrimary = onAccent(primary, Color(0xFF081225)),
     secondary = secondary,
-    onSecondary = Color(0xFF04241A),
+    onSecondary = onAccent(secondary, Color(0xFF04241A)),
     background = Color(0xFF000000),
     onBackground = Color(0xFFE8EEFA),
     surface = Color(0xFF000000),
