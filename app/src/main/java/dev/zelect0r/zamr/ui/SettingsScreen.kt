@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -583,6 +585,9 @@ fun SettingsScreen(vm: MainViewModel) {
                 DropdownMenu(
                     expanded = intervalMenuOpen,
                     onDismissRequest = { intervalMenuOpen = false },
+                    modifier = Modifier
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
                 ) {
                     updaterIntervals.forEach { hours ->
                         DropdownMenuItem(
@@ -595,6 +600,22 @@ fun SettingsScreen(vm: MainViewModel) {
                     }
                 }
             }
+        }
+
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_wifi_only), fontWeight = FontWeight.SemiBold)
+                Text(
+                    stringResource(R.string.settings_wifi_only_sub),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = state.wifiOnlyBackgroundChecks,
+                onCheckedChange = { vm.setUpdateWifiOnly(it) },
+                modifier = Modifier.semantics { contentDescription = appContext.getString(R.string.settings_wifi_only) },
+            )
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)

@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d hari</string>
     <string name="interval_weeks_2">2 minggu</string>
     <string name="interval_month_1">1 bulan</string>
+    <string name="settings_wifi_only">Hanya Wi-Fi</string>
+    <string name="settings_wifi_only_sub">Jalankan pemeriksaan pembaruan latar belakang hanya di jaringan tanpa batas (Wi-Fi).</string>
     <string name="whatsnew_title">Apa yang baru di v%1$s</string>
     <string name="whatsnew_gotit">Mengerti</string>
     <string name="vm_everything_up_to_date">Semuanya sudah terbaru</string>

@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d gün</string>
     <string name="interval_weeks_2">2 hafta</string>
     <string name="interval_month_1">1 ay</string>
+    <string name="settings_wifi_only">Yalnızca Wi-Fi</string>
+    <string name="settings_wifi_only_sub">Arka plan güncelleme denetimlerini yalnızca ölçülmeyen (Wi-Fi) ağlarda çalıştırın.</string>
     <string name="whatsnew_title">v%1$s sürümündeki yenilikler</string>
     <string name="whatsnew_gotit">Anladım</string>
     <string name="vm_everything_up_to_date">Her şey güncel</string>

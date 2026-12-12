@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d दिन</string>
     <string name="interval_weeks_2">2 सप्ताह</string>
     <string name="interval_month_1">1 महीना</string>
+    <string name="settings_wifi_only">केवल वाई-फाई</string>
+    <string name="settings_wifi_only_sub">बैकग्राउंड अपडेट जाँच केवल बिना मापे गए (वाई-फाई) नेटवर्क पर चलाएँ।</string>
     <string name="whatsnew_title">v%1$s में नया क्या है</string>
     <string name="whatsnew_gotit">समझ गया</string>
     <string name="vm_everything_up_to_date">सब कुछ नवीनतम है</string>

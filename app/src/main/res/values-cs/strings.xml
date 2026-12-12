@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d dní</string>
     <string name="interval_weeks_2">2 týdny</string>
     <string name="interval_month_1">1 měsíc</string>
+    <string name="settings_wifi_only">Pouze Wi-Fi</string>
+    <string name="settings_wifi_only_sub">Spouštět kontrolu aktualizací na pozadí pouze v neomezených (Wi-Fi) sítích.</string>
     <string name="whatsnew_title">Co je nového ve verzi v%1$s</string>
     <string name="whatsnew_gotit">Rozumím</string>
     <string name="vm_everything_up_to_date">Vše je aktuální</string>

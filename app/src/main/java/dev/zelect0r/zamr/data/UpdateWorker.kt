@@ -173,7 +173,9 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         private const val KEY_NOTIFIED_VERSION = "update_notified_version"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
         private const val KEY_UPDATE_CHECK_INTERVAL = "update_check_interval"
+        private const val KEY_UPDATE_WIFI_ONLY = "update_wifi_only"
         private const val KEY_SCHEDULED_INTERVAL = "scheduled_check_interval"
+        private const val KEY_SCHEDULED_WIFI_ONLY = "scheduled_check_wifi_only"
         private const val DEFAULT_UPDATE_CHECK_INTERVAL_HOURS = 6L
         private const val KEY_MODULE_NOTIFIED_SIG = "module_notified_sig"
         private const val KEY_REPO_URL = "repo_base_url"
@@ -201,16 +203,18 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val intervalHours = prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, DEFAULT_UPDATE_CHECK_INTERVAL_HOURS)
                 .coerceAtLeast(1L)
-            // Reschedule only when the interval actually changed; KEEP otherwise so
-            // the period is not reset on every app start.
+            val wifiOnly = prefs.getBoolean(KEY_UPDATE_WIFI_ONLY, true)
+            // Reschedule only when the interval or the Wi-Fi constraint changed; KEEP
+            // otherwise so the period is not reset on every app start.
             val scheduled = prefs.getLong(KEY_SCHEDULED_INTERVAL, -1L)
-            val policy = if (scheduled == intervalHours) {
+            val scheduledWifi = prefs.getBoolean(KEY_SCHEDULED_WIFI_ONLY, !wifiOnly)
+            val policy = if (scheduled == intervalHours && scheduledWifi == wifiOnly) {
                 ExistingPeriodicWorkPolicy.KEEP
             } else {
                 ExistingPeriodicWorkPolicy.UPDATE
             }
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.UNMETERED)
+                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.NOT_REQUIRED)
                 .build()
             val request = PeriodicWorkRequestBuilder<UpdateWorker>(intervalHours, TimeUnit.HOURS)
                 .setConstraints(constraints)
@@ -221,7 +225,10 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                 request,
             )
             if (policy == ExistingPeriodicWorkPolicy.UPDATE) {
-                prefs.edit().putLong(KEY_SCHEDULED_INTERVAL, intervalHours).apply()
+                prefs.edit()
+                    .putLong(KEY_SCHEDULED_INTERVAL, intervalHours)
+                    .putBoolean(KEY_SCHEDULED_WIFI_ONLY, wifiOnly)
+                    .apply()
             }
         }
     }

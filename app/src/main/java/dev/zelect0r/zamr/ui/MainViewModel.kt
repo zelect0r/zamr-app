@@ -206,6 +206,8 @@ data class UiState(
     val moduleUpdateNotifications: Boolean = true,
     // Background update check interval in hours (Settings dropdown)
     val updateCheckIntervalHours: Long = 6L,
+    // Background update checks only on unmetered (Wi-Fi) networks (Settings toggle)
+    val wifiOnlyBackgroundChecks: Boolean = true,
     // Use the accent color as the widget background (Settings toggle)
     val widgetAccentBackground: Boolean = false,
     // Recently viewed module ids (most recent first, max 10)
@@ -291,6 +293,10 @@ class MainViewModel : ViewModel() {
             if (savedIntervalHours != _state.value.updateCheckIntervalHours) {
                 _state.value = _state.value.copy(updateCheckIntervalHours = savedIntervalHours)
             }
+            val savedWifiOnly = prefs.getBoolean(KEY_UPDATE_WIFI_ONLY, true)
+            if (savedWifiOnly != _state.value.wifiOnlyBackgroundChecks) {
+                _state.value = _state.value.copy(wifiOnlyBackgroundChecks = savedWifiOnly)
+            }
             val savedWidgetAccent = prefs.getBoolean(KEY_WIDGET_ACCENT, false)
             if (savedWidgetAccent != _state.value.widgetAccentBackground) {
                 _state.value = _state.value.copy(widgetAccentBackground = savedWidgetAccent)
@@ -347,6 +353,16 @@ class MainViewModel : ViewModel() {
             ?.edit()?.putLong(KEY_UPDATE_CHECK_INTERVAL, hours)?.apply()
         if (_state.value.updateCheckIntervalHours != hours) {
             _state.value = _state.value.copy(updateCheckIntervalHours = hours)
+        }
+        appContext?.let { UpdateWorker.schedule(it) }
+    }
+
+    /** Toggles the Wi-Fi-only constraint for background update checks. */
+    fun setUpdateWifiOnly(enabled: Boolean) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean(KEY_UPDATE_WIFI_ONLY, enabled)?.apply()
+        if (_state.value.wifiOnlyBackgroundChecks != enabled) {
+            _state.value = _state.value.copy(wifiOnlyBackgroundChecks = enabled)
         }
         appContext?.let { UpdateWorker.schedule(it) }
     }
@@ -1213,6 +1229,7 @@ class MainViewModel : ViewModel() {
                     .put("language", prefs.getString(KEY_LANGUAGE, null) ?: "system")
                     .put("moduleUpdateNotifications", prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true))
                     .put("updateCheckIntervalHours", prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L))
+                    .put("wifiOnlyBackgroundChecks", prefs.getBoolean(KEY_UPDATE_WIFI_ONLY, true))
                     .put("widgetAccentBackground", prefs.getBoolean(KEY_WIDGET_ACCENT, false))
                     .put("recentModulesEnabled", prefs.getBoolean(KEY_RECENT_MODULES_ENABLED, true))
                     .toString(2)
@@ -1254,6 +1271,7 @@ class MainViewModel : ViewModel() {
                 obj.optString("language").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_LANGUAGE, it) }
                 if (obj.has("moduleUpdateNotifications")) editor.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, obj.optBoolean("moduleUpdateNotifications"))
                 if (obj.has("updateCheckIntervalHours")) editor.putLong(KEY_UPDATE_CHECK_INTERVAL, obj.optLong("updateCheckIntervalHours", 6L))
+                if (obj.has("wifiOnlyBackgroundChecks")) editor.putBoolean(KEY_UPDATE_WIFI_ONLY, obj.optBoolean("wifiOnlyBackgroundChecks"))
                 if (obj.has("widgetAccentBackground")) editor.putBoolean(KEY_WIDGET_ACCENT, obj.optBoolean("widgetAccentBackground"))
                 if (obj.has("recentModulesEnabled")) editor.putBoolean(KEY_RECENT_MODULES_ENABLED, obj.optBoolean("recentModulesEnabled"))
                 editor.apply()
@@ -1269,6 +1287,7 @@ class MainViewModel : ViewModel() {
                     language = prefs.getString(KEY_LANGUAGE, null) ?: "system",
                     moduleUpdateNotifications = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true),
                     updateCheckIntervalHours = prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L),
+                    wifiOnlyBackgroundChecks = prefs.getBoolean(KEY_UPDATE_WIFI_ONLY, true),
                     widgetAccentBackground = prefs.getBoolean(KEY_WIDGET_ACCENT, false),
                     recentModulesEnabled = prefs.getBoolean(KEY_RECENT_MODULES_ENABLED, true),
                     snackbar = str(R.string.vm_settings_imported),
@@ -1761,6 +1780,7 @@ class MainViewModel : ViewModel() {
         private const val KEY_ROOT_SELECTION_DISMISSED = "root_selection_dismissed"
         private const val KEY_UPDATE_CHECK_TS = "update_check_ts"
         private const val KEY_UPDATE_CHECK_INTERVAL = "update_check_interval"
+        private const val KEY_UPDATE_WIFI_ONLY = "update_wifi_only"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
         private const val KEY_WIDGET_ACCENT = "widget_accent_background"
         private const val KEY_RECENT_MODULES = "recent_modules"

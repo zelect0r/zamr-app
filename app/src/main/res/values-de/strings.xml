@@ -279,6 +279,8 @@
     <string name="interval_days">%1$d Tage</string>
     <string name="interval_weeks_2">2 Wochen</string>
     <string name="interval_month_1">1 Monat</string>
+    <string name="settings_wifi_only">Nur WLAN</string>
+    <string name="settings_wifi_only_sub">Hintergrund-Updates nur in unbegrenzten (WLAN-)Netzwerken ausführen.</string>
     <string name="whatsnew_title">Neu in v%1$s</string>
     <string name="whatsnew_gotit">Verstanden</string>
     <string name="vm_everything_up_to_date">Alles ist aktuell</string>

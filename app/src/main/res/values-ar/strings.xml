@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d أيام</string>
     <string name="interval_weeks_2">أسبوعان</string>
     <string name="interval_month_1">شهر واحد</string>
+    <string name="settings_wifi_only">Wi-Fi فقط</string>
+    <string name="settings_wifi_only_sub">تشغيل فحوصات التحديث في الخلفية فقط على الشبكات غير المحسوبة (Wi-Fi).</string>
     <string name="whatsnew_title">ما الجديد في v%1$s</string>
     <string name="whatsnew_gotit">حسناً</string>
     <string name="vm_everything_up_to_date">كل شيء محدث</string>

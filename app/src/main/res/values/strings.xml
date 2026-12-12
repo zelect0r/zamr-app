@@ -290,6 +290,8 @@
     <string name="interval_days">%1$d days</string>
     <string name="interval_weeks_2">2 weeks</string>
     <string name="interval_month_1">1 month</string>
+    <string name="settings_wifi_only">Wi-Fi only</string>
+    <string name="settings_wifi_only_sub">Only run background update checks on unmetered (Wi-Fi) networks.</string>
     <string name="whatsnew_title">What\'s new in v%1$s</string>
     <string name="whatsnew_gotit">Got it</string>
     <string name="vm_everything_up_to_date">Everything is up to date</string>

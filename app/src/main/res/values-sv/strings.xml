@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d dagar</string>
     <string name="interval_weeks_2">2 veckor</string>
     <string name="interval_month_1">1 månad</string>
+    <string name="settings_wifi_only">Endast Wi-Fi</string>
+    <string name="settings_wifi_only_sub">Kör bakgrundskontroller av uppdateringar endast på omätna (Wi-Fi) nätverk.</string>
     <string name="whatsnew_title">Vad är nytt i v%1$s</string>
     <string name="whatsnew_gotit">Uppfattat</string>
     <string name="vm_everything_up_to_date">Allt är uppdaterat</string>

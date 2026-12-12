@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d днів</string>
     <string name="interval_weeks_2">2 тижні</string>
     <string name="interval_month_1">1 місяць</string>
+    <string name="settings_wifi_only">Лише Wi-Fi</string>
+    <string name="settings_wifi_only_sub">Запускати фонові перевірки оновлень лише в мережах без ліміту (Wi-Fi).</string>
     <string name="whatsnew_title">Що нового в v%1$s</string>
     <string name="whatsnew_gotit">Зрозуміло</string>
     <string name="vm_everything_up_to_date">Усе актуально</string>

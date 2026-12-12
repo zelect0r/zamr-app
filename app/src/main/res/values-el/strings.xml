@@ -278,6 +278,8 @@
     <string name="interval_days">%1$d ημέρες</string>
     <string name="interval_weeks_2">2 εβδομάδες</string>
     <string name="interval_month_1">1 μήνας</string>
+    <string name="settings_wifi_only">Μόνο Wi-Fi</string>
+    <string name="settings_wifi_only_sub">Εκτέλεση ελέγχων ενημερώσεων στο παρασκήνιο μόνο σε δίκτυα χωρίς μέτρηση (Wi-Fi).</string>
     <string name="whatsnew_title">Τι νέο υπάρχει στην έκδοση v%1$s</string>
     <string name="whatsnew_gotit">Το κατάλαβα</string>
     <string name="vm_everything_up_to_date">Όλα είναι ενημερωμένα</string>
