@@ -10,6 +10,8 @@ manage your Android root modules directly from your phone.
 | Feature | Description |
 | --- | --- |
 | Install / Update | Install or update modules directly from the zamr repo (via `/data/adb/modules_update`) |
+| Home tab | Overview: zelect0r banner, root status (provider, version), device info (kernel, architecture, SELinux), module stats (installed, cumulative update counter, active/disabled), a storage usage bar and support links to both repositories and Ko-fi |
+| Third-party updates | Optional checker (off by default) for modules outside the zamr repo via their own `updateJson` feed; toggle in Settings with a warning note |
 | Re-install | Re-install the module from the module detail screen (repo or local ZIP) |
 | Uninstall | Remove modules cleanly, with confirmation and a reboot prompt |
 | Enable / Disable | Toggle modules with or without uninstalling (`disable` flag) |
@@ -19,7 +21,7 @@ manage your Android root modules directly from your phone.
 | Update detection | `versionCode` comparison between the repo index and the installed module |
 | ZIP import | Install any module ZIP file from the device |
 | Root managers | Automatic detection of **Magisk**, **KernelSU** and **APatch** |
-| Tab swipe | Swipe left/right to switch between Repo, Installed, Updates and Settings |
+| Tab swipe | Swipe left/right to switch between Home, Repo, Installed, Updates and Settings |
 | Search | Live filter for the Repo and Installed lists |
 | Recently viewed | A row of recently viewed modules at the top of the Repo tab; can be disabled in Settings |
 | Pull-to-refresh | Refresh Repo, Installed and Updates by pulling down |
