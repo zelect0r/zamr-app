@@ -1,4 +1,4 @@
-# ZAMR · Module Manager
+# zamrm - zelect0r's Android Modules Repository Manager
 
 ![](./assets/zelect0r-banner.png)
 
