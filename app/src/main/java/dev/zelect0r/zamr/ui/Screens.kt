@@ -708,7 +708,7 @@ private fun RepoList(
                             Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_update), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         else -> OutlinedButton(
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = StrongGreen, contentColor = Color.White),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { onOpenDetail(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Text(stringResource(R.string.installed_chip), maxLines = 1, overflow = TextOverflow.Ellipsis)

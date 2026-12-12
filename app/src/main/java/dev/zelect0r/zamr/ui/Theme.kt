@@ -101,6 +101,9 @@ val THEMES: List<ThemeOption> = listOf(
 /** Deep, saturated red used for destructive buttons regardless of the theme. */
 val StrongErrorRed = Color(0xFFC62828)
 
+/** Deep, saturated green used for the installed-state button regardless of the theme. */
+val StrongGreen = Color(0xFF2E7D32)
+
 private val darkSchemes: List<ColorScheme> = THEMES.map { darkSchemeFor(it.primary, it.secondary) }
 private val lightSchemes: List<ColorScheme> = THEMES.map { lightSchemeFor(it.primary, it.secondary) }
 private val amoledSchemes: List<ColorScheme> = THEMES.map { amoledSchemeFor(it.primary, it.secondary) }
