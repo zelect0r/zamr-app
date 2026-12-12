@@ -255,11 +255,18 @@ fun MainTabs(
                         selectedIds = if (allSelected) emptySet() else selectableRows.map { it.id }.toSet()
                     }) { Text(if (allSelected) stringResource(R.string.repo_select_none) else stringResource(R.string.repo_select_all)) }
                 } else {
-                    Text(
-                        "ZAMR · Module Manager",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            stringResource(R.string.app_title_line1),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(R.string.app_title_line2),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (tab == MainTab.REPO || tab == MainTab.INSTALLED) {
                         Spacer(Modifier.width(4.dp))
                         IconButton(onClick = { repoSearching = !repoSearching; if (!repoSearching) repoSearch = "" }, modifier = Modifier.size(40.dp).offset(y = 4.dp)) {

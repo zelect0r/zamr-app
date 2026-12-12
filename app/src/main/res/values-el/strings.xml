@@ -315,7 +315,8 @@
     <string name="detail_installing_percent">Εγκατάσταση… %1$d%%</string>
     <string name="settings_root_unknown">άγνωστο</string>
     <string name="app_name">ZAMR · Module Manager</string>
-    <string name="term_installing">Εγκατάσταση %1$s…</string>
+    <string name="app_title_line1">zelect0r</string>
+    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Εγκατάσταση %1$s…</string>
     <string name="term_session_failed">Δεν ήταν δυνατή η εκκίνηση διαδραστικού root shell.</string>
     <string name="term_success_reboot">Η εγκατάσταση ολοκληρώθηκε — απαιτείται επανεκκίνηση για να ισχύσει η μονάδα.</string>
     <string name="term_failed">Η εγκατάσταση απέτυχε.</string>

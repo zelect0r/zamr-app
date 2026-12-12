@@ -317,7 +317,8 @@
 </string>
     <string name="settings_root_unknown">unbekannt</string>
     <string name="app_name">ZAMR · Module Manager</string>
-    <string name="term_installing">Installiere %1$s…</string>
+    <string name="app_title_line1">zelect0r</string>
+    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Installiere %1$s…</string>
     <string name="term_session_failed">Interaktive Root-Shell konnte nicht gestartet werden.</string>
     <string name="term_success_reboot">Installation abgeschlossen – für den Effekt ist ein Neustart erforderlich.</string>
     <string name="term_failed">Installation fehlgeschlagen.</string>
