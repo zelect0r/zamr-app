@@ -1,4 +1,4 @@
-## zamrm - zelect0r's Android Modules Repository Manager
+#<h1 align="center" style="font-size: clamp(1.6rem, 1.8rem + 1vw, 2.5rem); margin-bottom: 0.25em;">zamrm - zelect0r's Android Modules Repository Manager</h1>
 
 ![](./assets/zelect0r-banner.png)
 
