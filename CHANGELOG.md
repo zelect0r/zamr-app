@@ -4,6 +4,28 @@ All notable changes to ZAMR are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- New **Home tab** (first tab): the zelect0r banner on top, root status
+  (access, provider, version), device info (kernel, architecture, SELinux),
+  module stats (installed, cumulative update counter, active/disabled),
+  a storage usage bar (modules + app vs. total phone storage) and a support
+  section with links to both repositories (ZAMR, ZAMRM Manager) and Ko-fi.
+- **Third-party module updates** (optional, off by default): modules outside
+  the ZAMR repository are checked via their own `updateJson` feed. The toggle
+  lives in Settings under "Module update notifications" together with a
+  warning note; external updates are also included in background update checks
+  and batch updates.
+- The About section now shows the open-source notice and the same support links
+  as the Home tab.
+
+### Changed
+
+- Support texts use a single hyphen instead of a long dash.
+- Screenshots were refreshed; the Home tab is now the first screenshot.
+
 ## [0.2.1] - 2026-12-12
 
 ### Fixed

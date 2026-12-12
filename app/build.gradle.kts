@@ -15,8 +15,8 @@ android {
         applicationId = "dev.zelect0r.zamrm"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "0.2.1"
+        versionCode = 30
+        versionName = "0.3.0"
 
         buildConfigField("String", "REPO_DEFAULT_BASE_URL", "\"https://zelect0r.github.io/zamr/\"")
     }
