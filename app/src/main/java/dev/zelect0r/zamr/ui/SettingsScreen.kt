@@ -711,11 +711,17 @@ fun SettingsScreen(vm: MainViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
+        Text(
+            stringResource(R.string.home_support_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
         Spacer(Modifier.height(8.dp))
         val context = LocalContext.current
         Row {
             Text(
-                stringResource(R.string.settings_source_zamr),
+                stringResource(R.string.home_link_zamr),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
@@ -724,11 +730,20 @@ fun SettingsScreen(vm: MainViewModel) {
             )
             Spacer(Modifier.width(16.dp))
             Text(
-                stringResource(R.string.settings_source_zamr_app),
+                stringResource(R.string.home_link_zamrm),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
                     .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zelect0r/zamrm"))) }
+                    .padding(4.dp),
+            )
+            Spacer(Modifier.width(16.dp))
+            Text(
+                "☕ " + stringResource(R.string.home_link_kofi),
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier
+                    .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://ko-fi.com/zelect0r"))) }
                     .padding(4.dp),
             )
         }
