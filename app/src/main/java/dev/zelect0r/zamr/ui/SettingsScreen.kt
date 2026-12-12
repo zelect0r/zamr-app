@@ -584,14 +584,21 @@ fun SettingsScreen(vm: MainViewModel) {
                     expanded = intervalMenuOpen,
                     onDismissRequest = { intervalMenuOpen = false },
                 ) {
-                    updaterIntervals.forEach { hours ->
-                        DropdownMenuItem(
-                            text = { Text(checkIntervalLabel(hours)) },
-                            onClick = {
-                                intervalMenuOpen = false
-                                vm.setUpdateCheckInterval(hours)
-                            },
-                        )
+                    Column(
+                        Modifier
+                            .height(360.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 8.dp),
+                    ) {
+                        updaterIntervals.forEach { hours ->
+                            DropdownMenuItem(
+                                text = { Text(checkIntervalLabel(hours)) },
+                                onClick = {
+                                    intervalMenuOpen = false
+                                    vm.setUpdateCheckInterval(hours)
+                                },
+                            )
+                        }
                     }
                 }
             }
