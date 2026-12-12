@@ -283,7 +283,7 @@
     <string name="settings_module_update_notif">Module update notifications</string>
     <string name="settings_module_update_notif_sub">Check the repository in the background and notify when module updates are available.</string>
     <string name="settings_check_interval">Background check interval</string>
-    <string name="settings_check_interval_sub">How often the app checks for updates in the background (Wi-Fi only).</string>
+    <string name="settings_check_interval_sub">How often the app checks for updates in\nthe background (Wi-Fi only).</string>
     <string name="interval_hour_1">1 hour</string>
     <string name="interval_hours">%1$d hours</string>
     <string name="interval_day_1">1 day</string>

@@ -96,6 +96,20 @@ val THEMES: List<ThemeOption> = listOf(
     ThemeOption("Steel", Color(0xFFA8B8CC), Color(0xFFD0D8E8)),
     ThemeOption("Black", Color(0xFF000000), Color(0xFF333333)),
     ThemeOption("White", Color(0xFFFFFFFF), Color(0xFFCCCCCC)),
+    ThemeOption("Light blue", Color(0xFF4FC3F7), Color(0xFFB3E5FC)),
+    ThemeOption("Light green", Color(0xFF8BC34A), Color(0xFFDCEDC8)),
+    ThemeOption("Yellow", Color(0xFFFFD54F), Color(0xFFFFF9C4)),
+    ThemeOption("Brown", Color(0xFF8D6E63), Color(0xFFD7CCC8)),
+    ThemeOption("Grey", Color(0xFF9E9E9E), Color(0xFFE0E0E0)),
+    ThemeOption("Blue grey", Color(0xFF607D8B), Color(0xFFCFD8DC)),
+)
+
+/**
+ * Display order for the accent color picker (arranged by hue), referencing
+ * [THEMES] indices so persisted `themeIndex` values stay stable.
+ */
+internal val THEME_DISPLAY_ORDER: List<Int> = listOf(
+    0, 13, 11, 12, 10, 9, 8, 18, 7, 6, 5, 19, 4, 20, 3, 2, 1, 21, 14, 15, 22, 23, 16, 17,
 )
 
 /** Deep, saturated red used for destructive buttons regardless of the theme. */

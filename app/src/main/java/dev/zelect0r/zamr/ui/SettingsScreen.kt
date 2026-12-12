@@ -172,42 +172,71 @@ fun SettingsScreen(vm: MainViewModel) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            THEMES.forEachIndexed { index, theme ->
-                val onlyDark = index >= THEMES.size - 1
-                val onlyLight = index == THEMES.size - 2
-                val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
-                if (show) {
-                    val selected = index == state.themeIndex
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(theme.primary)
-                            .then(
-                                if (selected) {
-                                    Modifier.border(3.dp, MaterialTheme.colorScheme.onBackground, CircleShape)
-                                } else {
-                                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+        var accentMenuOpen by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(THEMES.getOrElse(state.themeIndex) { THEMES[0] }.primary)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_accent_color), fontWeight = FontWeight.SemiBold)
+                Text(
+                    THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Box {
+                OutlinedButton(onClick = { accentMenuOpen = true }) {
+                    Text(THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name)
+                }
+                if (accentMenuOpen) {
+                    DropdownMenu(
+                        expanded = accentMenuOpen,
+                        onDismissRequest = { accentMenuOpen = false },
+                    ) {
+                        Column(
+                            Modifier
+                                .height(360.dp)
+                                .verticalScroll(rememberScrollState())
+                                .padding(vertical = 8.dp),
+                        ) {
+                            THEME_DISPLAY_ORDER.forEach { index ->
+                                val theme = THEMES[index]
+                                val onlyDark = theme.name == "Black"
+                                val onlyLight = theme.name == "White"
+                                val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
+                                if (show) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Box(
+                                                    Modifier
+                                                        .size(18.dp)
+                                                        .clip(CircleShape)
+                                                        .background(theme.primary)
+                                                        .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                                                )
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(theme.name)
+                                            }
+                                        },
+                                        onClick = {
+                                            accentMenuOpen = false
+                                            vm.setTheme(index)
+                                        },
+                                    )
                                 }
-                            )
-                            .semantics {
-                                contentDescription = theme.name
-                                this.selected = selected
                             }
-                            .clickable { vm.setTheme(index) },
-                    )
+                        }
+                    }
                 }
             }
         }
-        Text(
-            stringResource(R.string.settings_selected_theme, THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.settings_material_you), fontWeight = FontWeight.SemiBold)
@@ -369,24 +398,36 @@ fun SettingsScreen(vm: MainViewModel) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(
+        Row(
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = { backupLauncher.launch("zamr-modules-$dateStamp.tar.gz") },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Default.Archive, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.settings_backup_modules))
+                }
+                OutlinedButton(
+                    onClick = { restoreLauncher.launch(arrayOf("application/gzip")) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.settings_restore_modules))
+                }
+            }
             OutlinedButton(onClick = { exportLauncher.launch("zamr-modules-$dateStamp.json") }) {
                 Icon(Icons.Default.Save, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_export_list))
-            }
-            OutlinedButton(onClick = { backupLauncher.launch("zamr-modules-$dateStamp.tar.gz") }) {
-                Icon(Icons.Default.Archive, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_backup_modules))
-            }
-            OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/gzip")) }) {
-                Icon(Icons.Default.Upload, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.settings_restore_modules))
             }
         }
         Text(
@@ -584,14 +625,21 @@ fun SettingsScreen(vm: MainViewModel) {
                     expanded = intervalMenuOpen,
                     onDismissRequest = { intervalMenuOpen = false },
                 ) {
-                    updaterIntervals.forEach { hours ->
-                        DropdownMenuItem(
-                            text = { Text(checkIntervalLabel(hours)) },
-                            onClick = {
-                                intervalMenuOpen = false
-                                vm.setUpdateCheckInterval(hours)
-                            },
-                        )
+                    Column(
+                        Modifier
+                            .height(360.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 8.dp),
+                    ) {
+                        updaterIntervals.forEach { hours ->
+                            DropdownMenuItem(
+                                text = { Text(checkIntervalLabel(hours)) },
+                                onClick = {
+                                    intervalMenuOpen = false
+                                    vm.setUpdateCheckInterval(hours)
+                                },
+                            )
+                        }
                     }
                 }
             }
