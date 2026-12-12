@@ -111,6 +111,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.ModuleCompatibility
@@ -695,7 +696,7 @@ private fun RepoList(
                 row = row,
                 selectionMode = selectionMode,
                 selected = row.id in selectedIds,
-                accentBorder = row.isInstalled,
+                borderWidth = if (row.isInstalled) 4.dp else 2.dp,
                 onClick = { if (selectionMode) onToggleSelection(row.id) else onOpenDetail(row.id) },
                 onLongClick = if (selectionMode) null else ({ onStartSelection(row.id) }),
                 progress = if (row.id in state.installingModules) state.moduleProgress[row.id] ?: 0f else null,
@@ -708,7 +709,7 @@ private fun RepoList(
                             Icon(Icons.Default.Update, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.common_update), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         else -> OutlinedButton(
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = StrongGreen, contentColor = Color.White),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
         border = BorderStroke(0.dp, Color.Transparent),
             onClick = { onOpenDetail(row.id) }, modifier = Modifier.weight(1f).height(40.dp)) {
                             Text(stringResource(R.string.installed_chip), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -965,7 +966,7 @@ fun ModuleCard(
     selectionMode: Boolean = false,
     selected: Boolean = false,
     progress: Float? = null,
-    accentBorder: Boolean = false,
+    borderWidth: Dp = 0.dp,
 ) {
     Column(
         Modifier
@@ -976,7 +977,7 @@ fun ModuleCard(
                 RoundedCornerShape(14.dp),
             )
             .border(
-                width = if (accentBorder) 1.dp else 0.dp,
+                width = borderWidth,
                 color = MaterialTheme.colorScheme.primary,
                 shape = RoundedCornerShape(14.dp),
             )
