@@ -15,7 +15,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -43,14 +42,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -67,10 +64,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -195,40 +191,47 @@ fun SettingsScreen(vm: MainViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            RightAlignedMenu(
-                expanded = accentMenuOpen,
-                onDismissRequest = { accentMenuOpen = false },
-                button = {
-                    OutlinedButton(onClick = { accentMenuOpen = true }) {
-                        Text(THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name)
-                    }
-                },
-            ) {
-                THEME_DISPLAY_ORDER.forEach { index ->
-                    val theme = THEMES[index]
-                    val onlyDark = theme.name == "White"
-                    val onlyLight = theme.name == "Black"
-                    val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
-                    if (show) {
-                        DropdownMenuItem(
-                            text = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        Modifier
-                                            .size(18.dp)
-                                            .clip(CircleShape)
-                                            .background(theme.primary)
-                                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(theme.name)
-                                }
-                            },
-                            onClick = {
-                                accentMenuOpen = false
-                                vm.setTheme(index)
-                            },
-                        )
+            Box {
+                OutlinedButton(onClick = { accentMenuOpen = true }, modifier = Modifier.width(168.dp)) {
+                    Text(
+                        THEMES.getOrElse(state.themeIndex) { THEMES[0] }.name,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (accentMenuOpen) {
+                    DropdownMenu(
+                        expanded = accentMenuOpen,
+                        onDismissRequest = { accentMenuOpen = false },
+                        modifier = Modifier.width(168.dp),
+                    ) {
+                        THEME_DISPLAY_ORDER.forEach { index ->
+                            val theme = THEMES[index]
+                            val onlyDark = theme.name == "White"
+                            val onlyLight = theme.name == "Black"
+                            val show = (!onlyDark && !onlyLight) || (onlyLight && !dark) || (onlyDark && dark)
+                            if (show) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(
+                                                Modifier
+                                                    .size(18.dp)
+                                                    .clip(CircleShape)
+                                                    .background(theme.primary)
+                                                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(theme.name)
+                                        }
+                                    },
+                                    onClick = {
+                                        accentMenuOpen = false
+                                        vm.setTheme(index)
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -270,37 +273,38 @@ fun SettingsScreen(vm: MainViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            RightAlignedMenu(
-                expanded = languageMenuOpen,
-                onDismissRequest = { languageMenuOpen = false },
-                button = {
-                    OutlinedButton(onClick = { languageMenuOpen = true }) {
-                        Text(languageLabel)
-                    }
-                },
-            ) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.settings_language_system)) },
-                    onClick = {
-                        languageMenuOpen = false
-                        vm.setLanguage("system")
-                        (appContext as? Activity)?.recreate()
-                    },
-                )
-                listOf(
-                    "en",
-                    "de", "fr", "es", "it", "pt", "nl", "pl", "cs", "tr", "ru", "uk",
-                    "da", "no", "fi", "sv", "el", "ar", "hi", "ja", "ko", "zh", "in",
-                ).forEach { code ->
-                    val displayName = Locale.forLanguageTag(code).getDisplayName(Locale.forLanguageTag(code))
+            Box {
+                OutlinedButton(onClick = { languageMenuOpen = true }, modifier = Modifier.width(168.dp)) {
+                    Text(languageLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                DropdownMenu(
+                    expanded = languageMenuOpen,
+                    onDismissRequest = { languageMenuOpen = false },
+                    modifier = Modifier.width(168.dp),
+                ) {
                     DropdownMenuItem(
-                        text = { Text(displayName) },
+                        text = { Text(stringResource(R.string.settings_language_system)) },
                         onClick = {
                             languageMenuOpen = false
-                            vm.setLanguage(code)
+                            vm.setLanguage("system")
                             (appContext as? Activity)?.recreate()
                         },
                     )
+                    listOf(
+                        "en",
+                        "de", "fr", "es", "it", "pt", "nl", "pl", "cs", "tr", "ru", "uk",
+                        "da", "no", "fi", "sv", "el", "ar", "hi", "ja", "ko", "zh", "in",
+                    ).forEach { code ->
+                        val displayName = Locale.forLanguageTag(code).getDisplayName(Locale.forLanguageTag(code))
+                        DropdownMenuItem(
+                            text = { Text(displayName) },
+                            onClick = {
+                                languageMenuOpen = false
+                                vm.setLanguage(code)
+                                (appContext as? Activity)?.recreate()
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -616,23 +620,28 @@ fun SettingsScreen(vm: MainViewModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            RightAlignedMenu(
-                expanded = intervalMenuOpen,
-                onDismissRequest = { intervalMenuOpen = false },
-                button = {
-                    OutlinedButton(onClick = { intervalMenuOpen = true }) {
-                        Text(checkIntervalLabel(state.updateCheckIntervalHours))
-                    }
-                },
-            ) {
-                updaterIntervals.forEach { hours ->
-                    DropdownMenuItem(
-                        text = { Text(checkIntervalLabel(hours)) },
-                        onClick = {
-                            intervalMenuOpen = false
-                            vm.setUpdateCheckInterval(hours)
-                        },
+            Box {
+                OutlinedButton(onClick = { intervalMenuOpen = true }, modifier = Modifier.width(168.dp)) {
+                    Text(
+                        checkIntervalLabel(state.updateCheckIntervalHours),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                }
+                DropdownMenu(
+                    expanded = intervalMenuOpen,
+                    onDismissRequest = { intervalMenuOpen = false },
+                    modifier = Modifier.width(168.dp),
+                ) {
+                    updaterIntervals.forEach { hours ->
+                        DropdownMenuItem(
+                            text = { Text(checkIntervalLabel(hours)) },
+                            onClick = {
+                                intervalMenuOpen = false
+                                vm.setUpdateCheckInterval(hours)
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -737,38 +746,6 @@ fun SettingsScreen(vm: MainViewModel) {
             },
             dismissButton = { TextButton(onClick = { confirmSafeMode = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
-    }
-}
-
-/** Opens a dropdown-style popup flushed to the right edge of the row, so all
- *  menus in settings end at the same distance from the screen's right edge. */
-@Composable
-private fun RightAlignedMenu(
-    expanded: Boolean,
-    onDismissRequest: () -> Unit,
-    button: @Composable () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Box(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            button()
-        }
-        if (expanded) {
-            Popup(
-                onDismissRequest = onDismissRequest,
-                alignment = Alignment.TopEnd,
-                properties = PopupProperties(focusable = true),
-            ) {
-                Surface(
-                    shape = MenuDefaults.shape,
-                    color = MenuDefaults.containerColor,
-                    tonalElevation = MenuDefaults.TonalElevation,
-                    shadowElevation = MenuDefaults.ShadowElevation,
-                ) {
-                    Column(content = content)
-                }
-            }
-        }
     }
 }
 
