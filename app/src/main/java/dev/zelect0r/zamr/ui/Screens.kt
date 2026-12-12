@@ -696,7 +696,11 @@ private fun RepoList(
                 row = row,
                 selectionMode = selectionMode,
                 selected = row.id in selectedIds,
-                borderWidth = if (row.isInstalled) 3.dp else 1.dp,
+                borderWidth = when {
+                    row.isInstalled && row.repo != null -> 2.dp
+                    row.isInstalled -> 1.dp
+                    else -> 0.dp
+                },
                 onClick = { if (selectionMode) onToggleSelection(row.id) else onOpenDetail(row.id) },
                 onLongClick = if (selectionMode) null else ({ onStartSelection(row.id) }),
                 progress = if (row.id in state.installingModules) state.moduleProgress[row.id] ?: 0f else null,
@@ -814,6 +818,7 @@ private fun InstalledList(
                     row = row,
                     selectionMode = selectionMode,
                     selected = row.id in selectedIds,
+                    borderWidth = if (row.repo != null) 2.dp else 1.dp,
                     onClick = { if (selectionMode) onToggleSelection(row.id) else onOpenDetail(row.id) },
                     onLongClick = if (selectionMode) null else ({ onStartSelection(row.id) }),
                     progress = if (row.id in installingModules) moduleProgress[row.id] ?: 0f else null,
