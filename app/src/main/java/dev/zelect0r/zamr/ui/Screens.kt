@@ -696,7 +696,7 @@ private fun RepoList(
                 row = row,
                 selectionMode = selectionMode,
                 selected = row.id in selectedIds,
-                borderWidth = if (row.isInstalled) 4.dp else 2.dp,
+                borderWidth = if (row.isInstalled) 3.dp else 1.dp,
                 onClick = { if (selectionMode) onToggleSelection(row.id) else onOpenDetail(row.id) },
                 onLongClick = if (selectionMode) null else ({ onStartSelection(row.id) }),
                 progress = if (row.id in state.installingModules) state.moduleProgress[row.id] ?: 0f else null,
