@@ -82,25 +82,37 @@ launches the system installer.
 > Captured on a OnePlus 8T (dark theme). New captures should follow the naming
 > and checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
-| Repo tab | Repo multi-select | Detail with rendered readme |
+| First start | Root method | Appearance |
 | --- | --- | --- |
-| ![Repo tab](screenshots/01-repo.png) | ![Repo multi-select](screenshots/02-repo-multi_select.png) | ![Detail with rendered readme](screenshots/03-detail_card-rendered_readme.png) |
+| ![First start](screenshots/01-first_start.png) | ![Root method](screenshots/02-root_method.png) | ![Appearance](screenshots/03-appearance.png) |
 
-| Module detail | Category filter | Installed tab |
+| Settings: colors | Settings: language & safe mode | Settings: backup & root |
 | --- | --- | --- |
-| ![Module detail](screenshots/04-detail_card.png) | ![Category filter](screenshots/05-filter_by_category.png) | ![Installed tab](screenshots/06-installed.png) |
+| ![Colors](screenshots/04-settings_colors.png) | ![Language & safe mode](screenshots/05-settings_language-safe_mode.png) | ![Backup & root](screenshots/06-settings_backup_root.png) |
 
-| Installed multi-select | Download progress (detail) | Download progress (installed) |
+| Settings: app updates | Settings: update interval | Settings: about |
 | --- | --- | --- |
-| ![Installed multi-select](screenshots/07-installed-multi_select.png) | ![Download progress](screenshots/08-detail_card-download_progress.png) | ![Download progress](screenshots/09-installed-download_progress.png) |
+| ![App updates](screenshots/07-settings_app_updater.png) | ![Update interval](screenshots/08-settings_updater_interval.png) | ![About](screenshots/09-settings_about.png) |
 
-| Updates tab | Settings: themes & languages | Module logs |
+| Updates | Installed modules | Detail: installed module |
 | --- | --- | --- |
-| ![Updates tab](screenshots/10-updates.png) | ![Settings](screenshots/11-settings-themes-languages.png) | ![Module logs](screenshots/12-module_log.png) |
+| ![Updates](screenshots/10-updates.png) | ![Installed modules](screenshots/11-installes_modules.png) | ![Detail installed](screenshots/12-detail_card_installed_module.png) |
 
-| Safe mode | App updates & about |
+| Detail: links & readme | WebUI | Disable module |
+| --- | --- | --- |
+| ![Links & readme](screenshots/13-detail_card_links-readme.png) | ![WebUI](screenshots/14-webui.png) | ![Disable](screenshots/15-disable_module.png) |
+
+| Multi-uninstall | Installed: third-party | Repo |
+| --- | --- | --- |
+| ![Multi-uninstall](screenshots/16-multi_uninstall.png) | ![Third-party](screenshots/17-installed_third_party.png) | ![Repo](screenshots/18-repo.png) |
+
+| Repo: not installed | Repo multi-select | Install third-party |
+| --- | --- | --- |
+| ![Not installed](screenshots/19-repo_non_installed.png) | ![Multi install](screenshots/20-repo_multi_install.png) | ![Install third-party](screenshots/21-install_third_party.png) |
+
+| Repo filter | Widgets |
 | --- | --- |
-| ![Safe mode](screenshots/13-safe_mode.png) | ![App updates](screenshots/14-app_updates-about.png) |
+| ![Filter](screenshots/22-repo_filter.png) | ![Widgets](screenshots/23-widgets-standard_and_accent_color.png) |
 
 ## Support
 
