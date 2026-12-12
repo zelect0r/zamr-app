@@ -84,6 +84,10 @@ launches the system installer.
 > Captured on a OnePlus 8T (dark theme). New captures should follow the naming
 > and checklist in [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
+| Home |
+| --- |
+| ![Home](screenshots/00-home_tab_zamrm.png) |
+
 | First start | Root method | Appearance |
 | --- | --- | --- |
 | ![First start](screenshots/01-first_start.png) | ![Root method](screenshots/02-root_method.png) | ![Appearance](screenshots/03-appearance.png) |

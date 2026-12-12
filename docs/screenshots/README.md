@@ -13,6 +13,7 @@ README tables.
 
 | File | What it shows |
 | --- | --- |
+| `00-home_tab_zamrm.png` | Home tab overview (banner, root/device info, module stats, storage bar, support links) |
 | `01-first_start.png` | First start / welcome screen |
 | `02-root_method.png` | Root method selection |
 | `03-appearance.png` | Settings: appearance (theme mode, accent color row) |
