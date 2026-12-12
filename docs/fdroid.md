@@ -33,9 +33,9 @@ RepoType: git
 Repo: https://github.com/zelect0r/zamrm.git
 
 Builds:
-  - versionName: 0.2.0
-    versionCode: 20
-    commit: v0.2.0
+  - versionName: 0.2.1
+    versionCode: 21
+    commit: v0.2.1
     gradle:
       - yes
 ```
