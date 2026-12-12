@@ -315,7 +315,7 @@
     <string name="detail_installing_percent">Установка… %1$d%%</string>
     <string name="settings_root_unknown">неизвестно</string>
     <string name="app_name">ZAMR · Менеджер модулей</string>
-    <string name="app_title_line1">zelect0r</string>
+    <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Установка %1$s…</string>
     <string name="term_session_failed">Не удалось запустить интерактивный root-шелл.</string>
     <string name="term_success_reboot">Установка завершена — для применения модуля требуется перезагрузка.</string>

@@ -315,7 +315,7 @@
     <string name="detail_installing_percent">Installerar… %1$d%%</string>
     <string name="settings_root_unknown">okänd</string>
     <string name="app_name">ZAMR · Module Manager</string>
-    <string name="app_title_line1">zelect0r</string>
+    <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Installerar %1$s…</string>
     <string name="term_session_failed">Kunde inte starta ett interaktivt root-skal.</string>
     <string name="term_success_reboot">Installationen slutförd — en omstart krävs för att modulen ska få effekt.</string>

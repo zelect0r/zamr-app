@@ -317,7 +317,7 @@
 </string>
     <string name="settings_root_unknown">sconosciuto</string>
     <string name="app_name">ZAMR · Module Manager</string>
-    <string name="app_title_line1">zelect0r</string>
+    <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Installazione di %1$s…</string>
     <string name="term_session_failed">Impossibile avviare una shell root interattiva.</string>
     <string name="term_success_reboot">Installazione completata: è necessario riavviare perché il modulo abbia effetto.</string>
