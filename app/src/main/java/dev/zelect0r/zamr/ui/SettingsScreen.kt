@@ -584,21 +584,14 @@ fun SettingsScreen(vm: MainViewModel) {
                     expanded = intervalMenuOpen,
                     onDismissRequest = { intervalMenuOpen = false },
                 ) {
-                    Column(
-                        Modifier
-                            .height(360.dp)
-                            .verticalScroll(rememberScrollState())
-                            .padding(vertical = 8.dp),
-                    ) {
-                        updaterIntervals.forEach { hours ->
-                            DropdownMenuItem(
-                                text = { Text(checkIntervalLabel(hours)) },
-                                onClick = {
-                                    intervalMenuOpen = false
-                                    vm.setUpdateCheckInterval(hours)
-                                },
-                            )
-                        }
+                    updaterIntervals.forEach { hours ->
+                        DropdownMenuItem(
+                            text = { Text(checkIntervalLabel(hours)) },
+                            onClick = {
+                                intervalMenuOpen = false
+                                vm.setUpdateCheckInterval(hours)
+                            },
+                        )
                     }
                 }
             }
@@ -714,7 +707,7 @@ private fun managerLabel(m: RootManager) = when (m) {
     RootManager.UNKNOWN -> "unknown"
 }
 
-private val updaterIntervals: List<Long> = (1L..23L).toList() + listOf(24L, 72L, 168L, 336L, 720L)
+private val updaterIntervals: List<Long> = (1L..23L).toList() + listOf(24L, 72L, 168L, 336L)
 
 @Composable
 private fun checkIntervalLabel(hours: Long): String = when (hours) {
