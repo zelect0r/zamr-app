@@ -321,7 +321,7 @@
     <string name="settings_root_unknown">ukendt</string>
     <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
-    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Installerer %1$s…</string>
+    <string name="app_title_line2">Android Modules Repository Manager</string><string name="term_installing">Installerer %1$s…</string>
     <string name="term_session_failed">Kunne ikke starte en interaktiv root-shell.</string>
     <string name="term_success_reboot">Installation fuldført — en genstart er nødvendig for at modulet får virkning.</string>
     <string name="term_failed">Installation mislykkedes.</string>

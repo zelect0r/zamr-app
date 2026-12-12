@@ -291,8 +291,8 @@ fun SettingsScreen(vm: MainViewModel) {
                         },
                     )
                     listOf(
-                        "de", "en", "es", "fr", "it", "pt", "nl", "pl", "cs", "tr", "ru", "uk",
-                        "da", "no", "fi", "sv", "el", "ar", "hi", "ja", "ko", "zh", "in",
+                        "ar", "cs", "da", "de", "el", "en", "es", "fi", "fr", "hi", "in", "it",
+                        "ja", "ko", "nl", "no", "pl", "pt", "ru", "sv", "tr", "uk", "zh",
                     ).sortedBy { Locale.forLanguageTag(it).getDisplayName(Locale.forLanguageTag(it)) }.forEach { code ->
                         val displayName = Locale.forLanguageTag(code).getDisplayName(Locale.forLanguageTag(code))
                         DropdownMenuItem(

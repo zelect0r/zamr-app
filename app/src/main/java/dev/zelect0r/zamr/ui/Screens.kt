@@ -258,12 +258,13 @@ fun MainTabs(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             stringResource(R.string.app_title_line1),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
                             stringResource(R.string.app_title_line2),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

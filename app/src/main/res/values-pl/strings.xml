@@ -321,7 +321,7 @@
     <string name="settings_root_unknown">nieznany</string>
     <string name="app_name">ZAMR · Menedżer modułów</string>
     <string name="app_title_line1">zelect0r\'s</string>
-    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Instalowanie %1$s…</string>
+    <string name="app_title_line2">Android Modules Repository Manager</string><string name="term_installing">Instalowanie %1$s…</string>
     <string name="term_session_failed">Nie udało się uruchomić interaktywnej powłoki root.</string>
     <string name="term_success_reboot">Instalacja zakończona — wymagany jest restart, aby moduł zadziałał.</string>
     <string name="term_failed">Instalacja nie powiodła się.</string>

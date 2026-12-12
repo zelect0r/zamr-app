@@ -323,7 +323,7 @@
     <string name="settings_root_unknown">desconhecido</string>
     <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
-    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">A instalar %1$s…</string>
+    <string name="app_title_line2">Android Modules Repository Manager</string><string name="term_installing">A instalar %1$s…</string>
     <string name="term_session_failed">Não foi possível iniciar uma shell raiz interativa.</string>
     <string name="term_success_reboot">Instalação concluída — é necessário reiniciar para o módulo ter efeito.</string>
     <string name="term_failed">A instalação falhou.</string>

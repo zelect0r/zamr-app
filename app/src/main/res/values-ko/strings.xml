@@ -321,7 +321,7 @@
     <string name="settings_root_unknown">알 수 없음</string>
     <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
-    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">%1$s 설치 중…</string>
+    <string name="app_title_line2">Android Modules Repository Manager</string><string name="term_installing">%1$s 설치 중…</string>
     <string name="term_session_failed">대화형 루트 셸을 시작할 수 없습니다.</string>
     <string name="term_success_reboot">설치가 완료되었습니다. 모듈이 적용되려면 재부팅이 필요합니다.</string>
     <string name="term_failed">설치에 실패했습니다.</string>

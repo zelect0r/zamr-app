@@ -321,7 +321,7 @@
     <string name="settings_root_unknown">不明</string>
     <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
-    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">%1$s をインストール中…</string>
+    <string name="app_title_line2">Android Modules Repository Manager</string><string name="term_installing">%1$s をインストール中…</string>
     <string name="term_session_failed">対話型ルートシェルを開始できませんでした。</string>
     <string name="term_success_reboot">インストールが完了しました。モジュールを有効にするには再起動が必要です。</string>
     <string name="term_failed">インストールに失敗しました。</string>

@@ -321,7 +321,7 @@
     <string name="settings_root_unknown">bilinmeyen</string>
     <string name="app_name">ZAMR · Modül Yöneticisi</string>
     <string name="app_title_line1">zelect0r\'s</string>
-    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">%1$s yükleniyor…</string>
+    <string name="app_title_line2">Android Modules Repository Manager</string><string name="term_installing">%1$s yükleniyor…</string>
     <string name="term_session_failed">Etkileşimli bir root kabuğu başlatılamadı.</string>
     <string name="term_success_reboot">Kurulum tamamlandı — modülün etkili olması için yeniden başlatma gerekli.</string>
     <string name="term_failed">Kurulum başarısız oldu.</string>

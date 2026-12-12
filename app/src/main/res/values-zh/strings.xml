@@ -321,7 +321,7 @@
     <string name="settings_root_unknown">未知</string>
     <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
-    <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">正在安装 %1$s…</string>
+    <string name="app_title_line2">Android Modules Repository Manager</string><string name="term_installing">正在安装 %1$s…</string>
     <string name="term_session_failed">无法启动交互式 root 终端。</string>
     <string name="term_success_reboot">安装已完成 — 模块生效需要重启。</string>
     <string name="term_failed">安装失败。</string>
