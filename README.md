@@ -63,7 +63,7 @@ page-load time.
 
 ## Download
 
-📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamr-app/releases/latest)
+📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamrm/releases/latest)
 
 🖥️ **Landing page** – [zelect0r.github.io/zamr/app](https://zelect0r.github.io/zamr/app/)
 (hosted by the [zamr feed repository](https://github.com/zelect0r/zamr))

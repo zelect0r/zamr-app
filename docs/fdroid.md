@@ -16,10 +16,10 @@ with a file `metadata/dev.zelect0r.zamr.yml`:
 Categories:
   - System
 License: Apache-2.0
-WebSite: https://github.com/zelect0r/zamr-app
-SourceCode: https://github.com/zelect0r/zamr-app
-IssueTracker: https://github.com/zelect0r/zamr-app/issues
-Changelog: https://github.com/zelect0r/zamr-app/releases
+WebSite: https://github.com/zelect0r/zamrm
+SourceCode: https://github.com/zelect0r/zamrm
+IssueTracker: https://github.com/zelect0r/zamrm/issues
+Changelog: https://github.com/zelect0r/zamrm/releases
 
 AutoName: ZAMR
 Summary: Manage root modules from the zamr repository
@@ -30,7 +30,7 @@ Description: |
   more — all from your phone with root access.
 
 RepoType: git
-Repo: https://github.com/zelect0r/zamr-app.git
+Repo: https://github.com/zelect0r/zamrm.git
 
 Builds:
   - versionName: 0.1.18

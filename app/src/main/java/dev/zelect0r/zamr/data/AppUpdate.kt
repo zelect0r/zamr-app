@@ -25,8 +25,8 @@ data class AppRelease(
  */
 object AppUpdateChecker {
 
-    private const val API_URL = "https://api.github.com/repos/zelect0r/zamr-app/releases/latest"
-    private const val RELEASES_PAGE = "https://github.com/zelect0r/zamr-app/releases"
+    private const val API_URL = "https://api.github.com/repos/zelect0r/zamrm/releases/latest"
+    private const val RELEASES_PAGE = "https://github.com/zelect0r/zamrm/releases"
 
     private val json = Json {
         ignoreUnknownKeys = true

@@ -706,7 +706,7 @@ fun SettingsScreen(vm: MainViewModel) {
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier
-                    .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zelect0r/zamr-app"))) }
+                    .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zelect0r/zamrm"))) }
                     .padding(4.dp),
             )
         }
