@@ -1,10 +1,14 @@
 package dev.zelect0r.zamr.ui
 
+import dev.zelect0r.zamr.data.ExternalUpdate
 import dev.zelect0r.zamr.data.InstalledModule
+import dev.zelect0r.zamr.data.ModuleVersion
 import dev.zelect0r.zamr.data.RepoModule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BuildRowsTest {
@@ -114,5 +118,50 @@ class BuildRowsTest {
         assertEquals(1, rows.count { it.repo == null && it.installed != null })
         // And no repo module is falsely paired with it.
         assertEquals(0, rows.count { it.repo != null && it.installed != null })
+    }
+
+    @Test
+    fun `foreign module with newer updateJson update is flagged`() {
+        val m = installed("foo", versionCode = 1)
+        val external = ExternalUpdate("foo", "v2.0", 2, "https://example.com/foo.zip")
+
+        val rows = buildRows(emptyList(), listOf(m), mapOf("foo" to external))
+
+        assertEquals(1, rows.size)
+        assertEquals("foo", rows[0].id)
+        assertEquals(external, rows[0].externalUpdate)
+        assertTrue(rows[0].updateAvailable)
+        assertEquals("v2.0", rows[0].latestVersion)
+        assertEquals(2, rows[0].latestVersionCode)
+    }
+
+    @Test
+    fun `foreign module without update information is not flagged`() {
+        val m = installed("bar", versionCode = 1)
+
+        val rows = buildRows(emptyList(), listOf(m))
+
+        assertEquals(1, rows.size)
+        assertNull(rows[0].externalUpdate)
+        assertFalse(rows[0].updateAvailable)
+    }
+
+    @Test
+    fun `repo module keeps feed priority over updateJson`() {
+        val mod = RepoModule(
+            id = "magisk-mod",
+            name = "Magic Module",
+            versionCode = 10,
+            versions = listOf(ModuleVersion(version = "v1.0", versionCode = 10)),
+        )
+        val installed = listOf(installed("magisk-mod", name = "Magic Module", versionCode = 1))
+        val external = ExternalUpdate("magisk-mod", "v3", 30, "https://example.com/magic.zip")
+
+        val rows = buildRows(listOf(mod), installed, mapOf("magisk-mod" to external))
+
+        assertEquals(1, rows.size)
+        assertTrue(rows[0].updateAvailable)
+        // The repo feed decides the target version.
+        assertEquals(10, rows[0].latestVersionCode)
     }
 }

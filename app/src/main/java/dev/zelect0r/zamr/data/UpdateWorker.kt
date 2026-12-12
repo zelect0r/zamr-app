@@ -65,13 +65,22 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
         val updates = ModuleUpdates.compute(installed, index.modules)
             .map { it.moduleId to it.latestVersionCode }
+            .toMutableList()
 
-        if (updates.isEmpty()) {
+        // Third-party (feed-foreign) modules: opt-in check via their own
+        // updateJson feed (not verified by the signed zamr index).
+        if (prefs.getBoolean(KEY_THIRD_PARTY_UPDATES, false)) {
+            val external = UpdateJsonChecker.check(installed.filter { it.updateJson.isNotBlank() })
+            external.values.forEach { ex -> updates += ex.moduleId to ex.versionCode }
+        }
+
+        val distinctUpdates = updates.distinct()
+        if (distinctUpdates.isEmpty()) {
             prefs.edit().putString(KEY_MODULE_NOTIFIED_SIG, "").apply()
             return
         }
 
-        val signature = updates.joinToString(",") { (id, code) -> "$id@$code" }
+        val signature = distinctUpdates.joinToString(",") { (id, code) -> "$id@$code" }
         if (prefs.getString(KEY_MODULE_NOTIFIED_SIG, null) == signature) return
 
         notifyModuleUpdates(updates.size)
@@ -172,6 +181,7 @@ class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         private const val PREFS_NAME = "zamr_prefs"
         private const val KEY_NOTIFIED_VERSION = "update_notified_version"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
+        private const val KEY_THIRD_PARTY_UPDATES = "third_party_updates"
         private const val KEY_UPDATE_CHECK_INTERVAL = "update_check_interval"
         private const val KEY_UPDATE_WIFI_ONLY = "update_wifi_only"
         private const val KEY_SCHEDULED_INTERVAL = "scheduled_check_interval"

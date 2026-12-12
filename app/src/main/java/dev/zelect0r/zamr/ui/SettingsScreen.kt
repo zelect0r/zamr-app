@@ -609,6 +609,29 @@ fun SettingsScreen(vm: MainViewModel) {
             )
         }
 
+        Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.settings_third_party_updates), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        stringResource(R.string.settings_third_party_updates_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = state.thirdPartyUpdatesEnabled,
+                    onCheckedChange = { vm.setThirdPartyUpdatesEnabled(it) },
+                    modifier = Modifier.semantics { contentDescription = appContext.getString(R.string.settings_third_party_updates) },
+                )
+            }
+            Text(
+                stringResource(R.string.settings_third_party_updates_warn),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+
         var intervalMenuOpen by remember { mutableStateOf(false) }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

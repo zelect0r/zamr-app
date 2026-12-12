@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerOff
@@ -120,6 +121,7 @@ import java.util.Date
 import java.util.Locale
 
 enum class MainTab(@StringRes val label: Int) {
+    HOME(R.string.tab_home),
     REPO(R.string.tab_repo),
     INSTALLED(R.string.tab_installed),
     UPDATES(R.string.tab_updates),
@@ -343,6 +345,7 @@ fun MainTabs(
                             icon = {
                                 Icon(
                                     imageVector = when (t) {
+                                        MainTab.HOME -> Icons.Default.Home
                                         MainTab.REPO -> Icons.Default.Download
                                         MainTab.INSTALLED -> Icons.Default.FolderOpen
                                         MainTab.UPDATES -> Icons.Default.SystemUpdate
@@ -352,6 +355,7 @@ fun MainTabs(
                                 )
                             },
                             label = { Text(when (t) {
+                                MainTab.HOME -> stringResource(R.string.tab_home)
                                 MainTab.REPO -> stringResource(R.string.tab_repo)
                                 MainTab.INSTALLED -> stringResource(R.string.tab_installed)
                                 MainTab.UPDATES -> stringResource(R.string.tab_updates)
@@ -468,6 +472,7 @@ fun MainTabs(
             HorizontalPager(state = pagerState) { page ->
                 val pageTab = MainTab.entries[page]
                 when (pageTab) {
+                    MainTab.HOME -> HomeScreen(info = state.homeInfo)
                     MainTab.REPO -> RepoList(
                         vm = vm,
                         rows = repoRows,

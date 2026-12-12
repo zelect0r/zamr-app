@@ -72,6 +72,7 @@ object InstalledModules {
                         sizeBytes = sizeKb * 1024L,
                         // Some module dirs carry bogus 1970s timestamps; hide those.
                         installedAt = if (installedAt > 946684800L) installedAt * 1000L else 0L,
+                        updateJson = map["updateJson"] ?: "",
                     )
                     current = null
                 }

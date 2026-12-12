@@ -58,6 +58,7 @@ class UiSmokeTest {
     fun allTabsAreVisibleAndSettingsOpens() {
         dismissWelcomeIfShown()
 
+        composeRule.onNodeWithContentDescription("Home", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithContentDescription("Repo", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithContentDescription("Installed", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithContentDescription("Updates", useUnmergedTree = true).assertExists()
@@ -67,6 +68,16 @@ class UiSmokeTest {
         composeRule.onNodeWithText("Module logs").assertExists()
         composeRule.onNodeWithText("Export list").assertExists()
         composeRule.onNodeWithText("Backup modules").assertExists()
+    }
+
+    @Test
+    fun homeTabShowsOverview() {
+        dismissWelcomeIfShown()
+
+        composeRule.onNodeWithContentDescription("Home", useUnmergedTree = true).performClick()
+        composeRule.onNodeWithText("Root access").assertExists()
+        composeRule.onNodeWithText("Storage").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Support me").performScrollTo().assertExists()
     }
 
     @Test

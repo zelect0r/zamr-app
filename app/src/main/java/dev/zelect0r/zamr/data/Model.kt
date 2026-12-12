@@ -92,6 +92,17 @@ data class InstalledModule(
     val sizeBytes: Long = 0L,
     val installedAt: Long = 0L,
     val foreign: Boolean = false,
+    /** Self-declared update feed URL (Magisk/KernelSU `updateJson` standard). */
+    val updateJson: String = "",
+)
+
+/** `updateJson` feed payload (standard Magisk/KernelSU module update format). */
+@Serializable
+data class UpdateJson(
+    val version: String? = null,
+    val versionCode: Int? = null,
+    val zipUrl: String? = null,
+    val changelog: String? = null,
 )
 
 enum class RootManager { MAGISK, KERNELSU, APATCH, UNKNOWN }

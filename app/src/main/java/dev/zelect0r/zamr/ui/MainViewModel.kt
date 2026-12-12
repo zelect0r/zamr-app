@@ -3,6 +3,8 @@ package dev.zelect0r.zamr.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Environment
+import android.os.StatFs
 import android.util.Log
 import android.widget.Toast
 import android.net.Uri
@@ -15,7 +17,9 @@ import dev.zelect0r.zamr.data.ApkVerifier
 import dev.zelect0r.zamr.data.AppRelease
 import dev.zelect0r.zamr.data.AppUpdateChecker
 import dev.zelect0r.zamr.data.Hashes
+import dev.zelect0r.zamr.data.HomeInfo
 import dev.zelect0r.zamr.data.InteractiveSession
+import dev.zelect0r.zamr.data.ExternalUpdate
 import dev.zelect0r.zamr.data.InstalledModule
 import dev.zelect0r.zamr.data.InstalledModules
 import dev.zelect0r.zamr.data.LogSource
@@ -24,6 +28,7 @@ import dev.zelect0r.zamr.data.ModuleLogs
 import dev.zelect0r.zamr.data.ModuleService
 import dev.zelect0r.zamr.data.OpResult
 import dev.zelect0r.zamr.data.RepoApi
+import dev.zelect0r.zamr.data.UpdateJsonChecker
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import dev.zelect0r.zamr.R
@@ -32,6 +37,7 @@ import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.RootStatus
 import dev.zelect0r.zamr.data.CertPinner
+import dev.zelect0r.zamr.data.CompatibilityReport
 import dev.zelect0r.zamr.data.DownloadRanges
 import dev.zelect0r.zamr.data.SafeModeGuard
 import dev.zelect0r.zamr.data.ZamrWidgetProvider
@@ -86,6 +92,7 @@ internal fun normalizeModuleName(s: String): String =
 internal fun buildRows(
     repoModules: List<RepoModule>,
     installed: List<InstalledModule>,
+    externalUpdates: Map<String, ExternalUpdate> = emptyMap(),
 ): List<ModuleRow> {
     val usedRepoIds = mutableSetOf<String>()
     val usedInstalledIds = mutableSetOf<String>()
@@ -130,7 +137,7 @@ internal fun buildRows(
 
     val rows = repoModules.map { ModuleRow(it, paired[it.id]) }.toMutableList()
     for (m in installed) {
-        if (m.id !in usedInstalledIds) rows += ModuleRow(null, m)
+        if (m.id !in usedInstalledIds) rows += ModuleRow(null, m, externalUpdates[m.id])
     }
     return rows.sortedBy { it.name.lowercase() }
 }
@@ -140,6 +147,7 @@ internal fun buildRows(
 data class ModuleRow(
     val repo: RepoModule?,
     val installed: InstalledModule?,
+    val externalUpdate: ExternalUpdate? = null,
 ) {
     val id: String get() = repo?.id ?: installed!!.id
     val deviceId: String get() = installed?.id ?: repo?.id ?: ""
@@ -151,8 +159,10 @@ data class ModuleRow(
     val hasWebUi: Boolean get() = installed?.hasWebUi == true
     val hasAction: Boolean get() = installed?.hasAction == true || repo?.features?.action == true
     val installedVersion: String get() = installed?.version ?: ""
-    val latestVersion: String get() = repo?.let(ModuleCompatibility::newestVersion)?.version ?: ""
-    val latestVersionCode: Int get() = repo?.let(ModuleCompatibility::newestVersion)?.versionCode ?: 0
+    val latestVersion: String
+        get() = repo?.let(ModuleCompatibility::newestVersion)?.version ?: externalUpdate?.version.orEmpty()
+    val latestVersionCode: Int
+        get() = repo?.let(ModuleCompatibility::newestVersion)?.versionCode ?: externalUpdate?.versionCode ?: 0
     val installedSizeBytes: Long get() = installed?.sizeBytes ?: 0L
     val installedAt: Long get() = installed?.installedAt ?: 0L
     val repoSizeBytes: Long get() = repo?.size ?: repo?.let(ModuleCompatibility::newestVersion)?.size ?: 0L
@@ -162,9 +172,13 @@ data class ModuleRow(
             .distinct()
     val updateAvailable: Boolean
         get() {
-            if (!isInstalled || repo == null) return false
-            val latest = ModuleCompatibility.newestVersion(repo) ?: return false
-            return ModuleCompatibility.isOutdated(installed!!, latest)
+            if (!isInstalled) return false
+            if (repo != null) {
+                val latest = ModuleCompatibility.newestVersion(repo) ?: return false
+                return ModuleCompatibility.isOutdated(installed!!, latest)
+            }
+            val external = externalUpdate ?: return false
+            return UpdateJsonChecker.isOutdated(installed!!, external)
         }
 }
 
@@ -177,6 +191,7 @@ data class PendingInstall(
 
 data class UiState(
     val rootStatus: RootStatus? = null,
+    val homeInfo: HomeInfo = HomeInfo(),
     val loadingRepo: Boolean = false,
     val repoModules: List<RepoModule> = emptyList(),
     val installed: List<InstalledModule> = emptyList(),
@@ -194,7 +209,7 @@ data class UiState(
     val terminalStatus: TerminalStatus? = null,
     val terminalRebootNeeded: Boolean = false,
     val terminalInteractive: Boolean = false,
-    val selectedTab: MainTab = MainTab.REPO,
+    val selectedTab: MainTab = MainTab.HOME,
     val webUiUrl: String? = null,
     // In-app updater
     val updateChecking: Boolean = false,
@@ -206,6 +221,10 @@ data class UiState(
     val updateDownloadedSha256: String? = null,
     // Background module-update notifications (Settings toggle)
     val moduleUpdateNotifications: Boolean = true,
+    // Third-party (feed-foreign) module update checks via updateJson (Settings toggle)
+    val thirdPartyUpdatesEnabled: Boolean = false,
+    // Detected updates of feed-foreign modules (moduleId -> update)
+    val externalUpdates: Map<String, ExternalUpdate> = emptyMap(),
     // Background update check interval in hours (Settings dropdown)
     val updateCheckIntervalHours: Long = 6L,
     // Background update checks only on unmetered (Wi-Fi) networks (Settings toggle)
@@ -240,7 +259,7 @@ data class UiState(
     val loadingLogs: Boolean = false,
 ) {
     val rows: List<ModuleRow>
-        get() = buildRows(repoModules, installed)
+        get() = buildRows(repoModules, installed, externalUpdates)
 }
 
 class MainViewModel : ViewModel() {
@@ -290,6 +309,10 @@ class MainViewModel : ViewModel() {
             val savedModuleNotifs = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true)
             if (savedModuleNotifs != _state.value.moduleUpdateNotifications) {
                 _state.value = _state.value.copy(moduleUpdateNotifications = savedModuleNotifs)
+            }
+            val savedThirdParty = prefs.getBoolean(KEY_THIRD_PARTY_UPDATES, false)
+            if (savedThirdParty != _state.value.thirdPartyUpdatesEnabled) {
+                _state.value = _state.value.copy(thirdPartyUpdatesEnabled = savedThirdParty)
             }
             val savedIntervalHours = prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L)
             if (savedIntervalHours != _state.value.updateCheckIntervalHours) {
@@ -346,6 +369,18 @@ class MainViewModel : ViewModel() {
             ?.edit()?.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, enabled)?.apply()
         if (_state.value.moduleUpdateNotifications != enabled) {
             _state.value = _state.value.copy(moduleUpdateNotifications = enabled)
+        }
+    }
+
+    /** Toggles update checks for third-party modules (their own updateJson feed). */
+    fun setThirdPartyUpdatesEnabled(enabled: Boolean) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean(KEY_THIRD_PARTY_UPDATES, enabled)?.apply()
+        if (_state.value.thirdPartyUpdatesEnabled != enabled) {
+            _state.value = _state.value.copy(
+                thirdPartyUpdatesEnabled = enabled,
+                externalUpdates = if (enabled) _state.value.externalUpdates else emptyMap(),
+            )
         }
     }
 
@@ -478,6 +513,8 @@ class MainViewModel : ViewModel() {
                 }
             }
                 _state.value = _state.value.copy(loadingRepo = false)
+            checkExternalUpdates()
+            refreshHomeInfo()
             }
         } finally {
             // Never leave the refresh flag set, even if an operation throws.
@@ -488,7 +525,87 @@ class MainViewModel : ViewModel() {
     private suspend fun loadInstalled() {
         val installed = withContext(Dispatchers.IO) { InstalledModules.list() }
         _state.value = _state.value.copy(installed = installed)
+        refreshHomeInfo()
         refreshWidgets()
+    }
+
+    /**
+     * Fetches the updateJson feeds of feed-foreign installed modules (when the
+     * Settings toggle is on). Results land in [UiState.externalUpdates]; per-
+     * module failures are silent (no feed, unreachable, or invalid payload).
+     */
+    private suspend fun checkExternalUpdates() {
+        val updates = if (!_state.value.thirdPartyUpdatesEnabled) {
+            emptyMap()
+        } else {
+            val candidates = _state.value.installed.filter { it.updateJson.isNotBlank() }
+            if (candidates.isEmpty()) {
+                emptyMap()
+            } else {
+                withContext(Dispatchers.IO) { UpdateJsonChecker.check(candidates) }
+            }
+        }
+        _state.value = _state.value.copy(externalUpdates = updates)
+    }
+
+    /**
+     * Collects the device/system information shown on the Home tab: kernel
+     * version and SELinux state via su, fingerprint/architecture from Build,
+     * storage usage via StorageStatsManager + StatFs, and the cumulative
+     * module-update counter from prefs.
+     */
+    private suspend fun refreshHomeInfo() {
+        val st = _state.value
+        val info = withContext(Dispatchers.IO) {
+            val ctx = appContext
+            var appBytes = 0L
+            var totalBytes = 0L
+            if (ctx != null) {
+                try {
+                    val ai = ctx.packageManager.getApplicationInfo(ctx.packageName, 0)
+                    appBytes = File(ai.sourceDir).length()
+                } catch (_: Throwable) {
+                    // PackageManager may fail on some devices; appBytes stays 0.
+                }
+                try {
+                    totalBytes = StatFs(Environment.getDataDirectory().absolutePath).totalBytes
+                } catch (_: Throwable) {
+                    // Ignore; the storage bar is simply hidden when total is 0.
+                }
+            }
+            val selinuxRes = Su.exec("getenforce", timeoutSeconds = 10)
+            val selinux = (selinuxRes as? OpResult.Success)?.value?.trim().orEmpty()
+            val kernelRes = Su.exec("uname -r", timeoutSeconds = 10)
+            val kernel = (kernelRes as? OpResult.Success)?.value?.trim().orEmpty()
+                .ifBlank { System.getProperty("os.version").orEmpty() }
+            val updateCount = ctx?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                ?.getLong(KEY_MODULE_UPDATE_COUNT, 0L) ?: 0L
+            HomeInfo(
+                rootAvailable = st.rootStatus?.available == true,
+                rootManager = st.rootStatus?.manager ?: RootManager.UNKNOWN,
+                rootVersion = st.rootStatus?.managerVersion,
+                kernelVersion = kernel,
+                fingerprint = Build.FINGERPRINT,
+                architecture = Build.SUPPORTED_ABIS.firstOrNull().orEmpty(),
+                selinux = selinux.ifBlank { str(R.string.home_unknown) },
+                installedCount = st.installed.size,
+                updateCount = updateCount,
+                activeCount = st.installed.count { it.enabled },
+                disabledCount = st.installed.count { !it.enabled },
+                modulesBytes = st.installed.sumOf { it.sizeBytes },
+                appBytes = appBytes,
+                totalBytes = totalBytes,
+            )
+        }
+        _state.value = _state.value.copy(homeInfo = info)
+    }
+
+    /** Increments the cumulative module-update counter (persisted). */
+    private fun bumpUpdateCount() {
+        val ctx = appContext ?: return
+        val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val count = prefs.getLong(KEY_MODULE_UPDATE_COUNT, 0L) + 1L
+        prefs.edit().putLong(KEY_MODULE_UPDATE_COUNT, count).apply()
     }
 
     private suspend fun fetchRepo() {
@@ -642,17 +759,31 @@ class MainViewModel : ViewModel() {
     }
 
     /** Installs (or updates) a repo module, showing progress on the module card. */
-    /** Installs every outdated module with a newer feed version. */
+    /** Installs every outdated module with a newer feed or updateJson version. */
     fun autoUpdateAll() {
         viewModelScope.launch {
             loadInstalled()
             fetchRepo()
-            val byId = _state.value.installed.associateBy { it.id }
-            val ids = _state.value.repoModules.mapNotNull { module ->
-                val installedModule = byId[module.id] ?: return@mapNotNull null
-                val latest = ModuleCompatibility.newestVersion(module) ?: return@mapNotNull null
-                if (ModuleCompatibility.isOutdated(installedModule, latest)) module.id else null
-            }
+            checkExternalUpdates()
+            val s = _state.value
+            val byId = s.installed.associateBy { it.id }
+            val ids = buildList {
+                addAll(
+                    s.repoModules.mapNotNull { module ->
+                        val installedModule = byId[module.id] ?: return@mapNotNull null
+                        val latest = ModuleCompatibility.newestVersion(module) ?: return@mapNotNull null
+                        if (ModuleCompatibility.isOutdated(installedModule, latest)) module.id else null
+                    },
+                )
+                if (s.thirdPartyUpdatesEnabled) {
+                    addAll(
+                        s.externalUpdates.keys.filter { id ->
+                            val m = byId[id] ?: return@filter false
+                            UpdateJsonChecker.isOutdated(m, s.externalUpdates.getValue(id))
+                        },
+                    )
+                }
+            }.distinct()
             if (ids.isEmpty()) {
                 _state.value = _state.value.copy(snackbar = str(R.string.updates_up_to_date))
             } else {
@@ -727,18 +858,29 @@ class MainViewModel : ViewModel() {
 
     /** Downloads + installs one module; returns an error message or null on success. */
     private suspend fun installOne(moduleId: String): String? {
-        val module = _state.value.repoModules.firstOrNull { it.id == moduleId }
-            ?: return "module not found"
-        val version = ModuleCompatibility.newestVersion(module) ?: return "no downloadable version"
-        val url = version.zipUrl ?: return "no ZIP URL"
-        if (moduleId in _state.value.installingModules) return "already installing"
+        val state = _state.value
+        val wasUpdate = state.installed.any { it.id == moduleId }
+        val module = state.repoModules.firstOrNull { it.id == moduleId }
+        val external = if (module == null) state.externalUpdates[moduleId] else null
+        if (module == null && external == null) return "module not found"
+        val version = if (module != null) {
+            ModuleCompatibility.newestVersion(module) ?: return "no downloadable version"
+        } else {
+            null
+        }
+        val url = if (module != null) {
+            version!!.zipUrl ?: return "no ZIP URL"
+        } else {
+            external!!.zipUrl.takeIf { it.isNotBlank() } ?: return "no ZIP URL"
+        }
+        if (moduleId in state.installingModules) return "already installing"
         setModuleProgress(moduleId, 0f, installing = true)
         val dl = download(url, "install_$moduleId.zip") { p -> setModuleProgress(moduleId, p, installing = true) }
         return when (dl) {
             is OpResult.Success -> {
                 setModuleProgress(moduleId, 1f, installing = true)
                 val zip = dl.value
-                val expectedSha = version.sha256
+                val expectedSha = version?.sha256
                 val shaOk = if (expectedSha != null) {
                     withContext(Dispatchers.IO) { Hashes.matches(zip, expectedSha) }
                 } else {
@@ -750,17 +892,24 @@ class MainViewModel : ViewModel() {
                     return "SHA-256 verification failed for $moduleId."
                 }
                 // Hashing and ZIP inspection can take a long time for large
-                // modules; keep them off the main thread to avoid ANRs.
-                val report = withContext(Dispatchers.IO) {
-                    ModuleCompatibility.check(
-                        module = module,
-                        zipInfo = ModuleCompatibility.inspectZip(zip),
-                        sdkInt = Build.VERSION.SDK_INT,
-                        abis = Build.SUPPORTED_ABIS.toList(),
-                        installedIds = _state.value.installed.map { it.id }.toSet(),
-                        manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN,
-                        managerVersion = _state.value.rootStatus?.managerVersion,
-                    )
+                // modules; keep them off the main thread to avoid ANRs. For
+                // third-party modules there is no repo metadata to check against,
+                // so only the ZIP-level checks would apply; we skip them (the
+                // feed is unverified anyway).
+                val report = if (module != null) {
+                    withContext(Dispatchers.IO) {
+                        ModuleCompatibility.check(
+                            module = module,
+                            zipInfo = ModuleCompatibility.inspectZip(zip),
+                            sdkInt = Build.VERSION.SDK_INT,
+                            abis = Build.SUPPORTED_ABIS.toList(),
+                            installedIds = _state.value.installed.map { it.id }.toSet(),
+                            manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN,
+                            managerVersion = _state.value.rootStatus?.managerVersion,
+                        )
+                    }
+                } else {
+                    CompatibilityReport()
                 }
                 if (!report.ok) {
                     zip.delete()
@@ -818,6 +967,7 @@ class MainViewModel : ViewModel() {
                     """.trimIndent()
                 }
                 runInteractive(installCmd) { ok ->
+                    if (ok && wasUpdate) bumpUpdateCount()
                     loadInstalled()
                     setModuleProgress(moduleId, null, installing = false)
                     if (ok) {
@@ -1272,6 +1422,7 @@ class MainViewModel : ViewModel() {
                     .put("dynamicColor", prefs.getBoolean(KEY_DYNAMIC_COLOR, false))
                     .put("language", prefs.getString(KEY_LANGUAGE, null) ?: "system")
                     .put("moduleUpdateNotifications", prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true))
+                    .put("thirdPartyUpdatesEnabled", prefs.getBoolean(KEY_THIRD_PARTY_UPDATES, false))
                     .put("updateCheckIntervalHours", prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L))
                     .put("wifiOnlyBackgroundChecks", prefs.getBoolean(KEY_UPDATE_WIFI_ONLY, true))
                     .put("widgetAccentBackground", prefs.getBoolean(KEY_WIDGET_ACCENT, false))
@@ -1314,6 +1465,7 @@ class MainViewModel : ViewModel() {
                 if (obj.has("dynamicColor")) editor.putBoolean(KEY_DYNAMIC_COLOR, obj.optBoolean("dynamicColor"))
                 obj.optString("language").takeIf { it.isNotBlank() }?.let { editor.putString(KEY_LANGUAGE, it) }
                 if (obj.has("moduleUpdateNotifications")) editor.putBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, obj.optBoolean("moduleUpdateNotifications"))
+                if (obj.has("thirdPartyUpdatesEnabled")) editor.putBoolean(KEY_THIRD_PARTY_UPDATES, obj.optBoolean("thirdPartyUpdatesEnabled"))
                 if (obj.has("updateCheckIntervalHours")) editor.putLong(KEY_UPDATE_CHECK_INTERVAL, obj.optLong("updateCheckIntervalHours", 6L))
                 if (obj.has("wifiOnlyBackgroundChecks")) editor.putBoolean(KEY_UPDATE_WIFI_ONLY, obj.optBoolean("wifiOnlyBackgroundChecks"))
                 if (obj.has("widgetAccentBackground")) editor.putBoolean(KEY_WIDGET_ACCENT, obj.optBoolean("widgetAccentBackground"))
@@ -1330,6 +1482,7 @@ class MainViewModel : ViewModel() {
                     dynamicColor = prefs.getBoolean(KEY_DYNAMIC_COLOR, false),
                     language = prefs.getString(KEY_LANGUAGE, null) ?: "system",
                     moduleUpdateNotifications = prefs.getBoolean(KEY_MODULE_UPDATE_NOTIFICATIONS, true),
+                    thirdPartyUpdatesEnabled = prefs.getBoolean(KEY_THIRD_PARTY_UPDATES, false),
                     updateCheckIntervalHours = prefs.getLong(KEY_UPDATE_CHECK_INTERVAL, 6L),
                     wifiOnlyBackgroundChecks = prefs.getBoolean(KEY_UPDATE_WIFI_ONLY, true),
                     widgetAccentBackground = prefs.getBoolean(KEY_WIDGET_ACCENT, false),
@@ -1886,6 +2039,8 @@ class MainViewModel : ViewModel() {
         private const val KEY_UPDATE_CHECK_INTERVAL = "update_check_interval"
         private const val KEY_UPDATE_WIFI_ONLY = "update_wifi_only"
         private const val KEY_MODULE_UPDATE_NOTIFICATIONS = "module_update_notifications"
+        private const val KEY_THIRD_PARTY_UPDATES = "third_party_updates"
+        private const val KEY_MODULE_UPDATE_COUNT = "module_update_count"
         private const val KEY_WIDGET_ACCENT = "widget_accent_background"
         private const val KEY_RECENT_MODULES = "recent_modules"
         private const val KEY_RECENT_MODULES_ENABLED = "recent_modules_enabled"
