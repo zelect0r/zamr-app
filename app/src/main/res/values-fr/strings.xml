@@ -87,6 +87,7 @@
     <string name="logs_empty">Aucun journal trouvé.\nLes journaux Magisk, KernelSU/APatch et modules apparaissent ici.</string>
     <string name="logs_no_matching_lines">Aucune ligne correspondante.</string>
     <string name="logs_save_failed">Impossible d\'enregistrer le journal : %1$s</string>
+    <string name="logs_saved">Journal enregistré dans le fichier.</string>
     <string name="logs_share_no_app">Aucune application disponible pour partager le journal.</string>
     <string name="logs_share_cd">Partager le journal</string>
     <string name="logs_save_cd">Enregistrer le journal</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Échec</string>
     <string name="term_no_module_prop">Aucun module.prop valide trouvé dans le ZIP.</string>
     <string name="term_module_id_line">Module : %1$s (id : %2$s)</string>
+    <string name="term_verifying_sha">Vérification SHA-256…</string>
+    <string name="term_sha_failed">Échec de la vérification SHA-256.</string>
+    <string name="term_verifying_compat">Vérification de la compatibilité…</string>
+    <string name="term_third_party_skip_verify">Ne provient pas du dépôt configuré — vérification ignorée.</string>
     <string name="zip_body_text">Sélectionnez un fichier ZIP de module Magisk/KernelSU/APatch. Le module sera installé via /data/adb/modules_update — un redémarrage est requis ensuite.</string>
     <string name="upd_available_text">ZAMR %1$s est disponible. Vous avez v%2$s.</string>
     <string name="upd_download_size">Taille du téléchargement : %1$s</string>

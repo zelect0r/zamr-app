@@ -87,6 +87,7 @@
     <string name="logs_empty">لم يتم العثور على سجلات.\nتظهر هنا سجلات Magisk و KernelSU/APatch وسجلات الوحدات.</string>
     <string name="logs_no_matching_lines">لا توجد أسطر مطابقة.</string>
     <string name="logs_save_failed">تعذر حفظ السجل: %1$s</string>
+    <string name="logs_saved">تم حفظ السجل في الملف.</string>
     <string name="logs_share_no_app">لا يتوفر تطبيق لمشاركة السجل.</string>
     <string name="logs_share_cd">مشاركة السجل</string>
     <string name="logs_save_cd">حفظ السجل</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">فشل</string>
     <string name="term_no_module_prop">لم يتم العثور على module.prop صالح في ZIP.</string>
     <string name="term_module_id_line">الوحدة: %1$s (المعرف: %2$s)</string>
+    <string name="term_verifying_sha">جارٍ التحقق من SHA-256…</string>
+    <string name="term_sha_failed">فشل التحقق من SHA-256.</string>
+    <string name="term_verifying_compat">جارٍ التحقق من التوافق…</string>
+    <string name="term_third_party_skip_verify">ليس من المستودع المُعد — تم تخطي التحقق.</string>
     <string name="zip_body_text">اختر ملف ZIP لوحدة Magisk/KernelSU/APatch. ستتم تثبيت الوحدة عبر /data/adb/modules_update – يلزم إعادة التشغيل بعد ذلك.</string>
     <string name="upd_available_text">ZAMR %1$s متاح. لديك v%2$s.</string>
     <string name="upd_download_size">حجم التنزيل: %1$s</string>

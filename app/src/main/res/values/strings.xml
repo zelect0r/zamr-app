@@ -330,4 +330,9 @@
     <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string>
+    <string name="term_verifying_sha">Verifying SHA-256…</string>
+    <string name="term_sha_failed">SHA-256 verification failed.</string>
+    <string name="term_verifying_compat">Checking compatibility…</string>
+    <string name="term_third_party_skip_verify">Not from the configured repository — skipping verification.</string>
+    <string name="logs_saved">Log saved to file.</string>
 </resources>

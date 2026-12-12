@@ -87,6 +87,7 @@
     <string name="logs_empty">로그를 찾을 수 없습니다.\nMagisk, KernelSU/APatch 및 모듈 로그가 여기에 표시됩니다.</string>
     <string name="logs_no_matching_lines">일치하는 줄이 없습니다.</string>
     <string name="logs_save_failed">로그를 저장할 수 없습니다: %1$s</string>
+    <string name="logs_saved">로그를 파일에 저장했습니다.</string>
     <string name="logs_share_no_app">로그를 공유할 앱이 없습니다.</string>
     <string name="logs_share_cd">로그 공유</string>
     <string name="logs_save_cd">로그 저장</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">실패</string>
     <string name="term_no_module_prop">ZIP에서 유효한 module.prop를 찾을 수 없습니다.</string>
     <string name="term_module_id_line">모듈: %1$s (ID: %2$s)</string>
+    <string name="term_verifying_sha">SHA-256 확인 중…</string>
+    <string name="term_sha_failed">SHA-256 확인에 실패했습니다.</string>
+    <string name="term_verifying_compat">호환성 확인 중…</string>
+    <string name="term_third_party_skip_verify">구성된 저장소 출처가 아니므로 확인을 건너뜁니다.</string>
     <string name="zip_body_text">Magisk/KernelSU/APatch 모듈 ZIP 파일을 선택하세요. 모듈은 /data/adb/modules_update 를 통해 설치됩니다 – 이후 재부팅이 필요합니다.</string>
     <string name="upd_available_text">ZAMR %1$s 사용할 수 있습니다. 현재 버전은 v%2$s 입니다.</string>
     <string name="upd_download_size">다운로드 크기: %1$s</string>

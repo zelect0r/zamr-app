@@ -87,6 +87,7 @@
     <string name="logs_empty">未找到日志。\nMagisk、KernelSU/APatch 和模块日志会显示在这里。</string>
     <string name="logs_no_matching_lines">没有匹配的行。</string>
     <string name="logs_save_failed">无法保存日志：%1$s</string>
+    <string name="logs_saved">日志已保存到文件。</string>
     <string name="logs_share_no_app">没有可用于分享日志的应用。</string>
     <string name="logs_share_cd">分享日志</string>
     <string name="logs_save_cd">保存日志</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">失败</string>
     <string name="term_no_module_prop">在 ZIP 中未找到有效的 module.prop。</string>
     <string name="term_module_id_line">模块：%1$s（ID：%2$s）</string>
+    <string name="term_verifying_sha">正在验证 SHA-256…</string>
+    <string name="term_sha_failed">SHA-256 验证失败。</string>
+    <string name="term_verifying_compat">正在检查兼容性…</string>
+    <string name="term_third_party_skip_verify">不是来自配置的仓库 — 已跳过验证。</string>
     <string name="zip_body_text">选择一个 Magisk/KernelSU/APatch 模块 ZIP 文件。该模块将通过 /data/adb/modules_update 安装 – 之后需要重启。</string>
     <string name="upd_available_text">ZAMR %1$s 可用。您当前为 v%2$s。</string>
     <string name="upd_download_size">下载大小：%1$s</string>

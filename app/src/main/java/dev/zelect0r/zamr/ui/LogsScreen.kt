@@ -57,6 +57,9 @@ import androidx.compose.ui.unit.sp
 import dev.zelect0r.zamr.data.LogLevel
 import dev.zelect0r.zamr.data.LogSource
 import dev.zelect0r.zamr.data.logLevelOf
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** Viewer for Magisk/KernelSU/APatch and module logs. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -114,6 +117,8 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                 context.contentResolver.openOutputStream(it)?.use { out ->
                     out.write(displayedText.toByteArray())
                 }
+            }.onSuccess {
+                vm.toast(context.getString(R.string.logs_saved))
             }.onFailure { e -> vm.toast(context.getString(R.string.logs_save_failed, e.message)) }
         }
     }
@@ -143,7 +148,8 @@ fun LogsScreen(vm: MainViewModel, onBack: () -> Unit) {
                     }
                     IconButton(
                         onClick = {
-                            saveLauncher.launch("zamr-log-${state.selectedLog?.name ?: "module"}.txt")
+                            val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.getDefault()).format(Date())
+                            saveLauncher.launch("zamr-log-$stamp-${state.selectedLog?.name ?: "module"}.txt")
                         },
                         enabled = filteredLines.isNotEmpty(),
                     ) {

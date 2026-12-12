@@ -87,6 +87,7 @@
     <string name="logs_empty">Tidak ada log ditemukan.\nLog Magisk, KernelSU/APatch, dan modul muncul di sini.</string>
     <string name="logs_no_matching_lines">Tidak ada baris yang cocok.</string>
     <string name="logs_save_failed">Tidak dapat menyimpan log: %1$s</string>
+    <string name="logs_saved">Log disimpan ke file.</string>
     <string name="logs_share_no_app">Tidak ada aplikasi untuk membagikan log.</string>
     <string name="logs_share_cd">Bagikan log</string>
     <string name="logs_save_cd">Simpan log</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Gagal</string>
     <string name="term_no_module_prop">Tidak ada module.prop valid yang ditemukan di ZIP.</string>
     <string name="term_module_id_line">Modul: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">Memverifikasi SHA-256…</string>
+    <string name="term_sha_failed">Verifikasi SHA-256 gagal.</string>
+    <string name="term_verifying_compat">Memeriksa kompatibilitas…</string>
+    <string name="term_third_party_skip_verify">Bukan dari repositori yang dikonfigurasi — verifikasi dilewati.</string>
     <string name="zip_body_text">Pilih berkas ZIP modul Magisk/KernelSU/APatch. Modul akan dipasang melalui /data/adb/modules_update – setelah itu diperlukan mulai ulang.</string>
     <string name="upd_available_text">ZAMR %1$s tersedia. Anda memiliki v%2$s.</string>
     <string name="upd_download_size">Ukuran unduhan: %1$s</string>

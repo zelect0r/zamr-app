@@ -87,6 +87,7 @@
     <string name="logs_empty">Geen logboeken gevonden.\nMagisk-, KernelSU/APatch- en module-logboeken verschijnen hier.</string>
     <string name="logs_no_matching_lines">Geen overeenkomende regels.</string>
     <string name="logs_save_failed">Log kon niet worden opgeslagen: %1$s</string>
+    <string name="logs_saved">Logboek opgeslagen in bestand.</string>
     <string name="logs_share_no_app">Geen app beschikbaar om het log te delen.</string>
     <string name="logs_share_cd">Log delen</string>
     <string name="logs_save_cd">Log opslaan</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Mislukt</string>
     <string name="term_no_module_prop">Geen geldig module.prop gevonden in de ZIP.</string>
     <string name="term_module_id_line">Module: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">SHA-256 controleren…</string>
+    <string name="term_sha_failed">SHA-256-controle mislukt.</string>
+    <string name="term_verifying_compat">Compatibiliteit controleren…</string>
+    <string name="term_third_party_skip_verify">Niet uit de geconfigureerde repository — controle overgeslagen.</string>
     <string name="zip_body_text">Selecteer een Magisk/KernelSU/APatch-module-ZIP-bestand. De module wordt geïnstalleerd via /data/adb/modules_update – daarna is een herstart vereist.</string>
     <string name="upd_available_text">ZAMR %1$s is beschikbaar. Je hebt v%2$s.</string>
     <string name="upd_download_size">Downloadgrootte: %1$s</string>

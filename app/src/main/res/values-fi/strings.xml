@@ -87,6 +87,7 @@
     <string name="logs_empty">Lokeja ei löytynyt.\nMagisk-, KernelSU/APatch- ja moduulilokit näkyvät täällä.</string>
     <string name="logs_no_matching_lines">Ei vastaavia rivejä.</string>
     <string name="logs_save_failed">Lokia ei voitu tallentaa: %1$s</string>
+    <string name="logs_saved">Loki tallennettu tiedostoon.</string>
     <string name="logs_share_no_app">Lokin jakamiseen ei ole sovellusta.</string>
     <string name="logs_share_cd">Jaa loki</string>
     <string name="logs_save_cd">Tallenna loki</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Epäonnistui</string>
     <string name="term_no_module_prop">ZIP-tiedostosta ei löytynyt kelvollista module.prop-tiedostoa.</string>
     <string name="term_module_id_line">Moduuli: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">Tarkistetaan SHA-256…</string>
+    <string name="term_sha_failed">SHA-256-tarkistus epäonnistui.</string>
+    <string name="term_verifying_compat">Tarkistetaan yhteensopivuutta…</string>
+    <string name="term_third_party_skip_verify">Ei määritetystä säilöstä — tarkistus ohitettiin.</string>
     <string name="zip_body_text">Valitse Magisk/KernelSU/APatch-moduuli-ZIP-tiedosto. Moduuli asennetaan polun /data/adb/modules_update kautta – uudelleenkäynnistys vaaditaan sen jälkeen.</string>
     <string name="upd_available_text">ZAMR %1$s on saatavilla. Sinulla on v%2$s.</string>
     <string name="upd_download_size">Latauksen koko: %1$s</string>

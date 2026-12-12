@@ -87,6 +87,7 @@
     <string name="logs_empty">Günlük bulunamadı.\nMagisk, KernelSU/APatch ve modül günlükleri burada görünür.</string>
     <string name="logs_no_matching_lines">Eşleşen satır yok.</string>
     <string name="logs_save_failed">Günlük kaydedilemedi: %1$s</string>
+    <string name="logs_saved">Günlük dosyaya kaydedildi.</string>
     <string name="logs_share_no_app">Günlüğü paylaşacak bir uygulama yok.</string>
     <string name="logs_share_cd">Günlüğü paylaş</string>
     <string name="logs_save_cd">Günlüğü kaydet</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Başarısız</string>
     <string name="term_no_module_prop">ZIP\'ta geçerli module.prop bulunamadı.</string>
     <string name="term_module_id_line">Modül: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">SHA-256 doğrulanıyor…</string>
+    <string name="term_sha_failed">SHA-256 doğrulaması başarısız.</string>
+    <string name="term_verifying_compat">Uyumluluk kontrol ediliyor…</string>
+    <string name="term_third_party_skip_verify">Yapılandırılmış depodan değil — doğrulama atlandı.</string>
     <string name="zip_body_text">Bir Magisk/KernelSU/APatch modül ZIP dosyası seçin. Modül /data/adb/modules_update üzerinden kurulacak – sonrasında yeniden başlatma gerekli.</string>
     <string name="upd_available_text">ZAMR %1$s mevcut. Sürümünüz: v%2$s.</string>
     <string name="upd_download_size">İndirme boyutu: %1$s</string>

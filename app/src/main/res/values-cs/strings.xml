@@ -87,6 +87,7 @@
     <string name="logs_empty">Nebyly nalezeny žádné protokoly.\nZde se zobrazí protokoly Magisk, KernelSU/APatch a modulů.</string>
     <string name="logs_no_matching_lines">Žádné odpovídající řádky.</string>
     <string name="logs_save_failed">Nepodařilo se uložit protokol: %1$s</string>
+    <string name="logs_saved">Protokol uložen do souboru.</string>
     <string name="logs_share_no_app">Není k dispozici žádná aplikace pro sdílení protokolu.</string>
     <string name="logs_share_cd">Sdílet protokol</string>
     <string name="logs_save_cd">Uložit protokol</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Selhání</string>
     <string name="term_no_module_prop">V ZIP nebyl nalezen platný soubor module.prop.</string>
     <string name="term_module_id_line">Modul: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">Ověřuji SHA-256…</string>
+    <string name="term_sha_failed">Ověření SHA-256 selhalo.</string>
+    <string name="term_verifying_compat">Kontrola kompatibility…</string>
+    <string name="term_third_party_skip_verify">Není z nakonfigurovaného úložiště — ověření přeskočeno.</string>
     <string name="zip_body_text">Vyberte soubor ZIP modulu Magisk/KernelSU/APatch. Modul bude nainstalován přes /data/adb/modules_update – poté je vyžadován restart.</string>
     <string name="upd_available_text">Je dostupná verze ZAMR %1$s. Máte v%2$s.</string>
     <string name="upd_download_size">Velikost stažení: %1$s</string>

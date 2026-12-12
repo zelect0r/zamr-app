@@ -87,6 +87,7 @@
     <string name="logs_empty">Δεν βρέθηκαν αρχεία καταγραφής.\nΤα αρχεία καταγραφής Magisk, KernelSU/APatch και μονάδων εμφανίζονται εδώ.</string>
     <string name="logs_no_matching_lines">Δεν υπάρχουν αντίστοιχες γραμμές.</string>
     <string name="logs_save_failed">Δεν ήταν δυνατή η αποθήκευση του αρχείου καταγραφής: %1$s</string>
+    <string name="logs_saved">Το αρχείο καταγραφής αποθηκεύτηκε.</string>
     <string name="logs_share_no_app">Δεν υπάρχει διαθέσιμη εφαρμογή για κοινή χρήση του αρχείου καταγραφής.</string>
     <string name="logs_share_cd">Κοινή χρήση αρχείου καταγραφής</string>
     <string name="logs_save_cd">Αποθήκευση αρχείου καταγραφής</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Απέτυχε</string>
     <string name="term_no_module_prop">Δεν βρέθηκε έγκυρο module.prop στο ZIP.</string>
     <string name="term_module_id_line">Μονάδα: %1$s (αναγνωριστικό: %2$s)</string>
+    <string name="term_verifying_sha">Επαλήθευση SHA-256…</string>
+    <string name="term_sha_failed">Η επαλήθευση SHA-256 απέτυχε.</string>
+    <string name="term_verifying_compat">Έλεγχος συμβατότητας…</string>
+    <string name="term_third_party_skip_verify">Δεν προέρχεται από το διαμορφωμένο αποθετήριο — η επαλήθευση παραλείφθηκε.</string>
     <string name="zip_body_text">Επιλέξτε ένα αρχείο ZIP μονάδας Magisk/KernelSU/APatch. Η μονάδα θα εγκατασταθεί μέσω /data/adb/modules_update – απαιτείται επανεκκίνηση μετά.</string>
     <string name="upd_available_text">Το ZAMR %1$s είναι διαθέσιμο. Έχετε την έκδοση v%2$s.</string>
     <string name="upd_download_size">Μέγεθος λήψης: %1$s</string>

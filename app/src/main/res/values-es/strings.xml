@@ -87,6 +87,7 @@
     <string name="logs_empty">No se encontraron registros.\nLos registros de Magisk, KernelSU/APatch y módulos aparecen aquí.</string>
     <string name="logs_no_matching_lines">No hay líneas coincidentes.</string>
     <string name="logs_save_failed">No se pudo guardar el registro: %1$s</string>
+    <string name="logs_saved">Registro guardado en el archivo.</string>
     <string name="logs_share_no_app">No hay ninguna aplicación disponible para compartir el registro.</string>
     <string name="logs_share_cd">Compartir registro</string>
     <string name="logs_save_cd">Guardar registro</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Falló</string>
     <string name="term_no_module_prop">No se encontró un module.prop válido en el ZIP.</string>
     <string name="term_module_id_line">Módulo: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">Verificando SHA-256…</string>
+    <string name="term_sha_failed">Falló la verificación SHA-256.</string>
+    <string name="term_verifying_compat">Comprobando compatibilidad…</string>
+    <string name="term_third_party_skip_verify">No es del repositorio configurado — se omite la verificación.</string>
     <string name="zip_body_text">Selecciona un archivo ZIP de módulo de Magisk/KernelSU/APatch. El módulo se instalará mediante /data/adb/modules_update: después será necesario reiniciar.</string>
     <string name="upd_available_text">ZAMR %1$s está disponible. Tienes v%2$s.</string>
     <string name="upd_download_size">Tamaño de descarga: %1$s</string>

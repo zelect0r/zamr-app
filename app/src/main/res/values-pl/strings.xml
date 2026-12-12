@@ -87,6 +87,7 @@
     <string name="logs_empty">Nie znaleziono logów.\nLogi Magisk, KernelSU/APatch oraz modułów pojawią się tutaj.</string>
     <string name="logs_no_matching_lines">Brak pasujących linii.</string>
     <string name="logs_save_failed">Nie udało się zapisać logu: %1$s</string>
+    <string name="logs_saved">Dziennik zapisano do pliku.</string>
     <string name="logs_share_no_app">Brak aplikacji umożliwiającej udostępnienie logu.</string>
     <string name="logs_share_cd">Udostępnij log</string>
     <string name="logs_save_cd">Zapisz log</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Niepowodzenie</string>
     <string name="term_no_module_prop">Nie znaleziono prawidłowego pliku module.prop w ZIP.</string>
     <string name="term_module_id_line">Moduł: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">Weryfikacja SHA-256…</string>
+    <string name="term_sha_failed">Weryfikacja SHA-256 nie powiodła się.</string>
+    <string name="term_verifying_compat">Sprawdzanie zgodności…</string>
+    <string name="term_third_party_skip_verify">Nie pochodzi ze skonfigurowanego repozytorium — pominięto weryfikację.</string>
     <string name="zip_body_text">Wybierz plik ZIP modułu Magisk/KernelSU/APatch. Moduł zostanie zainstalowany przez /data/adb/modules_update – po tym wymagany będzie restart.</string>
     <string name="upd_available_text">Dostępna jest wersja ZAMR %1$s. Masz v%2$s.</string>
     <string name="upd_download_size">Rozmiar pobierania: %1$s</string>

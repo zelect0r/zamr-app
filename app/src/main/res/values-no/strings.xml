@@ -87,6 +87,7 @@
     <string name="logs_empty">Ingen logger funnet.\nMagisk-, KernelSU/APatch- og modullogger vises her.</string>
     <string name="logs_no_matching_lines">Ingen samsvarende linjer.</string>
     <string name="logs_save_failed">Kunne ikke lagre loggen: %1$s</string>
+    <string name="logs_saved">Logg lagret i fil.</string>
     <string name="logs_share_no_app">Ingen app tilgjengelig for å dele loggen.</string>
     <string name="logs_share_cd">Del logg</string>
     <string name="logs_save_cd">Lagre logg</string>
@@ -248,6 +249,10 @@
     <string name="term_status_failed">Mislyktes</string>
     <string name="term_no_module_prop">Ingen gyldig module.prop funnet i ZIP-en.</string>
     <string name="term_module_id_line">Modul: %1$s (id: %2$s)</string>
+    <string name="term_verifying_sha">Verifiserer SHA-256…</string>
+    <string name="term_sha_failed">SHA-256-verifisering mislyktes.</string>
+    <string name="term_verifying_compat">Sjekker kompatibilitet…</string>
+    <string name="term_third_party_skip_verify">Ikke fra det konfigurerte arkivet — verifisering hoppet over.</string>
     <string name="zip_body_text">Velg en Magisk/KernelSU/APatch-modul-ZIP-fil. Modulen installeres via /data/adb/modules_update – en omstart er nødvendig etterpå.</string>
     <string name="upd_available_text">ZAMR %1$s er tilgjengelig. Du har v%2$s.</string>
     <string name="upd_download_size">Nedlastingsstørrelse: %1$s</string>

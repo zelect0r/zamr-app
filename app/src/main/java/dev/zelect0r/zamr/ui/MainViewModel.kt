@@ -32,6 +32,7 @@ import dev.zelect0r.zamr.data.RootEnv
 import dev.zelect0r.zamr.data.RootManager
 import dev.zelect0r.zamr.data.RootStatus
 import dev.zelect0r.zamr.data.CertPinner
+import dev.zelect0r.zamr.data.DownloadRanges
 import dev.zelect0r.zamr.data.SafeModeGuard
 import dev.zelect0r.zamr.data.ZamrWidgetProvider
 import dev.zelect0r.zamr.data.Su
@@ -50,6 +51,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -925,6 +927,48 @@ class MainViewModel : ViewModel() {
             val name = props["name"] ?: id
             terminalAppend(str(R.string.term_module_id_line, name, id))
             val manager = _state.value.rootStatus?.manager ?: RootManager.UNKNOWN
+            // Verification: when the imported module exists in the configured feed,
+            // check its SHA-256 against the newest published version and run the
+            // compatibility preflight (API, ABI, conflicts). Third-party modules
+            // that are not part of the repository are accepted as-is.
+            val repoModule = _state.value.repoModules.firstOrNull { it.id == id }
+            if (repoModule != null) {
+                val version = ModuleCompatibility.newestVersion(repoModule)
+                val expectedSha = version?.sha256
+                if (expectedSha != null) {
+                    terminalAppend(str(R.string.term_verifying_sha))
+                    val shaOk = withContext(Dispatchers.IO) { Hashes.matches(target, expectedSha) }
+                    if (!shaOk) {
+                        terminalAppend(str(R.string.term_sha_failed))
+                        terminalFinish(TerminalStatus.FAILED)
+                        target.delete()
+                        return@launch
+                    }
+                }
+                terminalAppend(str(R.string.term_verifying_compat))
+                val report = withContext(Dispatchers.IO) {
+                    ModuleCompatibility.check(
+                        module = repoModule,
+                        zipInfo = ModuleCompatibility.inspectZip(target),
+                        sdkInt = Build.VERSION.SDK_INT,
+                        abis = Build.SUPPORTED_ABIS.toList(),
+                        installedIds = _state.value.installed.map { it.id }.toSet(),
+                        manager = manager,
+                        managerVersion = _state.value.rootStatus?.managerVersion,
+                    )
+                }
+                if (!report.ok) {
+                    terminalAppend(report.errors.joinToString(" "))
+                    terminalFinish(TerminalStatus.FAILED)
+                    target.delete()
+                    return@launch
+                }
+                if (report.warnings.isNotEmpty()) {
+                    terminalAppend("Warnings: " + report.warnings.joinToString(" "))
+                }
+            } else {
+                terminalAppend(str(R.string.term_third_party_skip_verify))
+            }
             val installCmd = if (manager == RootManager.APATCH) {
                 // APatch installs modules through its own CLI; Magisk/KernelSU
                 // pick up a ZIP copied to /data/adb/modules_update on boot.
@@ -1594,48 +1638,82 @@ class MainViewModel : ViewModel() {
     }
 
     private fun downloadApk(url: String, target: File, onProgress: (Float) -> Unit): OpResult<File> {
-        var conn: HttpURLConnection? = null
-        return try {
-            conn = URL(url).openConnection() as HttpURLConnection
-            conn.connectTimeout = 20000
-            conn.readTimeout = 30000
-            conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
-            val code = conn.responseCode
-            if (code !in 200..299) return OpResult.Failure("Download failed (HTTP $code)")
-            val total = conn.contentLengthLong
-            val tmp = File(target.parentFile, target.name + ".part")
-            conn.inputStream.use { input ->
-                tmp.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var done = 0L
-                    var lastProgress = -1f
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read <= 0) break
-                        output.write(buffer, 0, read)
-                        done += read
-                        if (total > 0) {
-                            val progress = (done.toFloat() / total).coerceIn(0f, 1f)
-                            if (progress - lastProgress >= 0.01f || progress >= 1f) {
-                                lastProgress = progress
-                                onProgress(progress)
-                            }
+        val tmp = File(target.parentFile, target.name + ".part")
+        var offset = if (tmp.exists()) tmp.length() else 0L
+        var attempt = 0
+        while (true) {
+            if (attempt >= 3) return OpResult.Failure("Download failed (HTTP 416)")
+            attempt++
+            var conn: HttpURLConnection? = null
+            val result = try {
+                conn = URL(url).openConnection() as HttpURLConnection
+                conn.connectTimeout = 20000
+                conn.readTimeout = 30000
+                conn.instanceFollowRedirects = true
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
+                if (offset > 0) conn.setRequestProperty("Range", "bytes=$offset-")
+                val code = conn.responseCode
+                when {
+                    code == 416 -> {
+                        offset = 0
+                        tmp.delete()
+                        null // retry without a range
+                    }
+                    code == 206 -> {
+                        downloadApkStream(conn, tmp, offset, onProgress)
+                        finishApk(tmp, target)
+                    }
+                    code in 200..299 -> {
+                        if (tmp.exists()) tmp.delete()
+                        offset = 0
+                        downloadApkStream(conn, tmp, 0L, onProgress)
+                        finishApk(tmp, target)
+                    }
+                    else -> OpResult.Failure("Download failed (HTTP $code)")
+                }
+            } catch (e: Exception) {
+                OpResult.Failure("Download failed: ${e.message}")
+            } finally {
+                conn?.disconnect()
+            }
+            if (result != null) return result
+        }
+    }
+
+    private fun downloadApkStream(conn: HttpURLConnection, tmp: File, offset: Long, onProgress: (Float) -> Unit) {
+        val total = if (conn.responseCode == 206) {
+            DownloadRanges.totalFromContentRange(conn.getHeaderField("Content-Range")) ?: -1L
+        } else {
+            conn.contentLengthLong
+        }
+        conn.inputStream.use { input ->
+            FileOutputStream(tmp, offset > 0).use { output ->
+                val buffer = ByteArray(64 * 1024)
+                var done = offset
+                var lastProgress = -1f
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    output.write(buffer, 0, read)
+                    done += read
+                    if (total > 0) {
+                        val progress = (done.toFloat() / total).coerceIn(0f, 1f)
+                        if (progress - lastProgress >= 0.01f || progress >= 1f) {
+                            lastProgress = progress
+                            onProgress(progress)
                         }
                     }
                 }
             }
-            if (target.exists()) target.delete()
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
-                tmp.delete()
-            }
-            OpResult.Success(target)
-        } catch (e: Exception) {
-            OpResult.Failure("Download failed: ${e.message}")
-        } finally {
-            conn?.disconnect()
         }
+    }
+
+    private fun finishApk(tmp: File, target: File): OpResult<File> {
+        if (target.exists()) target.delete()
+        if (tmp.renameTo(target)) return OpResult.Success(target)
+        tmp.copyTo(target, overwrite = true)
+        tmp.delete()
+        return OpResult.Success(target)
     }
 
     /** Loads a remote text resource (e.g. a module README) as UTF-8. */
@@ -1664,48 +1742,74 @@ class MainViewModel : ViewModel() {
         onProgress: ((Float) -> Unit)? = null,
     ): OpResult<File> = withContext(Dispatchers.IO) {
         val ctx = appContext ?: return@withContext OpResult.Failure("no context")
-        try {
+        val file = File(ctx.cacheDir, fileName)
+        var offset = if (file.exists()) file.length() else 0L
+        var attempt = 0
+        var result: OpResult<File> = OpResult.Failure("HTTP 416")
+        while (true) {
+            if (attempt >= 3) break
+            attempt++
             val conn = URL(url).openConnection() as HttpURLConnection
-            conn.connectTimeout = 20000
-            conn.readTimeout = 30000
-            conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
-            val code = conn.responseCode
-            if (code !in 200..299) {
-                conn.disconnect()
-                return@withContext OpResult.Failure("HTTP $code")
-            }
-            if (!CertPinner.verify(conn)) {
-                conn.disconnect()
-                return@withContext OpResult.Failure("Certificate verification failed.")
-            }
-            val file = File(ctx.cacheDir, fileName)
-            val total = conn.contentLengthLong
-            conn.inputStream.use { input ->
-                file.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var done = 0L
-                    var lastProgress = -1f
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read <= 0) break
-                        output.write(buffer, 0, read)
-                        done += read
-                        if (onProgress != null && total > 0) {
-                            val progress = (done.toFloat() / total).coerceIn(0f, 1f)
-                            if (progress - lastProgress >= 0.01f || progress >= 1f) {
-                                lastProgress = progress
-                                onProgress(progress)
+            try {
+                conn.connectTimeout = 20000
+                conn.readTimeout = 30000
+                conn.instanceFollowRedirects = true
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")
+                if (offset > 0) conn.setRequestProperty("Range", "bytes=$offset-")
+                val code = conn.responseCode
+                when {
+                    code == 416 -> {
+                        // Stored range is no longer valid: restart from scratch.
+                        offset = 0
+                        file.delete()
+                        continue
+                    }
+                    code == 206 -> Unit // partial content, append to existing file
+                    code in 200..299 -> offset = 0 // full response replaces the partial file
+                    else -> {
+                        result = OpResult.Failure("HTTP $code")
+                        break
+                    }
+                }
+                if (!CertPinner.verify(conn)) {
+                    result = OpResult.Failure("Certificate verification failed.")
+                    break
+                }
+                val total = if (code == 206) {
+                    DownloadRanges.totalFromContentRange(conn.getHeaderField("Content-Range")) ?: -1L
+                } else {
+                    conn.contentLengthLong
+                }
+                conn.inputStream.use { input ->
+                    FileOutputStream(file, offset > 0).use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        var done = offset
+                        var lastProgress = -1f
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read <= 0) break
+                            output.write(buffer, 0, read)
+                            done += read
+                            if (onProgress != null && total > 0) {
+                                val progress = (done.toFloat() / total).coerceIn(0f, 1f)
+                                if (progress - lastProgress >= 0.01f || progress >= 1f) {
+                                    lastProgress = progress
+                                    onProgress(progress)
+                                }
                             }
                         }
                     }
                 }
+                result = OpResult.Success(file)
+                break
+            } catch (e: Exception) {
+                result = OpResult.Failure(e.message ?: "Download error")
+                break
+            } finally {
+                conn.disconnect()
             }
-            conn.disconnect()
-            OpResult.Success(file)
-        } catch (e: Exception) {
-            OpResult.Failure(e.message ?: "Download error")
         }
+        result
     }
 
     
