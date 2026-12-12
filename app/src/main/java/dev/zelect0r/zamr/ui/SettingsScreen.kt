@@ -21,15 +21,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -73,8 +69,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import dev.zelect0r.zamr.BuildConfig
 import dev.zelect0r.zamr.R
 import dev.zelect0r.zamr.data.RootManager
@@ -586,32 +580,18 @@ fun SettingsScreen(vm: MainViewModel) {
                 OutlinedButton(onClick = { intervalMenuOpen = true }) {
                     Text(checkIntervalLabel(state.updateCheckIntervalHours))
                 }
-                if (intervalMenuOpen) {
-                    Popup(
-                        alignment = Alignment.TopEnd,
-                        properties = PopupProperties(focusable = true),
-                        onDismissRequest = { intervalMenuOpen = false },
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .widthIn(min = 200.dp)
-                                .heightIn(max = 360.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            tonalElevation = 6.dp,
-                            shadowElevation = 8.dp,
-                        ) {
-                            Column(Modifier.verticalScroll(rememberScrollState())) {
-                                updaterIntervals.forEach { hours ->
-                                    DropdownMenuItem(
-                                        text = { Text(checkIntervalLabel(hours)) },
-                                        onClick = {
-                                            intervalMenuOpen = false
-                                            vm.setUpdateCheckInterval(hours)
-                                        },
-                                    )
-                                }
-                            }
-                        }
+                DropdownMenu(
+                    expanded = intervalMenuOpen,
+                    onDismissRequest = { intervalMenuOpen = false },
+                ) {
+                    updaterIntervals.forEach { hours ->
+                        DropdownMenuItem(
+                            text = { Text(checkIntervalLabel(hours)) },
+                            onClick = {
+                                intervalMenuOpen = false
+                                vm.setUpdateCheckInterval(hours)
+                            },
+                        )
                     }
                 }
             }
