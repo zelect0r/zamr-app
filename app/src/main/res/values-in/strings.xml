@@ -352,7 +352,7 @@
     <string name="home_storage">Penyimpanan</string>
     <string name="home_storage_caption">%1$s dari %2$s digunakan oleh modul dan aplikasi</string>
     <string name="home_support">Dukung saya</string>
-    <string name="home_support_text">ZAMR dan ZAMRM adalah open source.</string>
+    <string name="home_support_text">ZAMR dan ZAMRM adalah open source — jika Anda menyukainya, pertimbangkan untuk mendukung pengembangannya.</string>
     <string name="home_link_zamr">Repositori ZAMR</string>
     <string name="home_link_zamrm">Manajer ZAMR</string>
     <string name="home_link_kofi">Ko-fi</string>

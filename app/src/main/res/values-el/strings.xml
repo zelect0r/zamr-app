@@ -352,7 +352,7 @@
     <string name="home_storage">Αποθήκευση</string>
     <string name="home_storage_caption">Χρησιμοποιούνται %1$s από %2$s από μονάδες και εφαρμογή</string>
     <string name="home_support">Υποστήριξέ με</string>
-    <string name="home_support_text">Το ZAMR και το ZAMRM είναι ανοιχτού κώδικα.</string>
+    <string name="home_support_text">Το ZAMR και το ZAMRM είναι ανοιχτού κώδικα — αν σου αρέσουν, σκέψου να υποστηρίξεις την ανάπτυξη.</string>
     <string name="home_link_zamr">Αποθετήριο ZAMR</string>
     <string name="home_link_zamrm">Διαχειριστής ZAMR</string>
     <string name="home_link_kofi">Ko-fi</string>

@@ -352,7 +352,7 @@
     <string name="home_storage">स्टोरेज</string>
     <string name="home_storage_caption">मॉड्यूल और ऐप द्वारा %2$s में से %1$s उपयोग में हैं</string>
     <string name="home_support">मुझे समर्थन दें</string>
-    <string name="home_support_text">ZAMR और ZAMRM ओपन सोर्स हैं।</string>
+    <string name="home_support_text">ZAMR और ZAMRM ओपन सोर्स हैं — अगर आपको ये पसंद हैं, तो विकास में समर्थन देने पर विचार करें।</string>
     <string name="home_link_zamr">ZAMR रिपॉज़िटरी</string>
     <string name="home_link_zamrm">ZAMR प्रबंधक</string>
     <string name="home_link_kofi">Ko-fi</string>
