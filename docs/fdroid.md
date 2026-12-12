@@ -10,7 +10,7 @@ F-Droid users.
 ## Metadata
 
 Submit a merge request to the [F-Droid Data repo](https://gitlab.com/fdroid/fdroiddata)
-with a file `metadata/dev.zelect0r.zamr.yml`:
+with a file `metadata/dev.zelect0r.zamrm.yml`:
 
 ```yaml
 Categories:
@@ -55,5 +55,5 @@ Notes:
 
 ```bash
 # optional: use fdroidserver to lint metadata
-fdroid lint metadata/dev.zelect0r.zamr.yml
+fdroid lint metadata/dev.zelect0r.zamrm.yml
 ```

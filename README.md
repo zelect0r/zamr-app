@@ -45,6 +45,8 @@ manage your Android root modules directly from your phone.
 | Screenshot gallery | Fullscreen image viewer with swipe navigation for module screenshots |
 | Verified downloads | Module ZIPs are checked against their published SHA-256 hash; app updates must match the release digest and the app's signing certificate |
 | Compatibility check | Before installing, the module's min/max API level, ABI (32/64-bit), conflicts and props are validated against your device |
+| Verified ZIP imports | Archives imported via the ZIP importer are verified against the feed (SHA-256 + compatibility check) before install |
+| Resumable downloads | Interrupted module/app downloads continue from the last byte (HTTP Range requests) |
 | Startup optimization | A baseline profile is compiled into the APK, cutting cold-start time noticeably |
 | Splash screen | Official Android 12+ splash screen with the zamrm icon |
 | Certificate pinning | The feed connection pins the TLS key of `zelect0r.github.io` |
@@ -201,6 +203,7 @@ app/src/main/java/dev/zelect0r/zamr/
 │   ├── ModuleService.kt     # Install/Uninstall/Enable/Disable/Action/Reboot
 │   ├── ModuleLogs.kt        # Discovering and reading system/module logs
 │   ├── ModuleUpdates.kt     # Pure logic for detecting outdated installed modules
+│   ├── DownloadRanges.kt    # Parses HTTP Content-Range headers for resume
 │   ├── SafeModeGuard.kt     # Safe-mode marker + boot count guard
 │   ├── BootReceiver.kt      # Re-enables modules after boot in safe mode
 │   ├── QuickSettingsTile.kt # Quick settings tile with update count
