@@ -229,11 +229,11 @@
     <string name="settings_manager_line">管理器：%1$s</string>
     <string name="settings_root_hint">在您的 Root 管理器（Magisk/KernelSU/APatch）中允许 ZAMR，然后点击“重新加载”。</string>
     <string name="settings_root_method_hint">手动选择您的 Root 管理器。</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">适用于 zamr 仓库（Magisk、KernelSU、APatch）的精简版 MMRL。</string>
     <string name="settings_about_actions">操作和 WebUIs 通过 su 直接在设备上执行。</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">未知作者</string>
     <string name="detail_verified_cd">已验证</string>
     <string name="detail_collapse_version">折叠版本</string>
@@ -314,7 +314,7 @@
     <string name="settings_safe_mode_boots">启用后的开机次数：%2$d 次中的 %1$d 次（自动恢复）</string>
     <string name="detail_installing_percent">正在安装… %1$d%%</string>
     <string name="settings_root_unknown">未知</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">正在安装 %1$s…</string>
     <string name="term_session_failed">无法启动交互式 root 终端。</string>

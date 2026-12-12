@@ -229,11 +229,11 @@
     <string name="settings_manager_line">Manager: %1$s</string>
     <string name="settings_root_hint">Erlaube ZAMR in deinem Root-Manager (Magisk/KernelSU/APatch) und tippe dann auf „Neu laden“.</string>
     <string name="settings_root_method_hint">Wähle deinen Root-Manager manuell aus.</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">Ein Mini-MMRL für das zamr-Repository (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Aktionen und WebUIs werden direkt über su auf dem Gerät ausgeführt.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Unbekannter Autor</string>
     <string name="detail_verified_cd">verifiziert</string>
     <string name="detail_collapse_version">Version einklappen</string>
@@ -316,7 +316,7 @@
     <string name="detail_installing_percent">Wird installiert… %1$d%%
 </string>
     <string name="settings_root_unknown">unbekannt</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Installiere %1$s…</string>
     <string name="term_session_failed">Interaktive Root-Shell konnte nicht gestartet werden.</string>

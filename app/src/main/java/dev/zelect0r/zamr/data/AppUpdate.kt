@@ -20,7 +20,7 @@ data class AppRelease(
 )
 
 /**
- * Checks `releases/latest` of the zamr-app repository for a newer APK and
+ * Checks `releases/latest` of the zamrm repository for a newer APK and
  * provides version comparison helpers for the in-app updater.
  */
 object AppUpdateChecker {

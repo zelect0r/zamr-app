@@ -229,11 +229,11 @@
     <string name="settings_manager_line">المدير: %1$s</string>
     <string name="settings_root_hint">اسمح لـ ZAMR في مدير الجذر الخاص بك (Magisk/KernelSU/APatch)، ثم اضغط على إعادة تحميل.</string>
     <string name="settings_root_method_hint">اختر مدير الجذر يدويًا.</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">نسخة مصغرة من MMRL لمستودع zamr (Magisk، KernelSU، APatch).</string>
     <string name="settings_about_actions">يتم تنفيذ الإجراءات وWebUIs مباشرة عبر su على الجهاز.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">مؤلف غير معروف</string>
     <string name="detail_verified_cd">تم التحقق</string>
     <string name="detail_collapse_version">طي الإصدار</string>
@@ -314,7 +314,7 @@
     <string name="settings_safe_mode_boots">مرات التشغيل منذ التفعيل: %1$d من %2$d (استعادة تلقائية)</string>
     <string name="detail_installing_percent">جارٍ التثبيت… %1$d%%</string>
     <string name="settings_root_unknown">غير معروف</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">جارٍ تثبيت %1$s…</string>
     <string name="term_session_failed">تعذّر تشغيل غلاف جذر تفاعلي.</string>

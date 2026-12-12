@@ -235,11 +235,11 @@
     <string name="settings_manager_line">Manager: %1$s</string>
     <string name="settings_root_hint">Allow ZAMR in your root manager (Magisk/KernelSU/APatch), then tap Reload.</string>
     <string name="settings_root_method_hint">Select your root manager manually.</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">A mini-MMRL for the zamr repository (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Actions and WebUIs are executed directly via su on the device.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Unknown author</string>
     <string name="detail_verified_cd">verified</string>
     <string name="detail_collapse_version">Collapse version</string>
@@ -327,7 +327,7 @@
     <string name="settings_safe_mode_boots">Boots since activation: %1$d of %2$d (auto-restore)</string>
     <string name="detail_installing_percent">Installing… %1$d%%</string>
     <string name="settings_root_unknown">unknown</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string>
 </resources>

@@ -229,11 +229,11 @@
     <string name="settings_manager_line">प्रबंधक: %1$s</string>
     <string name="settings_root_hint">अपने रूट प्रबंधक (Magisk/KernelSU/APatch) में ZAMR को अनुमति दें, फिर पुनः लोड करें पर टैप करें।</string>
     <string name="settings_root_method_hint">अपना रूट प्रबंधक मैन्युअल रूप से चुनें।</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">zamr रिपॉज़िटरी (Magisk, KernelSU, APatch) के लिए एक मिनी-MMRL।</string>
     <string name="settings_about_actions">क्रियाएँ और WebUIs डिवाइस पर सीधे su के माध्यम से निष्पादित होते हैं।</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">अज्ञात लेखक</string>
     <string name="detail_verified_cd">सत्यापित</string>
     <string name="detail_collapse_version">संस्करण संक्षिप्त करें</string>
@@ -314,7 +314,7 @@
     <string name="settings_safe_mode_boots">सक्रियण के बाद से बूट: %2$d में से %1$d (स्वतः बहाली)</string>
     <string name="detail_installing_percent">इंस्टॉल हो रहा है… %1$d%%</string>
     <string name="settings_root_unknown">अज्ञात</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">%1$s इंस्टॉल हो रहा है…</string>
     <string name="term_session_failed">इंटरैक्टिव रूट शेल प्रारंभ नहीं किया जा सका।</string>

@@ -229,11 +229,11 @@
     <string name="settings_manager_line">Gestionnaire : %1$s</string>
     <string name="settings_root_hint">Autorisez ZAMR dans votre gestionnaire root (Magisk/KernelSU/APatch), puis touchez Recharger.</string>
     <string name="settings_root_method_hint">Sélectionnez votre gestionnaire root manuellement.</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">Un mini-MMRL pour le dépôt zamr (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Les actions et WebUIs sont exécutées directement via su sur l\'appareil.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Auteur inconnu</string>
     <string name="detail_verified_cd">vérifié</string>
     <string name="detail_collapse_version">Réduire la version</string>
@@ -316,7 +316,7 @@
     <string name="detail_installing_percent">Installation… %1$d%%
 </string>
     <string name="settings_root_unknown">inconnu</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Installation de %1$s…</string>
     <string name="term_session_failed">Impossible de démarrer un shell racine interactif.</string>

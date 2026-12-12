@@ -46,7 +46,7 @@ manage your Android root modules directly from your phone.
 | Verified downloads | Module ZIPs are checked against their published SHA-256 hash; app updates must match the release digest and the app's signing certificate |
 | Compatibility check | Before installing, the module's min/max API level, ABI (32/64-bit), conflicts and props are validated against your device |
 | Startup optimization | A baseline profile is compiled into the APK, cutting cold-start time noticeably |
-| Splash screen | Official Android 12+ splash screen with the ZAMR icon |
+| Splash screen | Official Android 12+ splash screen with the zamrm icon |
 | Certificate pinning | The feed connection pins the TLS key of `zelect0r.github.io` |
 | Themed icons | Monochrome launcher icon variant for themed icons (Android 13+) |
 | 22 languages | Fully translated UI (System + 22 languages, in-app selector) |
@@ -63,7 +63,7 @@ page-load time.
 
 ## Download
 
-📲 **ZAMR · Module Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamrm/releases/latest)
+📲 **zamrm - zelect0r's Android Modules Repository Manager** – [Latest version on GitHub Releases](https://github.com/zelect0r/zamrm/releases/latest)
 
 🖥️ **Landing page** – [zelect0r.github.io/zamr/app](https://zelect0r.github.io/zamr/app/)
 (hosted by the [zamr feed repository](https://github.com/zelect0r/zamr))
@@ -116,7 +116,7 @@ launches the system installer.
 
 ## Support
 
-If you find the ZAMR app useful and want to support its development,
+If you find the zamrm app useful and want to support its development,
 you can support me on Ko-fi.
 
 [☕️ Support zelect0r/zamr on Ko-fi](https://ko-fi.com/zelect0r)
@@ -134,7 +134,7 @@ read the instructions of the upstream project. Use at your own risk.
 
 ## Privacy
 
-ZAMR collects no usage data and contains no analytics, telemetry, or ad SDKs.
+zamrm collects no usage data and contains no analytics, telemetry, or ad SDKs.
 The app only connects to these hosts:
 
 - **Your configured module repository** (default `https://zelect0r.github.io/zamr`)

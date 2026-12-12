@@ -229,11 +229,11 @@
     <string name="settings_manager_line">Manager: %1$s</string>
     <string name="settings_root_hint">Tillat ZAMR i root-manageren din (Magisk/KernelSU/APatch), og trykk deretter på Last inn på nytt.</string>
     <string name="settings_root_method_hint">Velg root-manageren manuelt.</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">En mini-MMRL for zamr-repoet (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Handlinger og WebUIs utføres direkte via su på enheten.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Ukjent forfatter</string>
     <string name="detail_verified_cd">verifisert</string>
     <string name="detail_collapse_version">Slå sammen versjon</string>
@@ -314,7 +314,7 @@
     <string name="settings_safe_mode_boots">Oppstarter siden aktivering: %1$d av %2$d (automatisk gjenoppretting)</string>
     <string name="detail_installing_percent">Installerer… %1$d%%</string>
     <string name="settings_root_unknown">ukjent</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Installerer %1$s…</string>
     <string name="term_session_failed">Kunne ikke starte et interaktivt root-skall.</string>

@@ -233,7 +233,7 @@
     <string name="settings_about_description">Een mini-MMRL voor de zamr-repository (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Acties en WebUIs worden rechtstreeks via su op het apparaat uitgevoerd.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Onbekende auteur</string>
     <string name="detail_verified_cd">geverifieerd</string>
     <string name="detail_collapse_version">Versie samenvouwen</string>

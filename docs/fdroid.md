@@ -21,10 +21,10 @@ SourceCode: https://github.com/zelect0r/zamrm
 IssueTracker: https://github.com/zelect0r/zamrm/issues
 Changelog: https://github.com/zelect0r/zamrm/releases
 
-AutoName: ZAMR
+AutoName: zamrm
 Summary: Manage root modules from the zamr repository
 Description: |
-  ZAMR is a module manager for Magisk, KernelSU and APatch. It lets you
+  zamrm is a module manager for Magisk, KernelSU and APatch. It lets you
   browse the zamr module repository, install/update/uninstall modules,
   run module WebUIs and actions, back up module data, view logs, and
   more — all from your phone with root access.

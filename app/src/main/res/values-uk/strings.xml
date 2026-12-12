@@ -233,7 +233,7 @@
     <string name="settings_about_description">Міні-MMRL для репозиторію zamr (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Дії та WebUIs виконуються безпосередньо через su на пристрої.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Автор невідомий</string>
     <string name="detail_verified_cd">перевірено</string>
     <string name="detail_collapse_version">Згорнути версію</string>

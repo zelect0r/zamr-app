@@ -229,11 +229,11 @@
     <string name="settings_manager_line">Manager: %1$s</string>
     <string name="settings_root_hint">Salli ZAMR root-hallintaohjelmassasi (Magisk/KernelSU/APatch) ja napauta sitten Lataa uudelleen.</string>
     <string name="settings_root_method_hint">Valitse root-hallintaohjelmasi manuaalisesti.</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">Mini-MMRL zamr-repolle (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Toiminnot ja WebUIt suoritetaan suoraan su-komennolla laitteessa.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Tuntematon tekijä</string>
     <string name="detail_verified_cd">vahvistettu</string>
     <string name="detail_collapse_version">Kutista versio</string>
@@ -314,7 +314,7 @@
     <string name="settings_safe_mode_boots">Käynnistykset aktivoinnin jälkeen: %1$d/%2$d (automaattinen palautus)</string>
     <string name="detail_installing_percent">Asennetaan… %1$d%%</string>
     <string name="settings_root_unknown">tuntematon</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">Asennetaan %1$s…</string>
     <string name="term_session_failed">Interaktiivista root-kuorta ei voitu käynnistää.</string>

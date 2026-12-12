@@ -233,7 +233,7 @@
     <string name="settings_about_description">zamr deposu için mini-MMRL (Magisk, KernelSU, APatch).</string>
     <string name="settings_about_actions">Eylemler ve WebUI\'lar cihazda doğrudan su ile yürütülür.</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">Bilinmeyen yazar</string>
     <string name="detail_verified_cd">doğrulandı</string>
     <string name="detail_collapse_version">Sürümü daralt</string>

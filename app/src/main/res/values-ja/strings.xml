@@ -229,11 +229,11 @@
     <string name="settings_manager_line">マネージャー: %1$s</string>
     <string name="settings_root_hint">Rootマネージャー (Magisk/KernelSU/APatch) でZAMRを許可し、「再読み込み」をタップしてください。</string>
     <string name="settings_root_method_hint">Rootマネージャーを手動で選択してください。</string>
-    <string name="settings_version_line">ZAMR · Module Manager v%1$s</string>
+    <string name="settings_version_line">zamrm v%1$s</string>
     <string name="settings_about_description">zamrリポジトリ (Magisk、KernelSU、APatch) 用のミニMMRL。</string>
     <string name="settings_about_actions">アクションとWebUIsは端末上でsuを介して直接実行されます。</string>
     <string name="settings_source_zamr">zamr</string>
-    <string name="settings_source_zamr_app">zamr-app</string>
+    <string name="settings_source_zamr_app">zamrm</string>
     <string name="detail_unknown_author">作者不明</string>
     <string name="detail_verified_cd">検証済み</string>
     <string name="detail_collapse_version">バージョンを折りたたむ</string>
@@ -314,7 +314,7 @@
     <string name="settings_safe_mode_boots">有効化後の起動回数: %2$d回中 %1$d回 (自動復元)</string>
     <string name="detail_installing_percent">インストール中… %1$d%%</string>
     <string name="settings_root_unknown">不明</string>
-    <string name="app_name">ZAMR · Module Manager</string>
+    <string name="app_name">zamrm</string>
     <string name="app_title_line1">zelect0r\'s</string>
     <string name="app_title_line2">Android Module Repository Manager</string><string name="term_installing">%1$s をインストール中…</string>
     <string name="term_session_failed">対話型ルートシェルを開始できませんでした。</string>
